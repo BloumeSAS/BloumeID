@@ -131,6 +131,7 @@ export function DataPagination({
                 size="sm"
                 className="h-7 min-w-7 px-2 font-mono text-xs"
                 disabled={isLoading}
+                aria-current={item === safePage ? "page" : undefined}
                 onClick={() => onPageChange(item)}
               >
                 {item}
