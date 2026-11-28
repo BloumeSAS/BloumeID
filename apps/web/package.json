@@ -1,6 +1,6 @@
 {
   "name": "@bloumeid/web",
-  "version": "1.10.48",
+  "version": "1.10.50",
   "private": true,
   "type": "module",
   "scripts": {

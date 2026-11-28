@@ -36,6 +36,9 @@ services:
 
   bloumeid-web:
     image: bloumesas/bloumeid:latest
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
     container_name: bloumeid-web
     restart: unless-stopped
     ports:
