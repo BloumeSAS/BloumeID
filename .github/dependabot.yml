@@ -1,10 +1,18 @@
 version: 2
 updates:
+# RÈGLE : une PR Dependabot n'est fusionnée que si la CI est verte (c'est elle qui vérifie la compatibilité).
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    # Versions MAJEURES : migrations manuelles et testées (les correctifs de sécurité restent automatiques).
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "docker"
     directory: "/docker"
