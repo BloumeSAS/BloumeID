@@ -18,13 +18,26 @@ function bumpSemver(version, kind) {
   return `${maj}.${min}.${pat + 1}`;
 }
 
-function replaceInFile(filePath, replacements) {
-  if (!fs.existsSync(filePath)) return;
-  let content = fs.readFileSync(filePath, "utf8");
-  for (const [pattern, replacement] of replacements) {
-    content = content.replace(pattern, replacement);
+/** Lecture + écriture sur le MÊME descripteur (pas de « existe ? puis lire puis écrire » : course entre vérification et usage). */
+function updateFile(filePath, transform) {
+  let fd;
+  try {
+    fd = fs.openSync(filePath, "r+");
+  } catch {
+    return false;
   }
-  fs.writeFileSync(filePath, content, "utf8");
+  try {
+    const out = Buffer.from(transform(fs.readFileSync(fd, "utf8")), "utf8");
+    fs.ftruncateSync(fd, 0);
+    fs.writeSync(fd, out, 0, out.length, 0);
+    return true;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function replaceInFile(filePath, replacements) {
+  updateFile(filePath, (content) => replacements.reduce((c, [pattern, replacement]) => c.replace(pattern, replacement), content));
 }
 
 const rootPkgPath = path.resolve(process.cwd(), "package.json");
@@ -53,16 +66,19 @@ if (includeSdk) {
   const sdkIndexPath = path.resolve(process.cwd(), "packages/bloumeid/src/index.ts");
   const sdkReadmePath = path.resolve(process.cwd(), "packages/bloumeid/README.md");
 
-  if (!fs.existsSync(sdkPkgPath)) {
+  let prevSdkVersion = "";
+  let nextSdkVersion = "";
+  const found = updateFile(sdkPkgPath, (raw) => {
+    const sdkPkg = JSON.parse(raw);
+    prevSdkVersion = sdkPkg.version;
+    nextSdkVersion = bumpSemver(prevSdkVersion, level);
+    sdkPkg.version = nextSdkVersion;
+    return JSON.stringify(sdkPkg, null, 2) + "\n";
+  });
+  if (!found) {
     console.error("SDK package.json not found at packages/bloumeid/package.json");
     process.exit(1);
   }
-
-  const sdkPkg = JSON.parse(fs.readFileSync(sdkPkgPath, "utf8"));
-  const prevSdkVersion = sdkPkg.version;
-  const nextSdkVersion = bumpSemver(prevSdkVersion, level);
-  sdkPkg.version = nextSdkVersion;
-  fs.writeFileSync(sdkPkgPath, JSON.stringify(sdkPkg, null, 2) + "\n", "utf8");
 
   replaceInFile(sdkIndexPath, [
     [/export const SDK_VERSION = "\d+\.\d+\.\d+";/g, `export const SDK_VERSION = "${nextSdkVersion}";`],
