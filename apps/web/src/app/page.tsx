@@ -37,6 +37,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 const GITHUB_REPO_URL = "https://github.com/BloumeSAS/BloumeID";
 const NPM_URL = "https://www.npmjs.com/package/@bloume/id";
 const BLOUME_URL = "https://bloume.fr";
+const GITHUB_SPONSORS_URL = "https://github.com/sponsors/BloumeSAS";
+const SPONSORS_SVG_URL = "https://uhq-panel-os-docs.bloume.fr/sponsors.svg";
+const SPONSORS_TIERS_URL = "https://uhq-panel-os-docs.bloume.fr/sponsors";
+const SPONSORS_CONTACT_EMAIL = "sponsor@bloume.fr";
 
 export default function LandingPage() {
   const { theme, toggleTheme, dict } = useI18n();
@@ -303,6 +307,9 @@ const res = await client.get({ tag: "checkout" });`;
             </a>
             <a href="#deploy" className="transition-colors hover:text-foreground">
               {dict.landing.navDeploy}
+            </a>
+            <a href="#sponsors" className="transition-colors hover:text-foreground">
+              {dict.landing.navSponsors}
             </a>
           </nav>
 
@@ -944,6 +951,88 @@ const res = await client.get({ tag: "checkout" });`;
             </CardContent>
           </Card>
         </section>
+
+        {/* 8. Open Source & Sponsors */}
+        <section id="sponsors" className="scroll-mt-20 space-y-6">
+          <div className="text-center">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              {dict.landing.sponsorsTitle}
+            </h2>
+            <p className="mx-auto mt-1 max-w-2xl text-sm text-muted-foreground">
+              {dict.landing.sponsorsSubtitle}
+            </p>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card className="border-border/80 bg-card/90">
+              <CardHeader className="space-y-2 p-5">
+                <CardTitle className="text-sm font-semibold">
+                  {dict.landing.sponsorsCardMitTitle}
+                </CardTitle>
+                <a
+                  href={GITHUB_REPO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  <span>{dict.landing.sponsorsCardMitLink}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </CardHeader>
+            </Card>
+            <Card className="border-border/80 bg-card/90">
+              <CardHeader className="p-5">
+                <CardTitle className="text-sm font-semibold">
+                  {dict.landing.sponsorsCardSelfHostedTitle}
+                </CardTitle>
+              </CardHeader>
+            </Card>
+            <Card className="border-border/80 bg-card/90">
+              <CardHeader className="p-5">
+                <CardTitle className="text-sm font-semibold">
+                  {dict.landing.sponsorsCardCommunityTitle}
+                </CardTitle>
+              </CardHeader>
+            </Card>
+          </div>
+
+          <a
+            href={GITHUB_SPONSORS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-center"
+          >
+            <img
+              src={SPONSORS_SVG_URL}
+              alt={dict.landing.sponsorsImageAlt}
+              loading="lazy"
+              className="mx-auto w-full max-w-[800px] rounded-xl border border-border/60 bg-card/60 p-2"
+            />
+          </a>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <a href={GITHUB_SPONSORS_URL} target="_blank" rel="noopener noreferrer">
+              <Button size="sm">{dict.landing.sponsorsBecomeBtn}</Button>
+            </a>
+            <a href={SPONSORS_TIERS_URL} target="_blank" rel="noopener noreferrer">
+              <Button size="sm" variant="outline">
+                <span>{dict.landing.sponsorsTiersBtn}</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Button>
+            </a>
+          </div>
+
+          <p className="text-center text-xs text-muted-foreground">
+            {dict.landing.sponsorsContactLabel} :{" "}
+            <a
+              href={`mailto:${SPONSORS_CONTACT_EMAIL}`}
+              className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            >
+              {SPONSORS_CONTACT_EMAIL}
+            </a>
+          </p>
+        </section>
       </main>
 
       <footer className="border-t border-border/60 bg-background/80 backdrop-blur">
@@ -971,6 +1060,9 @@ const res = await client.get({ tag: "checkout" });`;
             </a>
             <a href="#compare" className="transition-colors hover:text-foreground">
               {dict.landing.footerCompare}
+            </a>
+            <a href="#sponsors" className="transition-colors hover:text-foreground">
+              {dict.landing.footerSponsors}
             </a>
             <Link href="/dashboard" className="transition-colors hover:text-foreground">
               {dict.landing.adminConsole}

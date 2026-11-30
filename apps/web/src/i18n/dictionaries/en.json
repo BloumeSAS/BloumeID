@@ -197,7 +197,19 @@
     "guideOpt2Badge": "Option 2 · External PostgreSQL",
     "guideOpt2Title": "External PostgreSQL + Bundled Valkey (docker-compose.external-db.yml)",
     "guideOpt2Desc": "Best when you already manage a dedicated PostgreSQL server on Coolify (DATABASE_URL). Valkey 8 remains bundled locally.",
-    "guideEnvHint": "Required variables: ADMIN_MASTER_KEY, ADMIN_USERNAME, BLOUMEID_PUBLIC_URL (+ DATABASE_URL for Option 2)."
+    "guideEnvHint": "Required variables: ADMIN_MASTER_KEY, ADMIN_USERNAME, BLOUMEID_PUBLIC_URL (+ DATABASE_URL for Option 2).",
+    "navSponsors": "Sponsors",
+    "footerSponsors": "Sponsors",
+    "sponsorsTitle": "Open source & Sponsors",
+    "sponsorsSubtitle": "BloumeID is free, self-hostable, and MIT-licensed; sponsors fund test servers, the GeoIP / threat intel database, and development time.",
+    "sponsorsCardMitTitle": "100% open source (MIT)",
+    "sponsorsCardMitLink": "View GitHub repository",
+    "sponsorsCardSelfHostedTitle": "Self-hosted, zero per-request cost",
+    "sponsorsCardCommunityTitle": "Supported by the community",
+    "sponsorsImageAlt": "Sponsors",
+    "sponsorsBecomeBtn": "💛 Become a sponsor",
+    "sponsorsTiersBtn": "View tiers",
+    "sponsorsContactLabel": "Contact"
   },
   "auth": {
     "title": "BloumeID Admin Console",
