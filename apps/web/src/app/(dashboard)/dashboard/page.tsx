@@ -566,18 +566,18 @@ export default function DashboardPage() {
                   return (
                     <div
                       key={c.country}
-                      className="group relative flex items-center justify-between overflow-hidden rounded-lg px-3 py-2 text-sm transition-colors hover:bg-secondary/40"
+                      className="group relative flex items-center justify-between gap-2 overflow-hidden rounded-lg px-3 py-2 text-sm transition-colors hover:bg-secondary/40"
                     >
                       {/* Shaded Horizontal Bar Pill behind label (TryCap style) */}
                       <div
                         className="pointer-events-none absolute inset-y-0.5 left-0 rounded-lg bg-secondary/65 transition-all group-hover:bg-primary/15"
                         style={{ width: `${widthPct}%` }}
                       />
-                      <div className="relative z-10 flex items-center gap-2.5">
+                      <div className="relative z-10 flex min-w-0 items-center gap-2.5">
                         <CountryFlag code={c.code ?? c.country.slice(0, 2)} />
-                        <span className="font-medium text-foreground">{c.country}</span>
+                        <span className="truncate font-medium text-foreground">{c.country}</span>
                       </div>
-                      <div className="relative z-10 flex items-center gap-4 font-mono text-xs">
+                      <div className="relative z-10 flex shrink-0 items-center gap-4 font-mono text-xs">
                         <span className="font-semibold text-foreground">
                           {formatCompactCount(c.count)}
                         </span>

@@ -389,7 +389,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </span>
             </div>
 
-            <div className="inline-flex rounded-xl border border-border bg-background p-0.5">
+            <div className="inline-flex max-w-full overflow-x-auto rounded-xl border border-border bg-background p-0.5">
               {TIME_RANGES.map((r) => (
                 <button
                   key={r}
@@ -418,7 +418,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Strict Top-Right Order: 1. Theme + Lang | 2. Username Pill | 3. Logout */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <Button
               type="button"
               variant="outline"
@@ -462,7 +462,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
         <main
           className={cn(
-            "flex-1 overflow-x-hidden",
+            "min-w-0 flex-1 overflow-x-hidden",
             viewDensity === "compact" ? "p-3 sm:p-4 lg:p-5" : "p-4 sm:p-6 lg:p-8"
           )}
         >
