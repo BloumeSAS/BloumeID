@@ -401,7 +401,7 @@ export default function SecurityRulesPage() {
             <CardDescription className="text-xs">{dict.rules.sandboxSubtitle}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               <div className="space-y-1">
                 <Label htmlFor="sim-danger" className="text-xs">
                   Danger (0-5)
@@ -441,7 +441,7 @@ export default function SecurityRulesPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {(
                 [
                   ["isTor", simIsTor, setSimIsTor, dict.flags.tor],
@@ -461,7 +461,7 @@ export default function SecurityRulesPage() {
               ))}
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-primary/35 bg-primary/10 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/35 bg-primary/10 px-4 py-3">
               <div>
                 <p className="text-[11px] font-medium text-muted-foreground">
                   {dict.rules.sandboxVerdict}

@@ -388,7 +388,7 @@ const res = await client.get({ tag: "checkout" });`;
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 border-t border-border/60 pt-5 text-xs">
+            <div className="grid grid-cols-1 gap-3 border-t border-border/60 pt-5 text-xs sm:grid-cols-3">
               <div>
                 <p className="font-mono text-base font-bold text-foreground">{dict.landing.statSignalsValue}</p>
                 <p className="text-muted-foreground">{dict.landing.statSignalsLabel}</p>
@@ -408,13 +408,13 @@ const res = await client.get({ tag: "checkout" });`;
           <div className="lg:col-span-6">
             <div className="overflow-hidden rounded-2xl border border-border/80 bg-card/95 shadow-2xl backdrop-blur">
               {/* macOS Window Titlebar */}
-              <div className="flex items-center justify-between border-b border-border/70 bg-secondary/40 px-4 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-secondary/40 px-4 py-2.5">
                 <div className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-500/80" />
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
                 </div>
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="truncate font-mono text-[11px] text-muted-foreground">
                   id.bloume.fr — {dict.landing.mockupConsole} {APP_VERSION_TAG}
                 </span>
                 <Badge variant="outline" className="font-mono text-[10px] text-emerald-500">
@@ -425,7 +425,7 @@ const res = await client.get({ tag: "checkout" });`;
               {/* Interactive Mockup Tabs */}
               <div className="p-4">
                 <Tabs defaultValue="overview">
-                  <TabsList className="mb-4 grid w-full grid-cols-3">
+                  <TabsList className="mb-4 grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-0">
                     <TabsTrigger value="overview" className="text-xs">
                       {dict.landing.tabOverview}
                     </TabsTrigger>
@@ -438,7 +438,7 @@ const res = await client.get({ tag: "checkout" });`;
                   </TabsList>
 
                   <TabsContent value="overview" className="space-y-3">
-                    <div className="grid grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                       <div className="rounded-xl border border-border bg-secondary/20 p-3">
                         <p className="text-[11px] text-muted-foreground">{dict.landing.kpiIdentifications}</p>
                         <p className="mt-1 font-mono text-lg font-bold">142.8k</p>
