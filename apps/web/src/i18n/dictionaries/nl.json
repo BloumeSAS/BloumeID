@@ -564,7 +564,19 @@
     "guideOpt2Badge": "Optie 2 · Externe DB",
     "guideOpt2Title": "Externe PostgreSQL + ingebouwde Valkey (docker-compose.external-db.yml)",
     "guideOpt2Desc": "Ideaal als u al een PostgreSQL-server op Coolify heeft (DATABASE_URL). Valkey 8 blijft lokaal inbegrepen.",
-    "guideEnvHint": "Vereiste variabelen: ADMIN_MASTER_KEY, ADMIN_USERNAME, BLOUMEID_PUBLIC_URL (+ DATABASE_URL voor Optie 2)."
+    "guideEnvHint": "Vereiste variabelen: ADMIN_MASTER_KEY, ADMIN_USERNAME, BLOUMEID_PUBLIC_URL (+ DATABASE_URL voor Optie 2).",
+    "navSponsors": "Sponsors",
+    "footerSponsors": "Sponsors",
+    "sponsorsTitle": "Open source & Sponsors",
+    "sponsorsSubtitle": "BloumeID is gratis, zelf te hosten en MIT-gelicentieerd; sponsors financieren testservers, de GeoIP- / threat-intel-database en ontwikkeltijd.",
+    "sponsorsCardMitTitle": "100% open source (MIT)",
+    "sponsorsCardMitLink": "Bekijk GitHub-repository",
+    "sponsorsCardSelfHostedTitle": "Zelf gehost, geen kosten per verzoek",
+    "sponsorsCardCommunityTitle": "Ondersteund door de community",
+    "sponsorsImageAlt": "Sponsors",
+    "sponsorsBecomeBtn": "💛 Word sponsor",
+    "sponsorsTiersBtn": "Bekijk niveaus",
+    "sponsorsContactLabel": "Contact"
   },
   "guides": {
     "badge": "Technische Documentatie",

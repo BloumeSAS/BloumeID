@@ -564,7 +564,19 @@
     "guideOpt2Badge": "オプション 2 · 外部 DB",
     "guideOpt2Title": "外部 PostgreSQL + Valkey 同梱 (docker-compose.external-db.yml)",
     "guideOpt2Desc": "Coolify 上に既存の PostgreSQL (DATABASE_URL) がある場合に最適です。Valkey 8 はローカル同梱のままです。",
-    "guideEnvHint": "必須変数: ADMIN_MASTER_KEY, ADMIN_USERNAME, BLOUMEID_PUBLIC_URL（オプション 2 では + DATABASE_URL）。"
+    "guideEnvHint": "必須変数: ADMIN_MASTER_KEY, ADMIN_USERNAME, BLOUMEID_PUBLIC_URL（オプション 2 では + DATABASE_URL）。",
+    "navSponsors": "スポンサー",
+    "footerSponsors": "スポンサー",
+    "sponsorsTitle": "オープンソース & スポンサー",
+    "sponsorsSubtitle": "BloumeID は無料・セルフホスト可能・MIT ライセンスです。スポンサーはテストサーバー、GeoIP / 脅威インテル DB、開発時間を支援します。",
+    "sponsorsCardMitTitle": "100% オープンソース (MIT)",
+    "sponsorsCardMitLink": "GitHub リポジトリを見る",
+    "sponsorsCardSelfHostedTitle": "セルフホスト、リクエスト課金なし",
+    "sponsorsCardCommunityTitle": "コミュニティによる支援",
+    "sponsorsImageAlt": "Sponsors",
+    "sponsorsBecomeBtn": "💛 スポンサーになる",
+    "sponsorsTiersBtn": "プランを見る",
+    "sponsorsContactLabel": "連絡先"
   },
   "guides": {
     "badge": "技術ドキュメント",
