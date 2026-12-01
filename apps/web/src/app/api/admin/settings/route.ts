@@ -155,7 +155,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   if (parsed.data.action === "update_geolite2") {
     const geoResult = await downloadAndUpdateGeoLite2({
-      licenseKey: parsed.data.licenseKey,
+      licenseKey: parsed.data.licenseKey || undefined,
     });
     return NextResponse.json(geoResult, { status: 200, headers: NO_STORE_HEADERS });
   }
