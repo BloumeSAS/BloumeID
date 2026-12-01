@@ -12,8 +12,8 @@ import { validateWebhookUrl } from "@/lib/engine/webhooks";
 const SiteIdParamSchema = z.string().regex(/^site_[0-9a-zA-Z_]+$/);
 
 const PatchSiteByIdSchema = z.object({
-  name: z.string().min(1).max(120).optional(),
-  domains: z.array(z.string().min(1)).min(1).optional(),
+  name: z.string().trim().min(1).max(120).optional(),
+  domains: z.array(z.string().trim().min(1).max(253)).min(1).max(100).optional(),
   webhookUrl: z.string().nullable().optional(),
   riskThreshold: z.number().int().min(0).max(5).optional(),
   config: z

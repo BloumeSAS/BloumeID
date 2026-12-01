@@ -129,7 +129,7 @@ export function LocaleSwitcher({
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-1.5 w-44 rounded-lg border border-border bg-card p-1 shadow-xl"
+          className="absolute right-0 z-50 mt-1.5 max-h-[70vh] w-44 overflow-y-auto rounded-lg border border-border bg-card p-1 shadow-xl"
         >
           {SUPPORTED_LOCALES.map((item) => {
             const active = item.code === locale;

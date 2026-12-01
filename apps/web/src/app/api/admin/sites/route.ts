@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticatedFromRequest } from "@/lib/auth";
 import { paginateArray, parsePaginationParams } from "@/lib/pagination";
-import { parseSafeJsonBody } from "@/lib/security";
+import { NO_STORE_HEADERS, parseSafeJsonBody } from "@/lib/security";
 import {
   createSiteRecord,
   deleteSiteRecord,
@@ -23,18 +23,20 @@ const CollectorsSchema = z
   })
   .optional();
 
+const DomainEntrySchema = z.string().trim().min(1).max(253);
+
 const CreateSiteSchema = z.object({
-  name: z.string().min(1).max(120),
-  domains: z.array(z.string().min(1)).min(1),
+  name: z.string().trim().min(1).max(120),
+  domains: z.array(DomainEntrySchema).min(1).max(100),
   webhookUrl: z.string().nullable().optional(),
   riskThreshold: z.number().int().min(0).max(5).optional(),
   config: CollectorsSchema,
 });
 
 const UpdateSiteSchema = z.object({
-  publicId: z.string().regex(/^site_/),
-  name: z.string().min(1).max(120).optional(),
-  domains: z.array(z.string().min(1)).min(1).optional(),
+  publicId: z.string().regex(/^site_[0-9a-zA-Z_]+$/),
+  name: z.string().trim().min(1).max(120).optional(),
+  domains: z.array(DomainEntrySchema).min(1).max(100).optional(),
   webhookUrl: z.string().nullable().optional(),
   riskThreshold: z.number().int().min(0).max(5).optional(),
   config: CollectorsSchema,
@@ -44,12 +46,12 @@ const UpdateSiteSchema = z.object({
 });
 
 const DeleteSiteSchema = z.object({
-  publicId: z.string().regex(/^site_/),
+  publicId: z.string().regex(/^site_[0-9a-zA-Z_]+$/),
 });
 
 export async function GET(request: Request): Promise<NextResponse> {
   if (!isAdminAuthenticatedFromRequest(request)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
   const url = new URL(request.url);
   const fetchAll = url.searchParams.get("all") === "true";
@@ -75,23 +77,26 @@ export async function GET(request: Request): Promise<NextResponse> {
       webhookDeliveries: paginatedDeliveries.items,
       deliveriesPagination: paginatedDeliveries.pagination,
     },
-    { status: 200 }
+    { status: 200, headers: NO_STORE_HEADERS }
   );
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
   if (!isAdminAuthenticatedFromRequest(request)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
   const bodyResult = await parseSafeJsonBody(request);
   if (!bodyResult.ok) {
-    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
+    return NextResponse.json(
+      { error: bodyResult.error },
+      { status: bodyResult.status, headers: NO_STORE_HEADERS }
+    );
   }
   const parsed = CreateSiteSchema.safeParse(bodyResult.data);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Validation failed", details: parsed.error.flatten() },
-      { status: 400 }
+      { error: "Validation failed" },
+      { status: 400, headers: NO_STORE_HEADERS }
     );
   }
   const normalizedWebhook =
@@ -101,42 +106,60 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (normalizedWebhook) {
     const check = validateWebhookUrl(normalizedWebhook);
     if (!check.valid) {
-      return NextResponse.json({ error: check.reason ?? "Invalid webhookUrl" }, { status: 400 });
+      return NextResponse.json(
+        { error: check.reason ?? "Invalid webhookUrl" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
     }
   }
   const created = await createSiteRecord({
     ...parsed.data,
     webhookUrl: normalizedWebhook,
   });
-  return NextResponse.json({ site: created }, { status: 201 });
+  return NextResponse.json({ site: created }, { status: 201, headers: NO_STORE_HEADERS });
 }
 
 export async function PATCH(request: Request): Promise<NextResponse> {
   if (!isAdminAuthenticatedFromRequest(request)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
   const bodyResult = await parseSafeJsonBody(request);
   if (!bodyResult.ok) {
-    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
+    return NextResponse.json(
+      { error: bodyResult.error },
+      { status: bodyResult.status, headers: NO_STORE_HEADERS }
+    );
   }
   const parsed = UpdateSiteSchema.safeParse(bodyResult.data);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Validation failed", details: parsed.error.flatten() },
-      { status: 400 }
+      { error: "Validation failed" },
+      { status: 400, headers: NO_STORE_HEADERS }
     );
   }
 
-  if (parsed.data.webhookUrl && parsed.data.webhookUrl.trim().length > 0) {
-    const check = validateWebhookUrl(parsed.data.webhookUrl);
+  const normalizedWebhook =
+    parsed.data.webhookUrl === undefined
+      ? undefined
+      : parsed.data.webhookUrl && parsed.data.webhookUrl.trim().length > 0
+        ? parsed.data.webhookUrl.trim()
+        : null;
+  if (normalizedWebhook) {
+    const check = validateWebhookUrl(normalizedWebhook);
     if (!check.valid) {
-      return NextResponse.json({ error: check.reason ?? "Invalid webhookUrl" }, { status: 400 });
+      return NextResponse.json(
+        { error: check.reason ?? "Invalid webhookUrl" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
     }
   }
 
-  const updated = await updateSiteRecord(parsed.data.publicId, parsed.data);
+  const updated = await updateSiteRecord(parsed.data.publicId, {
+    ...parsed.data,
+    webhookUrl: normalizedWebhook,
+  });
   if (!updated) {
-    return NextResponse.json({ error: "Site not found" }, { status: 404 });
+    return NextResponse.json({ error: "Site not found" }, { status: 404, headers: NO_STORE_HEADERS });
   }
 
   let webhookTestResult: { delivered: boolean; attempts: number } | undefined;
@@ -192,21 +215,24 @@ export async function PATCH(request: Request): Promise<NextResponse> {
   const webhookDeliveries = await listWebhookDeliveries();
   return NextResponse.json(
     { site: updated, webhookTestResult, webhookDeliveries },
-    { status: 200 }
+    { status: 200, headers: NO_STORE_HEADERS }
   );
 }
 
 export async function DELETE(request: Request): Promise<NextResponse> {
   if (!isAdminAuthenticatedFromRequest(request)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
   const url = new URL(request.url);
   const parsed = DeleteSiteSchema.safeParse({
     publicId: url.searchParams.get("publicId") ?? "",
   });
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid site publicId" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid site publicId" },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
   }
   const deleted = await deleteSiteRecord(parsed.data.publicId);
-  return NextResponse.json({ deleted }, { status: deleted ? 200 : 404 });
+  return NextResponse.json({ deleted }, { status: deleted ? 200 : 404, headers: NO_STORE_HEADERS });
 }
