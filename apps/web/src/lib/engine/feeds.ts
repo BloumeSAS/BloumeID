@@ -147,6 +147,10 @@ export const THREAT_FEEDS: readonly FeedDefinition[] = [
 ];
 
 let seededDefaults = false;
+let syncInFlight: Promise<{
+  totalCidrs: number;
+  feeds: Array<{ feedName: string; recordCount: number; status: string }>;
+}> | null = null;
 
 export function ensureDefaultTrieSeeded(): void {
   if (seededDefaults && globalThreatTrie.size() > 0) return;
@@ -173,46 +177,110 @@ export async function syncAllThreatFeeds(fetchImpl: typeof fetch = fetch): Promi
   totalCidrs: number;
   feeds: Array<{ feedName: string; recordCount: number; status: string }>;
 }> {
-  const stagingTrie = new CidrRadixTrie();
-  const stagingAsns = new Map<number, string>();
-  const registerStagingAsn = (asnNumber: number, entityName: string): boolean => {
-    if (!Number.isInteger(asnNumber) || asnNumber <= 0) return false;
-    stagingAsns.set(asnNumber, entityName.trim() || `AS${asnNumber}`);
-    return true;
-  };
+  if (fetchImpl === fetch && syncInFlight) {
+    return syncInFlight;
+  }
 
-  const results = await Promise.all(
-    THREAT_FEEDS.map(async (feed) => {
-      let count = 0;
-      let status = "ok";
-      let errorMessage: string | null = null;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
+  const runSync = async () => {
+    const stagingTrie = new CidrRadixTrie();
+    const stagingAsns = new Map<number, string>();
+    const registerStagingAsn = (asnNumber: number, entityName: string): boolean => {
+      if (!Number.isInteger(asnNumber) || asnNumber <= 0) return false;
+      stagingAsns.set(asnNumber, entityName.trim() || `AS${asnNumber}`);
+      return true;
+    };
 
-      try {
-        const res = await fetchImpl(feed.url, {
-          signal: controller.signal,
-          headers: { "User-Agent": "BloumeID-ThreatIntel/1.0" },
-        });
+    const results = await Promise.all(
+      THREAT_FEEDS.map(async (feed) => {
+        let count = 0;
+        let status = "ok";
+        let errorMessage: string | null = null;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
 
-        if (!res.ok) {
-          await res.body?.cancel().catch(() => undefined);
-          throw new Error(`HTTP ${res.status}`);
-        }
+        try {
+          const res = await fetchImpl(feed.url, {
+            signal: controller.signal,
+            headers: { "User-Agent": "BloumeID-ThreatIntel/1.0" },
+          });
 
-        if (feed.format === "onionoo_ipv6_json") {
-          const json = (await res.json()) as {
-            relays?: Array<{ a?: string[]; r?: boolean }>;
-          };
-          const relays = Array.isArray(json.relays) ? json.relays : [];
-          for (const relay of relays) {
-            if (relay.r === false || !Array.isArray(relay.a)) continue;
-            for (const rawAddr of relay.a) {
-              if (!rawAddr.includes(":")) continue;
-              const normalized = rawAddr.startsWith("[")
-                ? rawAddr.slice(1, rawAddr.indexOf("]") !== -1 ? rawAddr.indexOf("]") : undefined)
-                : rawAddr;
-              if (stagingTrie.insert(normalized, feed.category)) {
+          if (!res.ok) {
+            await res.body?.cancel().catch(() => undefined);
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          if (feed.format === "onionoo_ipv6_json") {
+            const json = (await res.json()) as {
+              relays?: Array<{ a?: string[]; r?: boolean }>;
+            };
+            const relays = Array.isArray(json.relays) ? json.relays : [];
+            for (const relay of relays) {
+              if (relay.r === false || !Array.isArray(relay.a)) continue;
+              for (const rawAddr of relay.a) {
+                if (!rawAddr.includes(":")) continue;
+                const normalized = rawAddr.startsWith("[")
+                  ? rawAddr.slice(1, rawAddr.indexOf("]") !== -1 ? rawAddr.indexOf("]") : undefined)
+                  : rawAddr;
+                if (stagingTrie.insert(normalized, feed.category)) {
+                  count += 1;
+                }
+              }
+            }
+            if (count === 0) {
+              throw new Error("Empty feed response");
+            }
+            for (const cidr of feed.fallbackCidrs) {
+              if (stagingTrie.insert(cidr, feed.category)) {
+                count += 1;
+              }
+            }
+          } else if (feed.format === "aws_ip_json") {
+            const json = (await res.json()) as {
+              prefixes?: Array<{ ip_prefix?: string }>;
+              ipv6_prefixes?: Array<{ ipv6_prefix?: string }>;
+            };
+            for (const item of json.prefixes ?? []) {
+              if (item.ip_prefix && stagingTrie.insert(item.ip_prefix, feed.category)) {
+                count += 1;
+              }
+            }
+            for (const item of json.ipv6_prefixes ?? []) {
+              if (item.ipv6_prefix && stagingTrie.insert(item.ipv6_prefix, feed.category)) {
+                count += 1;
+              }
+            }
+          } else if (feed.format === "gcp_ip_json") {
+            const json = (await res.json()) as {
+              prefixes?: Array<{ ipv4Prefix?: string; ipv6Prefix?: string }>;
+            };
+            for (const item of json.prefixes ?? []) {
+              const cidr = item.ipv4Prefix ?? item.ipv6Prefix;
+              if (cidr && stagingTrie.insert(cidr, feed.category)) {
+                count += 1;
+              }
+            }
+          } else if (feed.format === "bad_asn_csv") {
+            const text = await res.text();
+            const lines = text.split(/\r?\n/);
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed || trimmed.startsWith("#") || trimmed.toUpperCase().startsWith("ASN")) {
+                continue;
+              }
+              const csvMatch = trimmed.match(/^"?(\d+)"?\s*,\s*(?:"([^"]*)"|([^,]*))/);
+              if (!csvMatch) continue;
+              const asnNum = Number(csvMatch[1]);
+              const entity = (csvMatch[2] ?? csvMatch[3] ?? "").trim();
+              if (registerStagingAsn(asnNum, entity)) {
+                count += 1;
+              }
+            }
+          } else {
+            const text = await res.text();
+            const lines = text.split(/\r?\n/);
+            for (const line of lines) {
+              const token = extractCidrToken(line);
+              if (token && stagingTrie.insert(token, feed.category)) {
                 count += 1;
               }
             }
@@ -220,120 +288,71 @@ export async function syncAllThreatFeeds(fetchImpl: typeof fetch = fetch): Promi
           if (count === 0) {
             throw new Error("Empty feed response");
           }
+        } catch (err) {
+          status = "fallback";
+          errorMessage = err instanceof Error ? err.message : "Network error";
           for (const cidr of feed.fallbackCidrs) {
             if (stagingTrie.insert(cidr, feed.category)) {
               count += 1;
             }
           }
-        } else if (feed.format === "aws_ip_json") {
-          const json = (await res.json()) as {
-            prefixes?: Array<{ ip_prefix?: string }>;
-            ipv6_prefixes?: Array<{ ipv6_prefix?: string }>;
-          };
-          for (const item of json.prefixes ?? []) {
-            if (item.ip_prefix && stagingTrie.insert(item.ip_prefix, feed.category)) {
-              count += 1;
+          if (feed.fallbackAsns) {
+            for (const item of feed.fallbackAsns) {
+              if (registerStagingAsn(item.asn, item.entity)) {
+                count += 1;
+              }
             }
           }
-          for (const item of json.ipv6_prefixes ?? []) {
-            if (item.ipv6_prefix && stagingTrie.insert(item.ipv6_prefix, feed.category)) {
-              count += 1;
-            }
-          }
-        } else if (feed.format === "gcp_ip_json") {
-          const json = (await res.json()) as {
-            prefixes?: Array<{ ipv4Prefix?: string; ipv6Prefix?: string }>;
-          };
-          for (const item of json.prefixes ?? []) {
-            const cidr = item.ipv4Prefix ?? item.ipv6Prefix;
-            if (cidr && stagingTrie.insert(cidr, feed.category)) {
-              count += 1;
-            }
-          }
-        } else if (feed.format === "bad_asn_csv") {
-          const text = await res.text();
-          const lines = text.split(/\r?\n/);
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed || trimmed.startsWith("#") || trimmed.toUpperCase().startsWith("ASN")) {
-              continue;
-            }
-            const commaIdx = trimmed.indexOf(",");
-            if (commaIdx === -1) continue;
-            const asnNum = Number(trimmed.slice(0, commaIdx).replace(/"/g, "").trim());
-            const entity = trimmed.slice(commaIdx + 1).replace(/^"|"$/g, "").trim();
-            if (registerStagingAsn(asnNum, entity)) {
-              count += 1;
-            }
-          }
-        } else {
-          const text = await res.text();
-          const lines = text.split(/\r?\n/);
-          for (const line of lines) {
-            const token = extractCidrToken(line);
-            if (token && stagingTrie.insert(token, feed.category)) {
-              count += 1;
-            }
-          }
+        } finally {
+          clearTimeout(timer);
         }
-        if (count === 0) {
-          throw new Error("Empty feed response");
-        }
-      } catch (err) {
-        status = "fallback";
-        errorMessage = err instanceof Error ? err.message : "Network error";
-        for (const cidr of feed.fallbackCidrs) {
-          if (stagingTrie.insert(cidr, feed.category)) {
-            count += 1;
-          }
-        }
-        if (feed.fallbackAsns) {
-          for (const item of feed.fallbackAsns) {
-            if (registerStagingAsn(item.asn, item.entity)) {
-              count += 1;
-            }
-          }
-        }
-      } finally {
-        clearTimeout(timer);
-      }
 
-      if (process.env.DATABASE_URL?.trim()) {
-        try {
-          await prisma.threatFeedStatus.upsert({
-            where: { feedName: feed.feedName },
-            update: {
-              recordCount: count,
-              lastSyncedAt: new Date(),
-              status,
-              errorMessage,
-            },
-            create: {
-              publicId: generateSnowflakeId("feed"),
-              feedName: feed.feedName,
-              recordCount: count,
-              lastSyncedAt: new Date(),
-              status,
-              errorMessage,
-            },
-          });
-        } catch {
-          // Allow sync to succeed in memory even if database is unreachable during unit tests
+        if (process.env.DATABASE_URL?.trim()) {
+          try {
+            await prisma.threatFeedStatus.upsert({
+              where: { feedName: feed.feedName },
+              update: {
+                recordCount: count,
+                lastSyncedAt: new Date(),
+                status,
+                errorMessage,
+              },
+              create: {
+                publicId: generateSnowflakeId("feed"),
+                feedName: feed.feedName,
+                recordCount: count,
+                lastSyncedAt: new Date(),
+                status,
+                errorMessage,
+              },
+            });
+          } catch {
+            // Allow sync to succeed in memory even if database is unreachable during unit tests
+          }
         }
-      }
 
-      return { feedName: feed.feedName, recordCount: count, status };
-    })
-  );
+        return { feedName: feed.feedName, recordCount: count, status };
+      })
+    );
 
-  // Swap atomically after all feeds are parsed so live requests never hit an empty trie
-  globalThreatTrie.swapFrom(stagingTrie);
-  replaceBadAsns(stagingAsns);
-  seededDefaults = true;
-  return {
-    totalCidrs: globalThreatTrie.size(),
-    feeds: results,
+    // Swap atomically after all feeds are parsed so live requests never hit an empty trie
+    globalThreatTrie.swapFrom(stagingTrie);
+    replaceBadAsns(stagingAsns);
+    seededDefaults = true;
+    return {
+      totalCidrs: globalThreatTrie.size(),
+      feeds: results,
+    };
   };
+
+  if (fetchImpl === fetch) {
+    syncInFlight = runSync().finally(() => {
+      syncInFlight = null;
+    });
+    return syncInFlight;
+  }
+
+  return runSync();
 }
 
 export async function evaluateIpThreatIntel(
@@ -353,8 +372,9 @@ export async function evaluateIpThreatIntel(
   longitude: number | null;
 }> {
   ensureDefaultTrieSeeded();
-  const categories = globalThreatTrie.lookup(ipAddress);
-  const geo = await lookupGeoIp(ipAddress);
+  const normalizedIp = ipAddress.trim().replace(/^::ffff:/i, "");
+  const categories = globalThreatTrie.lookup(normalizedIp);
+  const geo = await lookupGeoIp(normalizedIp);
   const badAsnEntity = lookupBadAsn(geo.asnNumber);
   const asnOrg = providedAsnOrg ?? geo.asnOrg ?? badAsnEntity;
   const asnClass = classifyAsnOrganization(asnOrg);
