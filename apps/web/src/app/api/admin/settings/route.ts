@@ -20,7 +20,10 @@ import {
 const ActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("sync_feeds") }),
   z.object({ action: z.literal("update_geolite2"), licenseKey: z.string().trim().max(256).optional() }),
-  z.object({ action: z.literal("lookup_ip"), ipAddress: z.string().trim().ip() }),
+  z.object({
+    action: z.literal("lookup_ip"),
+    ipAddress: z.string().trim().pipe(z.union([z.ipv4(), z.ipv6()])),
+  }),
   z.object({
     action: z.literal("purge_events"),
     retentionDays: z.number().int().min(1).max(3650),

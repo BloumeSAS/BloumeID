@@ -53,8 +53,8 @@ const InnerFingerprintPayloadSchema = z.object({
   hardwareHash: z.string().min(16).max(128),
   durationMs: z.number().min(0).max(60000).optional().default(10),
   linkedId: z.string().max(256).optional(),
-  tag: z.union([z.record(z.unknown()), z.string()]).optional(),
-  components: z.record(z.unknown()),
+  tag: z.union([z.record(z.string(), z.unknown()), z.string()]).optional(),
+  components: z.record(z.string(), z.unknown()),
 });
 
 const LegacyFingerprintPayloadSchema = z.object({
@@ -65,8 +65,8 @@ const LegacyFingerprintPayloadSchema = z.object({
   hardwareHash: z.string().min(16).max(128),
   durationMs: z.number().min(0).max(60000).optional().default(10),
   linkedId: z.string().max(256).optional(),
-  tag: z.union([z.record(z.unknown()), z.string()]).optional(),
-  components: z.record(z.unknown()),
+  tag: z.union([z.record(z.string(), z.unknown()), z.string()]).optional(),
+  components: z.record(z.string(), z.unknown()),
 });
 
 const REJECTED_CORS_HEADERS: Record<string, string> = {
