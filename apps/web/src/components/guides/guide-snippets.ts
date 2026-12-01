@@ -201,6 +201,9 @@ export async function POST(req: Request) {
   const rawBody = await req.text();
   const signature = req.headers.get("x-bloumeid-signature") ?? "";
   const secret = process.env.BLOUMEID_WEBHOOK_SECRET ?? "";
+  if (!secret) {
+    return NextResponse.json({ error: "Webhook secret not configured" }, { status: 500 });
+  }
 
   const expected =
     "sha256=" + crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
@@ -213,7 +216,7 @@ export async function POST(req: Request) {
   }
 
   const event = JSON.parse(rawBody);
-  console.log("Verified BloumeID webhook:", event.requestId, event.ruleAction);
+  console.log("Verified BloumeID webhook:", event.requestId, event.visitorId, event.dangerLevel);
   return NextResponse.json({ received: true });
 }`,
   nodeExpress: `import crypto from "node:crypto";
@@ -221,10 +224,13 @@ import express from "express";
 
 // Use express.raw() on webhook route so HMAC uses exact raw request bytes
 app.post("/api/webhooks/bloumeid", express.raw({ type: "application/json" }), (req, res) => {
+  const secret = process.env.BLOUMEID_WEBHOOK_SECRET ?? "";
+  if (!secret) {
+    return res.status(500).send("Webhook secret not configured");
+  }
   const signature = String(req.headers["x-bloumeid-signature"] || "");
   const expected =
-    "sha256=" +
-    crypto.createHmac("sha256", process.env.BLOUMEID_WEBHOOK_SECRET!).update(req.body).digest("hex");
+    "sha256=" + crypto.createHmac("sha256", secret).update(req.body).digest("hex");
 
   const a = Buffer.from(signature, "utf8");
   const b = Buffer.from(expected, "utf8");
@@ -232,13 +238,13 @@ app.post("/api/webhooks/bloumeid", express.raw({ type: "application/json" }), (r
     return res.status(401).send("Invalid signature");
   }
   const payload = JSON.parse(req.body.toString("utf8"));
-  return res.status(200).json({ ok: true, requestId: payload.requestId });
+  return res.status(200).json({ ok: true, requestId: payload.requestId, dangerLevel: payload.dangerLevel });
 });`,
   htmlCdn: `// Webhooks are server-to-server HTTP POST requests dispatched by BloumeID.
 // Header format sent by BloumeID:
 //   X-BloumeID-Signature: sha256=<64-char lowercase HMAC-SHA256 hex digest>`,
   curl: `# Simulate signed webhook delivery against your local receiver
-PAYLOAD='{"event":"rule.triggered","requestId":"req_test","ruleAction":"BLOCK"}'
+PAYLOAD='{"event":"threat.detected","requestId":"req_test","visitorId":"vis_test","dangerLevel":4}'
 SIG="sha256=$(printf '%s' "$PAYLOAD" | openssl dgst -sha256 -hmac "$BLOUMEID_WEBHOOK_SECRET" -hex | awk '{print $NF}')"
 
 curl -X POST http://localhost:3000/api/webhooks/bloumeid \\
