@@ -152,10 +152,13 @@ export function isOriginAllowedForSite(originHeader: string | null, allowedDomai
 
   let hostname = "";
   try {
-    const url = new URL(originHeader);
+    const url = new URL(originHeader.trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return false;
+    }
     hostname = url.hostname.toLowerCase();
   } catch {
-    hostname = originHeader.toLowerCase().replace(/^https?:\/\//, "").split("/")[0]?.split(":")[0] ?? "";
+    return false;
   }
 
   if (!hostname) return false;
@@ -266,9 +269,10 @@ export function parseUserAgentSummary(userAgent: string): ParsedUserAgent {
 
   let os = "Unknown OS";
   if (/Windows NT/i.test(ua)) os = "Windows";
+  else if (/iPhone|iPad|iPod|iOS/i.test(ua)) os = "iOS";
   else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
   else if (/Android/i.test(ua)) os = "Android";
-  else if (/iPhone|iPad|iOS/i.test(ua)) os = "iOS";
+  else if (/CrOS/i.test(ua)) os = "ChromeOS";
   else if (/Linux/i.test(ua)) os = "Linux";
 
   const device = /Mobi|Android|iPhone|iPad/i.test(ua) ? "Mobile" : "Desktop";
