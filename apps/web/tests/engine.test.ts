@@ -1075,6 +1075,19 @@ describe("Backend Engine v1.0.0 — Snowflake, CIDR Trie, GeoLite2 Extractor, Ru
     expect(public172.asnOrg).toBeNull();
     const docker172 = await lookupGeoIp("172.18.0.5");
     expect(docker172.country).toBe("FR");
+    const mappedTor = await lookupGeoIp(" ::ffff:185.220.101.33 ");
+    expect(mappedTor.asnNumber).toBe(24940);
+    expect(mappedTor.country).toBe("DE");
+    const emptyGeo = await lookupGeoIp("   ");
+    expect(emptyGeo.country).toBeNull();
+
+    const { initGeoIpReaders } = await import("../src/lib/engine/geoip");
+    const [r1, r2] = await Promise.all([initGeoIpReaders(), initGeoIpReaders()]);
+    expect(r1.directory).toBe(r2.directory);
+
+    const { purgeOldFingerprintEvents } = await import("../src/lib/engine/repository");
+    expect(await purgeOldFingerprintEvents(Number.NaN)).toBe(0);
+    expect(await purgeOldFingerprintEvents(0)).toBe(0);
 
     const { ipToUint32 } = await import("../src/lib/engine/network");
     expect(ipToUint32("192.0..1")).toBeNull();

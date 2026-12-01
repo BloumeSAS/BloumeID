@@ -57,8 +57,11 @@ export default function SettingsPage() {
   const [downloadingGeo, setDownloadingGeo] = React.useState(false);
   const [geoDiagnostic, setGeoDiagnostic] = React.useState<string | null>(null);
   const [retentionDays, setRetentionDays] = React.useState(90);
+  const [purging, setPurging] = React.useState(false);
+  const [lastPurgedCount, setLastPurgedCount] = React.useState<number | null>(null);
   const [testIp, setTestIp] = React.useState("185.220.101.33");
   const [ipResult, setIpResult] = React.useState<IpLookupPreviewResult | null>(null);
+  const [ipLookupError, setIpLookupError] = React.useState<string | null>(null);
 
   const loadSettings = React.useCallback(async (signal?: AbortSignal) => {
     try {
@@ -118,6 +121,7 @@ export default function SettingsPage() {
 
   const handleLookupIp = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIpLookupError(null);
     try {
       const res = await fetch("/api/admin/settings", {
         method: "POST",
@@ -127,9 +131,14 @@ export default function SettingsPage() {
       if (res.ok) {
         const data = (await res.json()) as IpLookupPreviewResult;
         setIpResult(data);
+      } else {
+        const errPayload = (await res.json().catch(() => ({}))) as { error?: string };
+        setIpResult(null);
+        setIpLookupError(errPayload.error ?? `HTTP ${res.status}`);
       }
-    } catch {
-      // Ignore transient network errors on IP lookup
+    } catch (err) {
+      setIpResult(null);
+      setIpLookupError(err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -137,6 +146,7 @@ export default function SettingsPage() {
     const safeDays = Number.isFinite(retentionDays)
       ? Math.max(1, Math.min(3650, Math.round(retentionDays)))
       : 90;
+    setPurging(true);
     try {
       const res = await fetch("/api/admin/settings", {
         method: "POST",
@@ -144,10 +154,14 @@ export default function SettingsPage() {
         body: JSON.stringify({ action: "purge_events", retentionDays: safeDays }),
       });
       if (res.ok) {
+        const data = (await res.json()) as { purgedCount?: number };
+        setLastPurgedCount(data.purgedCount ?? 0);
         await loadSettings();
       }
     } catch {
       // Ignore transient network errors on event purge
+    } finally {
+      setPurging(false);
     }
   };
 
@@ -190,9 +204,9 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle className="text-base">{dict.settings.trieMemoryTitle}</CardTitle>
           </CardHeader>
-          <CardContent className="flex items-center gap-3">
-            <Database className="h-6 w-6 text-primary" />
-            <span className="font-mono text-3xl font-bold">
+          <CardContent className="flex flex-wrap items-center gap-3">
+            <Database className="h-6 w-6 shrink-0 text-primary" />
+            <span className="font-mono text-2xl font-bold sm:text-3xl">
               {(state?.trieTotalCidrs ?? 0).toLocaleString()}
             </span>
             <span className="text-xs text-muted-foreground">{dict.settings.recordCount}</span>
@@ -227,7 +241,7 @@ export default function SettingsPage() {
             {(geoDiagnostic ?? state?.geoip.lastSyncStatus)?.startsWith("failed:") ||
             (geoDiagnostic ?? state?.geoip.lastSyncStatus)?.startsWith("error:") ||
             geoDiagnostic ? (
-              <p className="rounded-md border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 font-mono text-xs text-destructive">
+              <p className="break-all rounded-md border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 font-mono text-xs text-destructive">
                 {geoDiagnostic ?? state?.geoip.lastSyncStatus}
               </p>
             ) : null}
@@ -247,7 +261,7 @@ export default function SettingsPage() {
               value={testIp}
               onChange={(e) => setTestIp(e.target.value)}
               placeholder={dict.settings.ipTesterPlaceholder}
-              className="max-w-sm font-mono"
+              className="w-full max-w-sm font-mono"
               required
             />
             <Button type="submit" size="sm" data-testid="ip-tester-btn">
@@ -256,11 +270,17 @@ export default function SettingsPage() {
             </Button>
           </form>
 
+          {ipLookupError ? (
+            <p className="break-words rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              {ipLookupError}
+            </p>
+          ) : null}
+
           {ipResult ? (
             <div className="grid gap-3 rounded-xl border border-border bg-secondary/20 p-4 sm:grid-cols-3">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">IP / ASN</p>
-                <div className="mt-1 flex flex-col gap-1">
+                <div className="mt-1 flex min-w-0 flex-col gap-1">
                   <CopyableMono
                     value={ipResult.ipAddress}
                     copyLabel={dict.common.copy}
@@ -276,18 +296,18 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">{dict.landing.geoliteLocation}</p>
-                <p className="mt-1 font-mono text-xs">
+                <p className="mt-1 break-words font-mono text-xs">
                   {ipResult.country ?? "--"} ({ipResult.countryName ?? "--"}) •{" "}
                   {ipResult.city ?? "--"}
                 </p>
-                <p className="font-mono text-[11px] text-muted-foreground">
+                <p className="break-words font-mono text-[11px] text-muted-foreground">
                   Lat/Lon: {ipResult.latitude ?? "--"}, {ipResult.longitude ?? "--"}
                 </p>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">{dict.playground.detectedFlags}</p>
                 <div className="mt-1 flex flex-wrap gap-1">
                   {ipResult.isTor ? <Badge variant="destructive">{dict.flags.tor}</Badge> : null}
@@ -361,6 +381,7 @@ export default function SettingsPage() {
                 type="number"
                 min={1}
                 max={3650}
+                className="w-28 font-mono"
                 value={retentionDays}
                 onChange={(e) => {
                   const parsed = Number(e.target.value);
@@ -368,10 +389,15 @@ export default function SettingsPage() {
                 }}
               />
             </div>
-            <Button type="button" variant="destructive" onClick={handlePurge}>
+            <Button type="button" variant="destructive" onClick={handlePurge} disabled={purging}>
               <Trash2 className="h-4 w-4" />
               <span>{dict.settings.purgeButton}</span>
             </Button>
+            {lastPurgedCount !== null ? (
+              <Badge variant="outline" className="font-mono">
+                -{lastPurgedCount} {dict.settings.recordCount}
+              </Badge>
+            ) : null}
           </CardContent>
         </Card>
 
