@@ -49,6 +49,7 @@ let cityReader: Reader<CityResponse> | null = null;
 let asnReader: Reader<AsnResponse> | null = null;
 let loadedFiles: string[] = [];
 let initialized = false;
+let initInFlight: Promise<GeoIpStatusInfo> | null = null;
 let lastSyncStatus = "ready";
 let activeGeoDownloadPromise: Promise<GeoSyncResult> | null = null;
 
@@ -308,32 +309,61 @@ export async function ensureGeoLite2Fresh(customDir?: string): Promise<GeoIpStat
 }
 
 export async function initGeoIpReaders(customDir?: string): Promise<GeoIpStatusInfo> {
-  const dir = customDir ?? getGeoIpDirectory();
-  loadedFiles = [];
-  cityReader = null;
-  asnReader = null;
-
-  try {
-    if (fs.existsSync(dir)) {
-      const files = fs.readdirSync(dir).filter((f) => f.endsWith(".mmdb"));
-      loadedFiles = files;
-
-      const cityFile = files.find((f) => /city|country/i.test(f));
-      const asnFile = files.find((f) => /asn/i.test(f));
-
-      if (cityFile) {
-        cityReader = await maxmind.open<CityResponse>(path.join(dir, cityFile));
-      }
-      if (asnFile) {
-        asnReader = await maxmind.open<AsnResponse>(path.join(dir, asnFile));
-      }
-    }
-  } catch {
-    // Gracefully run without MMDB if files are absent or invalid
+  const isDefaultDir = customDir === undefined;
+  if (isDefaultDir && initInFlight) {
+    return initInFlight;
   }
 
-  initialized = true;
-  return getGeoIpStatus(dir);
+  const runInit = async (): Promise<GeoIpStatusInfo> => {
+    const dir = customDir ?? getGeoIpDirectory();
+    let nextFiles: string[] = [];
+    let nextCityReader: Reader<CityResponse> | null = null;
+    let nextAsnReader: Reader<AsnResponse> | null = null;
+
+    try {
+      if (fs.existsSync(dir)) {
+        nextFiles = fs.readdirSync(dir).filter((f) => f.endsWith(".mmdb"));
+
+        // Prefer City database over Country-only database regardless of filesystem entry order
+        const cityFile =
+          nextFiles.find((f) => /city/i.test(f)) ?? nextFiles.find((f) => /country/i.test(f));
+        const asnFile = nextFiles.find((f) => /asn/i.test(f));
+
+        if (cityFile) {
+          try {
+            nextCityReader = await maxmind.open<CityResponse>(path.join(dir, cityFile));
+          } catch {
+            nextCityReader = null;
+          }
+        }
+        if (asnFile) {
+          try {
+            nextAsnReader = await maxmind.open<AsnResponse>(path.join(dir, asnFile));
+          } catch {
+            nextAsnReader = null;
+          }
+        }
+      }
+    } catch {
+      // Gracefully run without MMDB if directory cannot be scanned
+    }
+
+    // Atomic swap ensures live lookups never observe a transient null window during reloads
+    loadedFiles = nextFiles;
+    cityReader = nextCityReader;
+    asnReader = nextAsnReader;
+    initialized = true;
+    return getGeoIpStatus(dir);
+  };
+
+  if (isDefaultDir) {
+    initInFlight = runInit().finally(() => {
+      initInFlight = null;
+    });
+    return initInFlight;
+  }
+
+  return runInit();
 }
 
 export function getGeoIpStatus(customDir?: string): GeoIpStatusInfo {
@@ -467,6 +497,7 @@ export async function lookupGeoIp(ipAddress: string): Promise<GeoIpLookupResult>
     await initGeoIpReaders();
   }
 
+  const normalizedIp = ipAddress.trim().replace(/^::ffff:/i, "");
   let asnNumber: number | null = null;
   let asnOrg: string | null = null;
   let country: string | null = null;
@@ -475,9 +506,13 @@ export async function lookupGeoIp(ipAddress: string): Promise<GeoIpLookupResult>
   let latitude: number | null = null;
   let longitude: number | null = null;
 
+  if (!normalizedIp) {
+    return { asnNumber, asnOrg, country, countryName, city, latitude, longitude };
+  }
+
   try {
     if (cityReader) {
-      const res = cityReader.get(ipAddress);
+      const res = cityReader.get(normalizedIp);
       if (res) {
         country = res.country?.iso_code ?? null;
         countryName = res.country?.names?.en ?? null;
@@ -487,7 +522,7 @@ export async function lookupGeoIp(ipAddress: string): Promise<GeoIpLookupResult>
       }
     }
     if (asnReader) {
-      const res = asnReader.get(ipAddress);
+      const res = asnReader.get(normalizedIp);
       if (res) {
         asnNumber = res.autonomous_system_number ?? null;
         asnOrg = res.autonomous_system_organization ?? null;
@@ -499,7 +534,7 @@ export async function lookupGeoIp(ipAddress: string): Promise<GeoIpLookupResult>
 
   if (!country && !asnNumber) {
     const hint = BUILTIN_GEO_HINTS.find((h) =>
-      h.matchIp ? h.matchIp(ipAddress) : Boolean(h.prefix && ipAddress.startsWith(h.prefix))
+      h.matchIp ? h.matchIp(normalizedIp) : Boolean(h.prefix && normalizedIp.startsWith(h.prefix))
     );
     if (hint) {
       asnNumber = hint.asnNumber;

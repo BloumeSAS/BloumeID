@@ -2444,17 +2444,23 @@ export async function listThreatFeedStatuses(): Promise<PublicThreatFeedDTO[]> {
 
 export async function purgeOldFingerprintEvents(retentionDays: number): Promise<number> {
   ensureFeedsInitialized();
-  const cutoff = new Date(Date.now() - retentionDays * 86400000);
+  const safeDays = Number.isFinite(retentionDays)
+    ? Math.max(1, Math.min(3650, Math.round(retentionDays)))
+    : 90;
+  const cutoff = new Date(Date.now() - safeDays * 86400000);
+
+  let dbDeletedCount: number | null = null;
   if (await isDatabaseConnected()) {
     try {
       const res = await prisma.fingerprintEvent.deleteMany({
         where: { createdAt: { lt: cutoff } },
       });
-      return res.count;
+      dbDeletedCount = res.count;
     } catch {
       // Fallback to memory
     }
   }
+
   const before = memEvents.length;
   for (let i = memEvents.length - 1; i >= 0; i--) {
     const item = memEvents[i];
@@ -2462,5 +2468,5 @@ export async function purgeOldFingerprintEvents(retentionDays: number): Promise<
       memEvents.splice(i, 1);
     }
   }
-  return before - memEvents.length;
+  return dbDeletedCount ?? before - memEvents.length;
 }
