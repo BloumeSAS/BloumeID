@@ -87,4 +87,12 @@ describe("i18n 8-language parity & anti-hardcoded UI string audit", () => {
       expect(forbiddenFrenchPhrase.test(content), `Hardcoded UI prose found in ${file}`).toBe(false);
     }
   });
+
+  it("parses multi-locale Accept-Language headers accurately", async () => {
+    const { detectBrowserLocale } = await import("../src/i18n");
+    expect(detectBrowserLocale("fr,en-US;q=0.8")).toBe("fr");
+    expect(detectBrowserLocale("zh-CN,es-MX;q=0.9,en;q=0.7")).toBe("es");
+    expect(detectBrowserLocale("ko-KR;q=0.9")).toBe("en");
+    expect(detectBrowserLocale(null)).toBe("fr");
+  });
 });

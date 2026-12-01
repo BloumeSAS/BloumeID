@@ -367,8 +367,8 @@ export default function SecurityRulesPage() {
             />
           </div>
 
-          <div className="flex items-end gap-2 sm:col-span-2">
-            <div className="flex-1 space-y-1.5">
+          <div className="flex flex-wrap items-end gap-2 sm:col-span-2">
+            <div className="min-w-[160px] flex-1 space-y-1.5">
               <Label htmlFor="rule-action">{dict.rules.ruleAction}</Label>
               <select
                 id="rule-action"
@@ -497,10 +497,10 @@ export default function SecurityRulesPage() {
         {paginateArray(rules, page, pageSize).items.map((rule) => (
           <Card key={rule.publicId}>
             <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                  <span className="font-semibold">{rule.name}</span>
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="truncate font-semibold">{rule.name}</span>
                   <CopyableMono
                     value={rule.publicId}
                     copyLabel={dict.common.copy}
@@ -531,7 +531,7 @@ export default function SecurityRulesPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-4">
                 <div className="text-right font-mono text-xs">
                   <p className="text-muted-foreground">{dict.rules.hitCount}</p>
                   <p className="font-bold text-foreground">{rule.hitCount}</p>
