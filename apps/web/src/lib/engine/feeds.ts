@@ -196,6 +196,7 @@ export async function syncAllThreatFeeds(fetchImpl: typeof fetch = fetch): Promi
         });
 
         if (!res.ok) {
+          await res.body?.cancel().catch(() => undefined);
           throw new Error(`HTTP ${res.status}`);
         }
 
@@ -254,7 +255,9 @@ export async function syncAllThreatFeeds(fetchImpl: typeof fetch = fetch): Promi
           const lines = text.split(/\r?\n/);
           for (const line of lines) {
             const trimmed = line.trim();
-            if (!trimmed || trimmed.toUpperCase().startsWith("ASN")) continue;
+            if (!trimmed || trimmed.startsWith("#") || trimmed.toUpperCase().startsWith("ASN")) {
+              continue;
+            }
             const commaIdx = trimmed.indexOf(",");
             if (commaIdx === -1) continue;
             const asnNum = Number(trimmed.slice(0, commaIdx).replace(/"/g, "").trim());
