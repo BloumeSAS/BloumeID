@@ -79,15 +79,17 @@ export default function HealthPage() {
           const Icon = item.icon;
           return (
             <Card key={item.title}>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium">{item.title}</CardTitle>
-                <Icon className="h-4 w-4 text-primary" />
+              <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+                <CardTitle className="min-w-0 truncate text-sm font-medium">{item.title}</CardTitle>
+                <Icon className="h-4 w-4 shrink-0 text-primary" />
               </CardHeader>
-              <CardContent className="flex items-center justify-between">
-                <span className="font-mono text-sm font-semibold text-foreground">
+              <CardContent className="flex flex-wrap items-center justify-between gap-2">
+                <span className="min-w-0 truncate font-mono text-sm font-semibold text-foreground">
                   {item.value}
                 </span>
-                <Badge variant={item.ok ? "success" : "warning"}>{dict.healthPage.healthy}</Badge>
+                <Badge variant={item.ok ? "success" : "warning"} className="shrink-0">
+                  {dict.healthPage.healthy}
+                </Badge>
               </CardContent>
             </Card>
           );
