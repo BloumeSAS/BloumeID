@@ -44,8 +44,14 @@ export function isSupportedLocale(value: string | null | undefined): value is Lo
 
 export function detectBrowserLocale(languageHeader: string | null | undefined): Locale {
   if (!languageHeader) return "fr";
-  const normalized = languageHeader.toLowerCase().split(/[-_]/)[0] ?? "";
-  return isSupportedLocale(normalized) ? normalized : "en";
+  for (const part of languageHeader.split(",")) {
+    const tag = part.split(";")[0]?.trim().toLowerCase() ?? "";
+    const primary = tag.split(/[-_]/)[0] ?? "";
+    if (isSupportedLocale(primary)) {
+      return primary;
+    }
+  }
+  return "en";
 }
 
 export function getDictionary(locale: Locale = "fr"): Dictionary {
