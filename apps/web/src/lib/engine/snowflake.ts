@@ -28,8 +28,13 @@ export class SnowflakeGenerator {
     if (timestamp === this.lastTimestamp) {
       this.sequence = (this.sequence + 1n) & 4095n;
       if (this.sequence === 0n) {
-        while (timestamp <= this.lastTimestamp) {
-          timestamp = BigInt(Date.now());
+        if (this.lastTimestamp - BigInt(Date.now()) > 100n) {
+          // Large backward NTP clock jump: step forward monotonically instead of busy-waiting
+          timestamp = this.lastTimestamp + 1n;
+        } else {
+          while (timestamp <= this.lastTimestamp) {
+            timestamp = BigInt(Date.now());
+          }
         }
       }
     } else {
