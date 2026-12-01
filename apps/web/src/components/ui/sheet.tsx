@@ -52,12 +52,12 @@ export function Sheet({
     >
       <div
         className={cn(
-          "flex h-full w-full max-w-[95vw] flex-col overflow-y-auto border-l border-border bg-card p-6 text-card-foreground shadow-2xl sm:max-w-xl",
+          "flex h-full w-full max-w-[95vw] flex-col overflow-y-auto border-l border-border bg-card p-4 text-card-foreground shadow-2xl sm:max-w-xl sm:p-6",
           className
         )}
       >
         <div className="mb-4 flex items-start justify-between gap-4 border-b border-border pb-4">
-          <div>
+          <div className="min-w-0">
             <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
             {description ? (
               <p className="mt-1 text-sm text-muted-foreground">{description}</p>
