@@ -58,9 +58,9 @@ export function GuideCallout({ variant, title, body, className }: GuideCalloutPr
       <div className={cn("mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", style.iconWrap)}>
         <Icon className="h-4 w-4" />
       </div>
-      <div className="space-y-1">
+      <div className="min-w-0 space-y-1">
         <p className={cn("text-xs font-semibold uppercase tracking-wider", style.title)}>{title}</p>
-        <p className="text-muted-foreground">{body}</p>
+        <p className="break-words text-muted-foreground">{body}</p>
       </div>
     </div>
   );

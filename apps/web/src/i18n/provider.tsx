@@ -109,7 +109,9 @@ export function I18nProvider({
   React.useEffect(() => {
     if (autoRefreshSec <= 0) return;
     const id = window.setInterval(() => {
-      setRefreshTick((t) => t + 1);
+      if (typeof document === "undefined" || !document.hidden) {
+        setRefreshTick((t) => t + 1);
+      }
     }, autoRefreshSec * 1000);
     return () => window.clearInterval(id);
   }, [autoRefreshSec]);

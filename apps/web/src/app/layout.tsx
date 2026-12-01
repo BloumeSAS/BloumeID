@@ -18,6 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 function resolveMetadataBase(): URL {
   const candidates = [
     process.env.BLOUMEID_PUBLIC_URL,
+    process.env.NEXT_PUBLIC_BLOUMEID_PUBLIC_URL,
     process.env.NEXT_PUBLIC_APP_URL,
     "https://id.bloume.fr",
   ];
