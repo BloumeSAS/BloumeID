@@ -1089,6 +1089,24 @@ describe("Backend Engine v1.0.0 — Snowflake, CIDR Trie, GeoLite2 Extractor, Ru
     expect(await purgeOldFingerprintEvents(Number.NaN)).toBe(0);
     expect(await purgeOldFingerprintEvents(0)).toBe(0);
 
+    const { evaluateClientHintsConsistency, parseDetailedUserAgent } = await import(
+      "../src/lib/engine/network"
+    );
+    const malformedHeaders = new Headers({ "sec-ch-ua-platform": '"Windows"' });
+    expect(
+      evaluateClientHintsConsistency(malformedHeaders, 12345 as unknown as string).inconsistent
+    ).toBe(false);
+    const safeUa = parseDetailedUserAgent(
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36",
+      malformedHeaders,
+      {
+        brands: "bad_string" as unknown as Array<{ brand: string; version: string }>,
+        platform: 999 as unknown as string,
+        platformVersion: { bad: 1 } as unknown as string,
+      }
+    );
+    expect(safeUa.browser).toBe("Chrome");
+
     const { ipToUint32 } = await import("../src/lib/engine/network");
     expect(ipToUint32("192.0..1")).toBeNull();
     expect(ipToUint32("127.0.0.0x1")).toBeNull();
