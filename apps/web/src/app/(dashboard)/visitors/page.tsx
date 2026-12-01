@@ -168,7 +168,7 @@ export default function VisitorsPage() {
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Policy Status Filter Pills */}
-            <div className="inline-flex rounded-lg border border-border bg-secondary/30 p-0.5 text-xs">
+            <div className="inline-flex max-w-full flex-wrap rounded-lg border border-border bg-secondary/30 p-0.5 text-xs">
               {(
                 [
                   ["all", dict.common.allSites],
@@ -335,7 +335,7 @@ export default function VisitorsPage() {
                   className="flex flex-col justify-between rounded-xl border border-border bg-secondary/20 p-4"
                 >
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <Link
                         href={`/visitors/${v.publicId}`}
                         className="text-primary hover:underline"
