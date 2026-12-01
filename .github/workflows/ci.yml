@@ -72,7 +72,7 @@ jobs:
 
       - name: Verify zero explicit 'any' in source files
         run: |
-          if grep -rnw --include="*.ts" --include="*.tsx" -E ":\s*any\b|as\s+any\b" apps/web/src; then
+          if grep -rnw --include="*.ts" --include="*.tsx" --exclude="*.test.ts" -E ":\s*any\b|as\s+any\b" apps/web/src packages/bloumeid/src; then
             echo "Error: Explicit 'any' found in source code!"
             exit 1
           fi

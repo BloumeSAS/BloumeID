@@ -22,12 +22,13 @@ jobs:
           SSH_KEY: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
           STAGING_URL: ${{ vars.STAGING_PUBLIC_URL }}
         run: |
-          if [ -z "$SSH_HOST" ]; then
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_KEY" ]; then
             echo "Staging SSH secrets not configured yet; skipping remote SSH execution."
             exit 0
           fi
           mkdir -p ~/.ssh
-          echo "$SSH_KEY" > ~/.ssh/id_ed25519
+          trap 'rm -f ~/.ssh/id_ed25519' EXIT
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           ssh -o StrictHostKeyChecking=accept-new "${SSH_USER}@${SSH_HOST}" << 'EOF'
             set -e
@@ -60,12 +61,13 @@ jobs:
           SSH_KEY: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          if [ -z "$SSH_HOST" ]; then
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_KEY" ]; then
             echo "Production SSH secrets not configured yet; skipping remote SSH execution."
             exit 0
           fi
           mkdir -p ~/.ssh
-          echo "$SSH_KEY" > ~/.ssh/id_ed25519
+          trap 'rm -f ~/.ssh/id_ed25519' EXIT
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           ssh -o StrictHostKeyChecking=accept-new "${SSH_USER}@${SSH_HOST}" RELEASE_TAG="${RELEASE_TAG}" 'bash -s' << 'EOF'
             set -e

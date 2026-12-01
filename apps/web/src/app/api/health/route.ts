@@ -16,6 +16,7 @@ function resolveSdkBundleSizeKb(): number {
   const candidates = [
     path.join(process.cwd(), "public", "sdk", "v1", "bloumeid.js"),
     path.join(process.cwd(), "apps", "web", "public", "sdk", "v1", "bloumeid.js"),
+    path.resolve(process.cwd(), "../../packages/bloumeid/dist/bloumeid.global.js"),
   ];
   for (const p of candidates) {
     try {
