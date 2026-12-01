@@ -1644,38 +1644,68 @@ export async function updateVisitorAnnotations(
 ): Promise<PublicVisitorDTO | null> {
   ensureFeedsInitialized();
 
-  if (input.mergeSourceVisitorId && input.mergeSourceVisitorId !== visitorPublicId) {
-    const target = memVisitors.find((v) => v.publicId === visitorPublicId);
-    const source = memVisitors.find((v) => v.publicId === input.mergeSourceVisitorId);
-    if (target && source && target.siteId === source.siteId) {
-      target.visitCount += source.visitCount;
-      target.maxDangerLevel = Math.max(target.maxDangerLevel, source.maxDangerLevel);
-      target.tags = Array.from(new Set([...target.tags, ...source.tags, "merged"]));
-      source.mergedIntoId = target.publicId;
-      for (const evt of memEvents) {
-        if (evt.visitorId === source.id) {
-          evt.visitorId = target.id;
-        }
-      }
-    }
-  }
-
   if (await isDatabaseConnected()) {
     try {
-      const existing = await prisma.visitor.findUnique({
-        where: { publicId: visitorPublicId },
-        select: { id: true, tags: true, notes: true, trustStatus: true },
-      });
-      if (existing) {
-        const updated = await prisma.visitor.update({
+      const updated = await prisma.$transaction(async (tx) => {
+        const existing = await tx.visitor.findUnique({
           where: { publicId: visitorPublicId },
+          select: {
+            id: true,
+            siteId: true,
+            visitCount: true,
+            maxDangerLevel: true,
+            tags: true,
+            notes: true,
+            trustStatus: true,
+          },
+        });
+        if (!existing) return null;
+
+        let nextVisitCount = existing.visitCount;
+        let nextMaxDanger = existing.maxDangerLevel;
+        let nextTags = input.tags ?? existing.tags;
+
+        if (input.mergeSourceVisitorId && input.mergeSourceVisitorId !== visitorPublicId) {
+          const source = await tx.visitor.findUnique({
+            where: { publicId: input.mergeSourceVisitorId },
+            select: {
+              id: true,
+              siteId: true,
+              visitCount: true,
+              maxDangerLevel: true,
+              tags: true,
+              mergedIntoId: true,
+            },
+          });
+          if (source && source.siteId === existing.siteId && source.id !== existing.id && !source.mergedIntoId) {
+            await tx.fingerprintEvent.updateMany({
+              where: { visitorId: source.id },
+              data: { visitorId: existing.id },
+            });
+            await tx.visitor.update({
+              where: { id: source.id },
+              data: { mergedIntoId: visitorPublicId },
+            });
+            nextVisitCount += source.visitCount;
+            nextMaxDanger = Math.max(nextMaxDanger, source.maxDangerLevel);
+            nextTags = Array.from(new Set([...nextTags, ...source.tags, "merged"]));
+          }
+        }
+
+        return tx.visitor.update({
+          where: { id: existing.id },
           data: {
-            tags: input.tags ?? existing.tags,
+            visitCount: nextVisitCount,
+            maxDangerLevel: nextMaxDanger,
+            tags: nextTags,
             notes: input.notes !== undefined ? input.notes : existing.notes,
             trustStatus: input.trustStatus ?? existing.trustStatus,
           },
           include: { site: { select: { publicId: true } } },
         });
+      });
+
+      if (updated) {
         return {
           publicId: updated.publicId,
           sitePublicId: updated.site.publicId,
@@ -1690,8 +1720,25 @@ export async function updateVisitorAnnotations(
           notes: updated.notes,
         };
       }
+      return null;
     } catch {
       // Fallback to memory
+    }
+  }
+
+  if (input.mergeSourceVisitorId && input.mergeSourceVisitorId !== visitorPublicId) {
+    const target = memVisitors.find((v) => v.publicId === visitorPublicId);
+    const source = memVisitors.find((v) => v.publicId === input.mergeSourceVisitorId);
+    if (target && source && target.siteId === source.siteId && !source.mergedIntoId) {
+      target.visitCount += source.visitCount;
+      target.maxDangerLevel = Math.max(target.maxDangerLevel, source.maxDangerLevel);
+      target.tags = Array.from(new Set([...target.tags, ...source.tags, "merged"]));
+      source.mergedIntoId = target.publicId;
+      for (const evt of memEvents) {
+        if (evt.visitorId === source.id) {
+          evt.visitorId = target.id;
+        }
+      }
     }
   }
 
