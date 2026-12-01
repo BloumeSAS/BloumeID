@@ -353,7 +353,7 @@ export default function SettingsPage() {
             <CardTitle className="text-base">{dict.settings.retentionTitle}</CardTitle>
             <CardDescription>{dict.settings.retentionDescription}</CardDescription>
           </CardHeader>
-          <CardContent className="flex items-end gap-3">
+          <CardContent className="flex flex-wrap items-end gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="retention-days">{dict.settings.daysLabel}</Label>
               <Input
@@ -362,7 +362,10 @@ export default function SettingsPage() {
                 min={1}
                 max={3650}
                 value={retentionDays}
-                onChange={(e) => setRetentionDays(Number(e.target.value))}
+                onChange={(e) => {
+                  const parsed = Number(e.target.value);
+                  setRetentionDays(Number.isFinite(parsed) && parsed > 0 ? Math.min(3650, Math.trunc(parsed)) : 1);
+                }}
               />
             </div>
             <Button type="button" variant="destructive" onClick={handlePurge}>
