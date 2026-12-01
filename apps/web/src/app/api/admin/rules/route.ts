@@ -33,7 +33,11 @@ const ConditionSchema = z.object({
 });
 
 const CreateRuleSchema = z.object({
-  sitePublicId: z.string().nullable().optional(),
+  sitePublicId: z
+    .string()
+    .regex(/^site_[0-9a-zA-Z_]+$/)
+    .nullable()
+    .optional(),
   name: z.string().min(1).max(160),
   description: z.string().max(400).nullable().optional(),
   action: z.enum(["allow", "challenge", "block", "flag"]),

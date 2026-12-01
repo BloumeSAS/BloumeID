@@ -802,6 +802,24 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     );
     expect(tieBreak.matchedRuleId).toBe("rule_site_50");
     expect(tieBreak.action).toBe("challenge");
+
+    const { POST: rulesPOST } = await import("../src/app/api/admin/rules/route");
+    const badRuleSiteRes = await rulesPOST(
+      new Request("http://localhost:3000/api/admin/rules", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Master-Key": process.env.ADMIN_MASTER_KEY ?? "bloumeid_dev_master_key_2026",
+        },
+        body: JSON.stringify({
+          sitePublicId: "invalid_site_format",
+          name: "Bad Site Format Rule",
+          action: "block",
+          conditions: [{ field: "isTor", operator: "eq", value: true }],
+        }),
+      })
+    );
+    expect(badRuleSiteRes.status).toBe(400);
   });
 });
 
