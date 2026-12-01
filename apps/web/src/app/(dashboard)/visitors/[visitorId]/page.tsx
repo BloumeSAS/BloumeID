@@ -214,6 +214,7 @@ export default function VisitorDetailPage() {
             type="button"
             size="sm"
             variant="outline"
+            disabled={savingAction}
             onClick={() => handleTrustChange("trusted")}
           >
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
@@ -223,6 +224,7 @@ export default function VisitorDetailPage() {
             type="button"
             size="sm"
             variant="destructive"
+            disabled={savingAction}
             onClick={() => handleTrustChange("blocked")}
           >
             <Ban className="h-3.5 w-3.5" />
@@ -232,6 +234,7 @@ export default function VisitorDetailPage() {
             type="button"
             size="sm"
             variant="ghost"
+            disabled={savingAction}
             onClick={() => handleTrustChange("neutral")}
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -264,12 +267,12 @@ export default function VisitorDetailPage() {
             </div>
 
             <div className="space-y-2">
-              {events.map((evt) => (
+              {events.slice(0, 10).map((evt) => (
                 <div
                   key={evt.publicId}
                   className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-secondary/20 p-3"
                 >
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <Badge variant="outline">
                       {evt.browser ?? "Browser"} • {evt.os ?? "OS"}
                     </Badge>
@@ -280,7 +283,7 @@ export default function VisitorDetailPage() {
                     />
                   </div>
                   {evt.crossBrowserMatched ? (
-                    <Badge variant="success">{dict.visitors.crossBrowserBadge}</Badge>
+                    <Badge variant="success" className="shrink-0">{dict.visitors.crossBrowserBadge}</Badge>
                   ) : null}
                 </div>
               ))}
@@ -291,7 +294,7 @@ export default function VisitorDetailPage() {
               onSubmit={handleMerge}
               className="mt-4 flex flex-wrap items-end gap-2 border-t border-border pt-4"
             >
-              <div className="flex-1 space-y-1.5">
+              <div className="min-w-[180px] flex-1 space-y-1.5">
                 <Label htmlFor="merge-source">{dict.visitors.mergeTitle}</Label>
                 <Input
                   id="merge-source"
@@ -301,7 +304,7 @@ export default function VisitorDetailPage() {
                   className="font-mono text-xs"
                 />
               </div>
-              <Button type="submit" size="sm" variant="secondary">
+              <Button type="submit" size="sm" variant="secondary" disabled={savingAction}>
                 <GitMerge className="h-4 w-4" />
                 <span>{dict.visitors.mergeButton}</span>
               </Button>
@@ -339,7 +342,7 @@ export default function VisitorDetailPage() {
                   placeholder={dict.visitors.notesPlaceholder}
                 />
               </div>
-              <Button type="submit" size="sm">
+              <Button type="submit" size="sm" disabled={savingAction}>
                 <Save className="h-4 w-4" />
                 <span>{dict.visitors.saveAnnotation}</span>
               </Button>
