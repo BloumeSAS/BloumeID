@@ -64,16 +64,16 @@ export function LandingPanelPreview() {
       <div className="overflow-hidden rounded-2xl border border-border/80 bg-card/95 shadow-2xl">
         {/* Top Window Chrome */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-secondary/40 px-4 py-2.5">
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-500/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
-            <span className="ml-2 font-mono text-[11px] text-muted-foreground">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500/80" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500/80" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500/80" />
+            <span className="ml-2 truncate font-mono text-[11px] text-muted-foreground">
               id.bloume.fr/{activeTab === "overview" ? "dashboard" : activeTab} · {APP_VERSION_TAG}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-lg border border-border bg-background p-0.5">
               {(["1h", "24h", "7d", "30d"] as const).map((p) => (
                 <button

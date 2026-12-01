@@ -51,17 +51,17 @@ export function MonoCopy({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-secondary/50 px-2 py-0.5 font-mono text-xs text-foreground",
+        "inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-border/60 bg-secondary/50 px-2 py-0.5 font-mono text-xs text-foreground",
         className
       )}
       title={value}
     >
-      <span className="select-all">{displayed}</span>
+      <span className="min-w-0 truncate select-all">{displayed}</span>
       <button
         type="button"
         onClick={handleCopy}
         aria-label={copyAriaLabel}
-        className="inline-flex h-4 w-4 items-center justify-center rounded text-muted-foreground transition-colors hover:text-primary focus:outline-none"
+        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:text-primary focus:outline-none"
       >
         {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
       </button>

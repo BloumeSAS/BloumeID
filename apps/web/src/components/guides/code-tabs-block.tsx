@@ -74,7 +74,7 @@ export function CodeTabsBlock({
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-900/90 px-3 py-2">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           {title && (
             <span className="mr-2 inline-flex items-center gap-1.5 text-xs font-medium text-slate-300">
               <Terminal className="h-3.5 w-3.5 text-indigo-400" />
