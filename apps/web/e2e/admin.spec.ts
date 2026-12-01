@@ -17,10 +17,12 @@ test.describe("BloumeID Admin Panel & Live SDK Playground E2E", () => {
     // Valid master key logs in and redirects to /dashboard
     await page.getByTestId("master-key-input").fill(MASTER_KEY);
     await page.getByTestId("login-submit").click();
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page).toHaveURL(/\/dashboard/, { timeout: 15000 });
 
     // Verify fresh dashboard starts clean with empty-state notice (zero pre-seeded demo data)
-    await expect(page.getByText(/Aucune donnée|No data recorded/i).first()).toBeVisible();
+    await expect(page.getByText(/Aucune donnée|No data recorded/i).first()).toBeVisible({
+      timeout: 15000,
+    });
 
     // Switch language via 8-locale selector
     await page.getByTestId("locale-switcher").click();

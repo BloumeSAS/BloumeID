@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { KeyRound } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { sanitizeInternalRedirect } from "@/lib/security";
@@ -14,7 +13,6 @@ import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
   const { dict } = useI18n();
-  const router = useRouter();
   const [masterKey, setMasterKey] = React.useState("");
   const [errorKey, setErrorKey] = React.useState<"invalidKey" | "rateLimited" | null>(null);
   const [loading, setLoading] = React.useState(false);
@@ -36,8 +34,7 @@ export default function LoginPage() {
         const target = sanitizeInternalRedirect(
           params.get("next") ?? params.get("redirect") ?? params.get("callbackUrl")
         );
-        router.push(target);
-        router.refresh();
+        window.location.assign(target);
         return;
       }
 
