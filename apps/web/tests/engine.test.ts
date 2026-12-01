@@ -1107,6 +1107,24 @@ describe("Backend Engine v1.0.0 — Snowflake, CIDR Trie, GeoLite2 Extractor, Ru
     );
     expect(safeUa.browser).toBe("Chrome");
 
+    const { evaluateIpThreatIntel, syncAllThreatFeeds: syncThreatFeedsCsv } = await import(
+      "../src/lib/engine/feeds"
+    );
+    const { lookupBadAsn } = await import("../src/lib/engine/cidr-trie");
+    await syncThreatFeedsCsv(async (input) => {
+      const target = String(input);
+      if (target.includes("bad-asn-list")) {
+        return new Response('ASN,Entity,Country\n"64512","Quoted Host, LLC",FR\n', { status: 200 });
+      }
+      return new Response("", { status: 503 });
+    });
+    expect(lookupBadAsn(64512)).toBe("Quoted Host, LLC");
+    const plainIntel = await evaluateIpThreatIntel("185.220.101.33");
+    const mappedIntel = await evaluateIpThreatIntel(" ::ffff:185.220.101.33 ");
+    expect(mappedIntel.isTor).toBe(true);
+    expect(mappedIntel.asnNumber).toBe(plainIntel.asnNumber);
+    expect(mappedIntel.country).toBe(plainIntel.country);
+
     const { ipToUint32 } = await import("../src/lib/engine/network");
     expect(ipToUint32("192.0..1")).toBeNull();
     expect(ipToUint32("127.0.0.0x1")).toBeNull();
