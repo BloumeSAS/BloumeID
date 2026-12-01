@@ -129,16 +129,16 @@ export default function SecurityCenterPage() {
               blocked.map((v) => (
                 <div
                   key={v.publicId}
-                  className="flex items-center justify-between rounded-lg border border-border bg-secondary/20 p-2.5"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-secondary/20 p-2.5"
                 >
-                  <Link href={`/visitors/${v.publicId}`} className="text-primary hover:underline">
+                  <Link href={`/visitors/${v.publicId}`} className="min-w-0 text-primary hover:underline">
                     <CopyableMono
                       value={v.publicId}
                       copyLabel={dict.common.copy}
                       copiedLabel={dict.common.copied}
                     />
                   </Link>
-                  <Badge variant="destructive">{v.maxDangerLevel} / 5</Badge>
+                  <Badge variant="destructive" className="shrink-0">{v.maxDangerLevel} / 5</Badge>
                 </div>
               ))
             )}
@@ -165,16 +165,16 @@ export default function SecurityCenterPage() {
               trusted.map((v) => (
                 <div
                   key={v.publicId}
-                  className="flex items-center justify-between rounded-lg border border-border bg-secondary/20 p-2.5"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-secondary/20 p-2.5"
                 >
-                  <Link href={`/visitors/${v.publicId}`} className="text-primary hover:underline">
+                  <Link href={`/visitors/${v.publicId}`} className="min-w-0 text-primary hover:underline">
                     <CopyableMono
                       value={v.publicId}
                       copyLabel={dict.common.copy}
                       copiedLabel={dict.common.copied}
                     />
                   </Link>
-                  <Badge variant="success">{dict.visitors.statusTrusted}</Badge>
+                  <Badge variant="success" className="shrink-0">{dict.visitors.statusTrusted}</Badge>
                 </div>
               ))
             )}

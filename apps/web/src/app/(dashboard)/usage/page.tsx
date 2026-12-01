@@ -130,9 +130,9 @@ export default function UsagePage() {
         {paginatedSites.items.map((s) => (
           <Card key={s.publicId}>
             <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold">{s.name}</span>
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="truncate font-semibold">{s.name}</span>
                   <CopyableMono
                     value={s.publicId}
                     copyLabel={dict.common.copy}
@@ -140,7 +140,7 @@ export default function UsagePage() {
                   />
                 </div>
               </div>
-              <div className="flex items-center gap-3 font-mono text-xs">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
                 <Badge variant="outline">
                   {dict.sites.requests24h}: {s.requests24h ?? 0}
                 </Badge>

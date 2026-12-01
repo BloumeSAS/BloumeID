@@ -40,7 +40,7 @@ export default function GetStartedPage() {
   const primarySite =
     (selectedSiteId !== "all" ? sites.find((s) => s.publicId === selectedSiteId) : undefined) ??
     sites[0];
-  const pubKey = primarySite?.publicKey ?? "bid_pub_demo_cosmic_night_2026";
+  const pubKey = primarySite?.publicKey ?? "bid_pub_...";
   const secKey = primarySite?.secretKeyPlain ?? primarySite?.secretKeyHint ?? "bid_sec_...";
   const originUrl =
     typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
@@ -210,9 +210,9 @@ if (verified.dangerLevel >= 3 || verified.flags.isBot) {
 
         <Card className="border-primary/35">
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base">{dict.getStarted.step4Title}</CardTitle>
-              <ShieldCheck className="h-5 w-5 text-emerald-500" />
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="min-w-0 truncate text-base">{dict.getStarted.step4Title}</CardTitle>
+              <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-500" />
             </div>
             <CardDescription>{dict.getStarted.step4Desc}</CardDescription>
           </CardHeader>
@@ -220,7 +220,7 @@ if (verified.dangerLevel >= 3 || verified.flags.isBot) {
             <Button
               type="button"
               onClick={handleRunTest}
-              disabled={testing}
+              disabled={testing || !primarySite}
               className="w-full"
             >
               <Play className="h-4 w-4" />
