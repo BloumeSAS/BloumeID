@@ -268,6 +268,65 @@ describe("Admin Auth, Control Plane APIs (Dashboard, Events, Rules, Sites, Visit
     );
     expect(patchVisRes.status).toBe(200);
 
+    // Create a second distinct visitor on visSite and merge it idempotently into targetVisitorId
+    const nonce2 = `nonce_admin_vis2_${ts}`;
+    const fullHash2 = "f3".repeat(32);
+    const hwHash2 = "a4".repeat(32);
+    const sig2 = computeAntiReplaySignature(visSite.publicKey, ts, nonce2, fullHash2, hwHash2);
+    const fp2Res = await fingerprintPOST(
+      new Request("http://localhost:3000/api/v1/fingerprint", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "http://localhost:3000",
+          "X-BloumeID-Key": visSite.publicKey,
+          "X-Real-IP": "198.51.100.78",
+        },
+        body: JSON.stringify({
+          timestamp: ts,
+          nonce: nonce2,
+          signature: sig2,
+          fullHash: fullHash2,
+          hardwareHash: hwHash2,
+          components: { antiSpoof: { isBot: false, isSpoofed: false, isIncognito: false } },
+        }),
+      })
+    );
+    expect(fp2Res.status).toBe(200);
+    const sourceVisitorId = ((await fp2Res.json()) as { visitorId: string }).visitorId;
+    expect(sourceVisitorId).not.toBe(targetVisitorId);
+
+    const mergeRes1 = await visitorsPATCH(
+      new Request("http://localhost:3000/api/admin/visitors", {
+        method: "PATCH",
+        headers: authHeaders,
+        body: JSON.stringify({
+          publicId: targetVisitorId,
+          mergeSourceVisitorId: sourceVisitorId,
+        }),
+      })
+    );
+    expect(mergeRes1.status).toBe(200);
+    const mergedBody1 = (await mergeRes1.json()) as {
+      visitor: { visitCount: number; tags: string[] };
+    };
+    expect(mergedBody1.visitor.visitCount).toBe(2);
+    expect(mergedBody1.visitor.tags).toContain("merged");
+
+    const mergeRes2 = await visitorsPATCH(
+      new Request("http://localhost:3000/api/admin/visitors", {
+        method: "PATCH",
+        headers: authHeaders,
+        body: JSON.stringify({
+          publicId: targetVisitorId,
+          mergeSourceVisitorId: sourceVisitorId,
+        }),
+      })
+    );
+    expect(mergeRes2.status).toBe(200);
+    const mergedBody2 = (await mergeRes2.json()) as { visitor: { visitCount: number } };
+    expect(mergedBody2.visitor.visitCount).toBe(2);
+
     await sitesDELETE(
       new Request(`http://localhost:3000/api/admin/sites?publicId=${visSite.publicId}`, {
         method: "DELETE",
