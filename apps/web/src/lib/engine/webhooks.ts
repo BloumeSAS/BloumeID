@@ -13,6 +13,7 @@ function isPrivateOrReservedIp(host: string): boolean {
     clean === "localhost" ||
     clean.endsWith(".localhost") ||
     clean.endsWith(".local") ||
+    clean.endsWith(".localdomain") ||
     clean.endsWith(".internal")
   ) {
     return true;
@@ -25,7 +26,7 @@ function isPrivateOrReservedIp(host: string): boolean {
     if (a === 100 && b >= 64 && b <= 127) return true;
     if (a === 169 && b === 254) return true;
     if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 0 && (c === 0 || c === 2)) return true;
+    if (a === 192 && b === 0) return true;
     if (a === 192 && b === 168) return true;
     if (a === 198 && (b === 18 || b === 19)) return true;
     if (a === 198 && b === 51 && c === 100) return true;
@@ -41,6 +42,16 @@ function isPrivateOrReservedIp(host: string): boolean {
     if ((v6 >> 118n) === 0x3fan) return true; // fe80::/10 link-local
     if ((v6 >> 120n) === 0xffn) return true; // ff00::/8 multicast
     if ((v6 >> 96n) === 0x20010db8n) return true; // 2001:db8::/32 documentation
+    if ((v6 >> 96n) === 0x20010000n) return true; // 2001::/32 Teredo
+    if ((v6 >> 80n) === 0x0064ff9b0001n) return true; // 64:ff9b:1::/48 local-use NAT64
+
+    // 6to4 (2002::/16) embeds IPv4 in bits [111..80]
+    if ((v6 >> 112n) === 0x2002n) {
+      const embedded6to4V4 = Number((v6 >> 80n) & 0xffffffffn) >>> 0;
+      if (isPrivateOrReservedIp(uint32ToIpv4String(embedded6to4V4))) {
+        return true;
+      }
+    }
 
     // IPv4-mapped (::ffff:0:0/96), IPv4-compatible (::/96), and NAT64 (64:ff9b::/96)
     const upper96 = v6 >> 32n;
@@ -169,6 +180,20 @@ export async function dispatchSignedWebhook(params: {
   const signature = signHmacSha256(params.webhookSecret, body);
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    if (attempt > 1 && !params.fetchImpl && isIP(check.url.hostname) === 0) {
+      try {
+        const resolvedRetry = await dns.lookup(check.url.hostname, { all: true });
+        if (
+          resolvedRetry.length === 0 ||
+          resolvedRetry.some((entry) => isPrivateOrReservedIp(entry.address))
+        ) {
+          return { delivered: false, attempts: attempt };
+        }
+      } catch {
+        return { delivered: false, attempts: attempt };
+      }
+    }
+
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
     try {
@@ -185,13 +210,15 @@ export async function dispatchSignedWebhook(params: {
         signal: controller.signal,
       });
 
-      if (res.ok) {
-        return { delivered: true, attempts: attempt, statusCode: res.status };
+      const ok = res.ok;
+      const status = res.status;
+      await res.body?.cancel().catch(() => undefined);
+
+      if (ok) {
+        return { delivered: true, attempts: attempt, statusCode: status };
       }
-      if (
-        (res.status >= 300 && res.status < 500 && res.status !== 408 && res.status !== 429)
-      ) {
-        return { delivered: false, attempts: attempt, statusCode: res.status };
+      if (status >= 300 && status < 500 && status !== 408 && status !== 429) {
+        return { delivered: false, attempts: attempt, statusCode: status };
       }
     } catch {
       // Retry with exponential backoff

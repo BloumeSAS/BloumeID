@@ -50,10 +50,22 @@ class MemoryFallbackCache {
         if (active.length === 0) this.zsets.delete(k);
         else this.zsets.set(k, active);
       }
-      if (this.zsets.size > 10_000) this.zsets.clear();
+      if (this.zsets.size > 10_000) {
+        for (const k of this.zsets.keys()) {
+          this.zsets.delete(k);
+          if (this.zsets.size <= 9_000) break;
+        }
+      }
     }
     const list = (this.zsets.get(key) ?? []).filter((item) => item.score > minScore);
-    list.push({ score: now, member: `${now}-${crypto.randomUUID()}` });
+    const hardCap = Math.max(maxLimit + 1, 1_000);
+    if (list.length < hardCap) {
+      list.push({ score: now, member: `${now}-${crypto.randomUUID()}` });
+    } else {
+      // Slide oldest timestamp forward to keep rate-limited state bounded in memory
+      list.shift();
+      list.push({ score: now, member: `${now}-${crypto.randomUUID()}` });
+    }
     this.zsets.set(key, list);
     return {
       allowed: list.length <= maxLimit,
@@ -67,7 +79,12 @@ class MemoryFallbackCache {
       for (const [k, v] of this.sets) {
         if (v.expiresAt <= now) this.sets.delete(k);
       }
-      if (this.sets.size > 10_000) this.sets.clear();
+      if (this.sets.size > 10_000) {
+        for (const k of this.sets.keys()) {
+          this.sets.delete(k);
+          if (this.sets.size <= 9_000) break;
+        }
+      }
     }
     let entry = this.sets.get(key);
     if (!entry || entry.expiresAt <= now) {
