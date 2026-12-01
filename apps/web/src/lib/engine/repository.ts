@@ -558,10 +558,21 @@ export async function recordFingerprintEvent(params: {
           components: params.components as unknown as object,
         },
       });
+      if (params.dangerLevel > 0) {
+        await prisma.visitor.updateMany({
+          where: { id: params.visitorId, maxDangerLevel: { lt: params.dangerLevel } },
+          data: { maxDangerLevel: params.dangerLevel },
+        });
+      }
       return;
     } catch {
       // Fallback to memory if migration isn't applied yet
     }
+  }
+
+  const memVisitor = memVisitors.find((v) => v.id === params.visitorId);
+  if (memVisitor && params.dangerLevel > memVisitor.maxDangerLevel) {
+    memVisitor.maxDangerLevel = params.dangerLevel;
   }
 
   memEvents.push({
