@@ -102,11 +102,11 @@ export function LandingPanelPreview() {
 
         {/* Authentic Sidebar + Main Workspace */}
         <div className="grid min-h-[420px] md:grid-cols-12">
-          <aside className="border-b border-border/60 bg-background/60 p-3 md:col-span-3 md:border-b-0 md:border-r">
+          <aside className="min-w-0 border-b border-border/60 bg-background/60 p-3 md:col-span-3 md:border-b-0 md:border-r">
             <div className="mb-4 px-2">
               <BrandLogo variant="full" size="sm" showVersion />
             </div>
-            <nav className="flex flex-row gap-1 overflow-x-auto md:flex-col">
+            <nav className="flex flex-row gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -130,7 +130,7 @@ export function LandingPanelPreview() {
             </nav>
           </aside>
 
-          <div className="p-5 md:col-span-9">
+          <div className="min-w-0 p-4 sm:p-5 md:col-span-9">
             {activeTab === "overview" ? (
               <div className="space-y-4">
                 <div className="grid gap-3 sm:grid-cols-3">
@@ -152,12 +152,12 @@ export function LandingPanelPreview() {
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-2.5 rounded-xl border border-border bg-secondary/15 p-4">
-                    <div className="flex items-center justify-between text-xs font-semibold">
-                      <span className="flex items-center gap-1.5">
-                        <Globe className="h-3.5 w-3.5 text-primary" />
-                        <span>{dict.landing.topNetworksTitle}</span>
+                    <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <Globe className="h-3.5 w-3.5 shrink-0 text-primary" />
+                        <span className="truncate">{dict.landing.topNetworksTitle}</span>
                       </span>
-                      <span className="font-mono text-muted-foreground">{period}</span>
+                      <span className="shrink-0 font-mono text-muted-foreground">{period}</span>
                     </div>
                     {[
                       { label: "FR · AS3215 Orange S.A.", pct: 48 },
@@ -165,9 +165,9 @@ export function LandingPanelPreview() {
                       { label: "DE · AS24940 Hetzner (DC)", pct: 14 },
                     ].map((row) => (
                       <div key={row.label} className="space-y-1">
-                        <div className="flex justify-between font-mono text-[11px]">
-                          <span>{row.label}</span>
-                          <span className="text-muted-foreground">{row.pct}%</span>
+                        <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                          <span className="min-w-0 truncate">{row.label}</span>
+                          <span className="shrink-0 text-muted-foreground">{row.pct}%</span>
                         </div>
                         <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
                           <div className="h-full bg-primary" style={{ width: `${row.pct}%` }} />
@@ -177,21 +177,21 @@ export function LandingPanelPreview() {
                   </div>
 
                   <div className="space-y-2.5 rounded-xl border border-border bg-secondary/15 p-4">
-                    <div className="flex items-center justify-between text-xs font-semibold">
-                      <span>{dict.dashboard.cardPlatform}</span>
-                      <span className="font-mono text-muted-foreground">{period}</span>
+                    <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                      <span className="min-w-0 truncate">{dict.dashboard.cardPlatform}</span>
+                      <span className="shrink-0 font-mono text-muted-foreground">{period}</span>
                     </div>
                     {[
                       { name: dict.dashboard.platformDesktop, pct: 58, color: "bg-sky-400" },
                       { name: dict.dashboard.platformPhone, pct: 37, color: "bg-emerald-400" },
                       { name: dict.dashboard.platformTablet, pct: 5, color: "bg-purple-400" },
                     ].map((p) => (
-                      <div key={p.name} className="flex items-center justify-between rounded-lg border border-border/50 bg-background/40 px-3 py-1.5 text-xs">
-                        <span className="flex items-center gap-2">
-                          <span className={cn("h-2 w-2 rounded-full", p.color)} />
-                          <span>{p.name}</span>
+                      <div key={p.name} className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-background/40 px-3 py-1.5 text-xs">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className={cn("h-2 w-2 shrink-0 rounded-full", p.color)} />
+                          <span className="truncate">{p.name}</span>
                         </span>
-                        <span className="font-mono text-muted-foreground">{p.pct}%</span>
+                        <span className="shrink-0 font-mono text-muted-foreground">{p.pct}%</span>
                       </div>
                     ))}
                   </div>
