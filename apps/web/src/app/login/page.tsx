@@ -54,8 +54,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="absolute right-6 top-6">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-background p-4 pt-16">
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
         <LocaleSwitcher />
       </div>
 

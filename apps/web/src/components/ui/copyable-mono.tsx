@@ -50,11 +50,11 @@ export function CopyableMono({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-secondary/50 px-2 py-0.5 font-mono text-xs text-foreground",
+        "inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-border/70 bg-secondary/50 px-2 py-0.5 font-mono text-xs text-foreground",
         className
       )}
     >
-      <span className="truncate">{displayValue ?? value}</span>
+      <span className="min-w-0 truncate">{displayValue ?? value}</span>
       <button
         type="button"
         onClick={handleCopy}
