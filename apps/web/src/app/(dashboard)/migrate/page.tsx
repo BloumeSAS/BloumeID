@@ -36,14 +36,16 @@ export default function MigratePage() {
     fetch("/api/admin/sites?all=true", { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((data: { sites?: PublicSiteDTO[] } | null) => {
-        if (data?.sites && data.sites.length > 0 && !controller.signal.aborted) {
+        if (data?.sites && !controller.signal.aborted) {
           setSites(data.sites);
           setSelectedSiteId((prev) =>
-            globalSiteId !== "all"
-              ? globalSiteId
-              : prev && data.sites?.some((s) => s.publicId === prev)
-                ? prev
-                : data.sites![0]!.publicId
+            data.sites!.length === 0
+              ? ""
+              : globalSiteId !== "all" && data.sites!.some((s) => s.publicId === globalSiteId)
+                ? globalSiteId
+                : prev && data.sites!.some((s) => s.publicId === prev)
+                  ? prev
+                  : data.sites![0]!.publicId
           );
         }
       })
@@ -52,9 +54,9 @@ export default function MigratePage() {
   }, [globalSiteId, refreshTick]);
 
   const activeSite = sites.find((s) => s.publicId === selectedSiteId) ?? sites[0];
-  const pubKey = activeSite?.publicKey ?? "bid_pub_demo_cosmic_night_2026";
+  const pubKey = activeSite?.publicKey ?? "bid_pub_...";
   const secKey = activeSite?.secretKeyPlain ?? activeSite?.secretKeyHint ?? "bid_sec_...";
-  const whSecret = activeSite?.webhookSecret ?? "whsec_bloumeid_cosmic_secret_2026";
+  const whSecret = activeSite?.webhookSecret ?? "<BLOUMEID_WEBHOOK_SECRET>";
   const endpointUrl =
     typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
 
@@ -251,12 +253,12 @@ ${webhookSection}
                 />
               </div>
               <div>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-[11px] text-muted-foreground">{dict.sites.secretKey}</p>
                   <button
                     type="button"
                     onClick={() => setShowSecret((v) => !v)}
-                    className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
+                    className="inline-flex shrink-0 items-center gap-1 text-[11px] text-primary hover:underline"
                   >
                     {showSecret ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                     <span>
@@ -264,7 +266,7 @@ ${webhookSection}
                     </span>
                   </button>
                 </div>
-                <p className="mt-1 font-mono text-xs text-foreground">
+                <p className="mt-1 break-all font-mono text-xs text-foreground">
                   {showSecret ? secKey : "bid_sec_••••••••••••••••••••••••"}
                 </p>
               </div>
@@ -273,14 +275,14 @@ ${webhookSection}
         </Card>
 
         <Card className="border-primary/30 lg:col-span-7">
-          <CardHeader className="flex flex-row items-center justify-between gap-3">
-            <div>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
               <CardTitle className="text-base">{dict.migratePage.promptTitle}</CardTitle>
               <Badge variant="outline" className="mt-1 font-mono text-[10px] text-primary">
                 @bloume/id {APP_VERSION_TAG}
               </Badge>
             </div>
-            <Button type="button" size="sm" onClick={handleCopyPrompt}>
+            <Button type="button" size="sm" onClick={handleCopyPrompt} className="shrink-0">
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               <span>{copied ? dict.common.copied : dict.migratePage.copyPrompt}</span>
             </Button>
