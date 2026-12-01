@@ -365,7 +365,10 @@ export default function EventsAuditPage() {
                 <TableBody>
                   {filteredEvents.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={8} className="py-10 text-center text-xs text-muted-foreground">
+                      <TableCell
+                        colSpan={Math.max(1, Object.values(visibleCols).filter(Boolean).length)}
+                        className="py-10 text-center text-xs text-muted-foreground"
+                      >
                         {dict.common.noDataPeriod}
                       </TableCell>
                     </TableRow>

@@ -362,13 +362,18 @@ export default function SitesPage() {
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">{dict.sites.secretKey}</Label>
-                    <CopyableMono
-                      value="bid_sec_••••••••"
-                      copyLabel={dict.common.copy}
-                      copiedLabel={dict.common.copied}
-                    />
+                    <code className="block rounded-md border border-border bg-secondary/40 px-2.5 py-1.5 font-mono text-xs text-muted-foreground">
+                      {site.secretKeyHint}
+                    </code>
                   </div>
-                  <Button size="sm" variant="outline" onClick={() => setKeysModalSite(site)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setRevealSecret(false);
+                      setKeysModalSite(site);
+                    }}
+                  >
                     <KeyRound className="h-3.5 w-3.5" />
                     <span>{dict.sites.rotateKeys}</span>
                   </Button>
@@ -391,7 +396,7 @@ export default function SitesPage() {
           />
         </div>
 
-        <div className="inline-flex rounded-xl border border-border bg-card p-1 text-xs">
+        <div className="inline-flex max-w-full flex-wrap rounded-xl border border-border bg-card p-1 text-xs">
           {(
             [
               ["all", dict.common.allSites],
