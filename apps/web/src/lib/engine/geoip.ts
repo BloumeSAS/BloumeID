@@ -103,7 +103,9 @@ export function extractMmdbFromTarGzBuffer(tarGzBuffer: Buffer): Buffer | null {
       const blocks = Math.ceil(fileSize / 512);
       const nextOffset = dataStart + blocks * 512;
 
-      if (nameRaw.includes("..") || nameRaw.startsWith("/") || nameRaw.startsWith("\\")) {
+      const typeFlag = header[156] ?? 0;
+      const isRegularFile = typeFlag === 0 || typeFlag === 48 || typeFlag === 32; // '\0', '0', or ' '
+      if (nameRaw.includes("..") || nameRaw.startsWith("/") || nameRaw.startsWith("\\") || !isRegularFile) {
         offset = nextOffset;
         continue;
       }
@@ -185,6 +187,7 @@ async function runDownloadAndUpdateGeoLite2(options?: {
           headers: { "User-Agent": "BloumeID/1.0" },
         });
         if (!res.ok) {
+          await res.body?.cancel().catch(() => undefined);
           errors.push(`${edition} (MaxMind): HTTP ${res.status}`);
         } else {
           const arrBuf = await res.arrayBuffer();
@@ -220,6 +223,7 @@ async function runDownloadAndUpdateGeoLite2(options?: {
           headers: { "User-Agent": "BloumeID/1.0" },
         });
         if (!resMirror.ok) {
+          await resMirror.body?.cancel().catch(() => undefined);
           errors.push(`${edition} (${new URL(mirrorUrl).hostname}): HTTP ${resMirror.status}`);
           continue;
         }
@@ -287,9 +291,10 @@ export async function ensureGeoLite2Fresh(customDir?: string): Promise<GeoIpStat
     if (!fs.existsSync(cityPath) || !fs.existsSync(asnPath)) {
       needsDownload = true;
     } else {
-      const stat = fs.statSync(cityPath);
-      const ageDays = (Date.now() - stat.mtimeMs) / 86400000;
-      if (ageDays > 7) needsDownload = true;
+      const nowMs = Date.now();
+      const cityAgeDays = (nowMs - fs.statSync(cityPath).mtimeMs) / 86400000;
+      const asnAgeDays = (nowMs - fs.statSync(asnPath).mtimeMs) / 86400000;
+      if (cityAgeDays > 7 || asnAgeDays > 7) needsDownload = true;
     }
   } catch {
     needsDownload = false;
