@@ -2161,11 +2161,12 @@ export async function getDashboardMetrics(
 ): Promise<DashboardMetricsDTO> {
   ensureFeedsInitialized();
   const { period: normalizedPeriod, since, prevSince, bucketUnit } = resolvePeriodRange(period);
-  const [eventsList, prevEventsList] = await Promise.all([
+  const [eventsList, prevEventsList, recentWithComponents] = await Promise.all([
     listFingerprintEvents({
       sitePublicId,
       since,
       limit: 500,
+      includeComponents: false,
     }),
     listFingerprintEvents({
       sitePublicId,
@@ -2173,6 +2174,12 @@ export async function getDashboardMetrics(
       until: since,
       limit: 500,
       includeComponents: false,
+    }),
+    listFingerprintEvents({
+      sitePublicId,
+      since,
+      limit: 50,
+      includeComponents: true,
     }),
   ]);
 
@@ -2401,7 +2408,8 @@ export async function getDashboardMetrics(
     platformDistribution,
     topCountries,
     topAsns,
-    recentHighRiskEvents: eventsList.slice(0, 50),
+    recentHighRiskEvents:
+      recentWithComponents.length > 0 ? recentWithComponents : eventsList.slice(0, 50),
   };
 }
 
