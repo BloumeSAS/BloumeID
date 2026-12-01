@@ -327,14 +327,18 @@ export default function VisitorsPage() {
                 ))}
               </TableBody>
             </Table>
+          ) : filteredVisitors.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-border py-10 text-center text-xs text-muted-foreground">
+              {dict.common.noDataPeriod}
+            </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredVisitors.map((v) => (
                 <div
                   key={v.publicId}
-                  className="flex flex-col justify-between rounded-xl border border-border bg-secondary/20 p-4"
+                  className="flex min-w-0 flex-col justify-between rounded-xl border border-border bg-secondary/20 p-4"
                 >
-                  <div className="space-y-2.5">
+                  <div className="min-w-0 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Link
                         href={`/visitors/${v.publicId}`}
@@ -380,7 +384,7 @@ export default function VisitorsPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
                     <Badge
                       variant={
                         v.trustStatus === "blocked"
@@ -401,6 +405,7 @@ export default function VisitorsPage() {
                         type="button"
                         variant="outline"
                         size="sm"
+                        title={dict.visitors.trustVisitor}
                         onClick={() => handleQuickTrust(v.publicId, "trusted")}
                       >
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
@@ -409,9 +414,19 @@ export default function VisitorsPage() {
                         type="button"
                         variant="outline"
                         size="sm"
+                        title={dict.visitors.blockVisitor}
                         onClick={() => handleQuickTrust(v.publicId, "blocked")}
                       >
                         <Ban className="h-3.5 w-3.5 text-rose-500" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        title={dict.visitors.resetStatus}
+                        onClick={() => handleQuickTrust(v.publicId, "neutral")}
+                      >
+                        <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />
                       </Button>
                     </div>
                   </div>
