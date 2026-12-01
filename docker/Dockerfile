@@ -48,7 +48,11 @@ ENV NPM_CONFIG_FUND=false
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-RUN apk add --no-cache libc6-compat openssl curl postgresql-client su-exec \
+RUN apk upgrade --no-cache \
+  && apk add --no-cache libc6-compat openssl curl postgresql-client su-exec \
+  && npm install -g npm@latest \
+  && (cd /usr/local/lib/node_modules/npm && npm install --no-save --ignore-scripts cross-spawn@^7.1.0) \
+  && npm cache clean --force \
   && addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs
 
