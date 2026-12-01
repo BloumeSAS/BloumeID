@@ -544,7 +544,7 @@ export default function SitesPage() {
       >
         {sdkModalSite ? (
           <Tabs defaultValue="npm">
-            <TabsList className="flex-wrap">
+            <TabsList className="h-auto w-full flex-wrap">
               <TabsTrigger value="npm">{dict.sites.tabNpm}</TabsTrigger>
               <TabsTrigger value="fp">{dict.sites.tabFpPro}</TabsTrigger>
               <TabsTrigger value="script">{dict.sites.tabScript}</TabsTrigger>
@@ -613,7 +613,12 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
       {/* 3. API KEYS & ROTATION MODAL */}
       <Dialog
         open={Boolean(keysModalSite)}
-        onOpenChange={(open) => !open && setKeysModalSite(null)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setKeysModalSite(null);
+            setRevealSecret(false);
+          }
+        }}
         title={keysModalSite?.name ?? dict.sites.publicKey}
         description={dict.sites.secretKeyNotice}
         closeLabel={dict.common.close}
@@ -630,28 +635,32 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
             </div>
 
             <div className="space-y-1">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-medium text-muted-foreground">{dict.sites.secretKey}</p>
-                <button
-                  type="button"
-                  onClick={() => setRevealSecret((v) => !v)}
-                  className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                >
-                  {revealSecret ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                  <span>
-                    {revealSecret ? dict.migratePage.hideSecret : dict.migratePage.revealSecret}
-                  </span>
-                </button>
+                {keysModalSite.secretKeyPlain ? (
+                  <button
+                    type="button"
+                    onClick={() => setRevealSecret((v) => !v)}
+                    className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                  >
+                    {revealSecret ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    <span>
+                      {revealSecret ? dict.migratePage.hideSecret : dict.migratePage.revealSecret}
+                    </span>
+                  </button>
+                ) : null}
               </div>
-              <CopyableMono
-                value={
-                  revealSecret
-                    ? keysModalSite.secretKeyPlain ?? keysModalSite.secretKeyHint
-                    : "bid_sec_••••••••••••••••••••••••"
-                }
-                copyLabel={dict.common.copy}
-                copiedLabel={dict.common.copied}
-              />
+              {revealSecret && keysModalSite.secretKeyPlain ? (
+                <CopyableMono
+                  value={keysModalSite.secretKeyPlain}
+                  copyLabel={dict.common.copy}
+                  copiedLabel={dict.common.copied}
+                />
+              ) : (
+                <span className="inline-flex max-w-full items-center truncate rounded-md border border-border/70 bg-secondary/40 px-2.5 py-1 font-mono text-xs text-muted-foreground">
+                  {keysModalSite.secretKeyHint}
+                </span>
+              )}
             </div>
 
             <div className="flex justify-end gap-2 border-t border-border pt-3">
@@ -717,11 +726,12 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
               <Label>
                 {dict.sites.webhookUrl}
               </Label>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Input
                   value={editWebhook}
                   onChange={(e) => setEditWebhook(e.target.value)}
                   placeholder={dict.sites.webhookUrlPlaceholder}
+                  className="min-w-[180px] flex-1"
                 />
                 {configModalSite.webhookUrl ? (
                   <Button
@@ -764,7 +774,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
               ))}
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <Button type="button" variant="ghost" onClick={closeConfigModal}>
                 {dict.common.cancel}
               </Button>
@@ -782,7 +792,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
         description={deleteModalSite?.name ?? ""}
         closeLabel={dict.common.close}
       >
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="flex flex-wrap justify-end gap-2 pt-2">
           <Button type="button" variant="ghost" onClick={() => setDeleteModalSite(null)}>
             {dict.common.cancel}
           </Button>
