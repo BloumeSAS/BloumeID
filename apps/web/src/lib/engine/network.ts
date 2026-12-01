@@ -210,7 +210,13 @@ export function evaluateClientHintsConsistency(
   reportedPlatform?: string
 ): { inconsistent: boolean; reason?: string } {
   const secChPlatform = headers.get("sec-ch-ua-platform")?.replace(/"/g, "").trim();
-  if (!secChPlatform || !reportedPlatform || reportedPlatform === "unknown" || reportedPlatform === "excluded") {
+  if (
+    !secChPlatform ||
+    typeof reportedPlatform !== "string" ||
+    !reportedPlatform ||
+    reportedPlatform === "unknown" ||
+    reportedPlatform === "excluded"
+  ) {
     return { inconsistent: false };
   }
 
@@ -321,11 +327,20 @@ export function parseDetailedUserAgent(
 
   // Prefer high-entropy Client Hints when available
   const secChUaHeader = headers?.get("sec-ch-ua") ?? "";
-  if (uaData?.brands && uaData.brands.length > 0) {
+  const safeBrands = Array.isArray(uaData?.brands)
+    ? uaData.brands.filter(
+        (b): b is { brand: string; version: string } =>
+          Boolean(b) &&
+          typeof b === "object" &&
+          typeof b.brand === "string" &&
+          typeof b.version === "string"
+      )
+    : [];
+  if (safeBrands.length > 0) {
     const primary =
-      uaData.brands.find(
+      safeBrands.find(
         (b) => !/Not[;._ -]?A[;._ -]?Brand/i.test(b.brand) && !/^Chromium$/i.test(b.brand)
-      ) ?? uaData.brands.find((b) => /Chromium/i.test(b.brand));
+      ) ?? safeBrands.find((b) => /Chromium/i.test(b.brand));
     if (primary?.version) {
       if (browserVersion.split(".")[0] !== primary.version.split(".")[0]) {
         browserVersion = normalizeBrowserVer(primary.version);
@@ -352,9 +367,12 @@ export function parseDetailedUserAgent(
   let os = base.os;
   let osVersion = "";
   const headerPv = headers?.get("sec-ch-ua-platform-version")?.replace(/"/g, "").trim() ?? "";
-  const platformVersion = uaData?.platformVersion || headerPv;
+  const rawUaPlatformVersion =
+    typeof uaData?.platformVersion === "string" ? uaData.platformVersion : "";
+  const rawUaPlatform = typeof uaData?.platform === "string" ? uaData.platform : "";
+  const platformVersion = rawUaPlatformVersion || headerPv;
 
-  if (os === "Windows" || /Windows/i.test(uaData?.platform ?? "")) {
+  if (os === "Windows" || /Windows/i.test(rawUaPlatform)) {
     os = "Windows";
     const pvMajor = Number((platformVersion || "").split(".")[0] ?? "0");
     if (Number.isFinite(pvMajor) && pvMajor >= 13) {

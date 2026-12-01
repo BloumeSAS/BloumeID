@@ -252,29 +252,52 @@ export async function POST(request: Request): Promise<NextResponse> {
   const ipSubnet = extractIpSubnet(ipAddress);
   const ja4Hash = resolveOrSynthesizeJa4(request.headers);
   const userAgent = request.headers.get("user-agent") ?? "";
-  const comp = payload.components as unknown as FingerprintComponents;
-  const uaSummary = parseDetailedUserAgent(userAgent, request.headers, comp.userAgentData);
+  const rawComp = payload.components;
+  const rawHardware =
+    rawComp.hardware && typeof rawComp.hardware === "object" && !Array.isArray(rawComp.hardware)
+      ? (rawComp.hardware as Record<string, unknown>)
+      : null;
+  const rawUaData =
+    rawComp.userAgentData &&
+    typeof rawComp.userAgentData === "object" &&
+    !Array.isArray(rawComp.userAgentData)
+      ? (rawComp.userAgentData as Record<string, unknown>)
+      : null;
+  const rawAntiSpoof =
+    rawComp.antiSpoof && typeof rawComp.antiSpoof === "object" && !Array.isArray(rawComp.antiSpoof)
+      ? (rawComp.antiSpoof as Record<string, unknown>)
+      : null;
+
+  const comp = rawComp as unknown as FingerprintComponents;
+  const uaSummary = parseDetailedUserAgent(
+    userAgent,
+    request.headers,
+    rawUaData as Partial<FingerprintComponents["userAgentData"]> | undefined
+  );
   const ja4Eval = evaluateJa4Consistency(ja4Hash, userAgent);
   const torBrowserSignal = detectTorBrowserFromComponents(comp, userAgent);
 
-  const chEval = evaluateClientHintsConsistency(
-    request.headers,
-    comp.hardware?.platform ?? comp.userAgentData?.platform
-  );
+  const reportedPlatform =
+    typeof rawHardware?.platform === "string"
+      ? rawHardware.platform
+      : typeof rawUaData?.platform === "string"
+        ? rawUaData.platform
+        : undefined;
+  const chEval = evaluateClientHintsConsistency(request.headers, reportedPlatform);
 
   const [netIntel, siteRules] = await Promise.all([
     evaluateIpThreatIntel(ipAddress),
     listSecurityRules(site.publicId),
   ]);
 
-  const isBotClient = Boolean(comp.antiSpoof?.isBot);
+  const isBotClient = rawAntiSpoof?.isBot === true;
   const isTorDetected = netIntel.isTor || torBrowserSignal.isTor;
   const isSpoofedClient =
-    Boolean(comp.antiSpoof?.isSpoofed) ||
+    rawAntiSpoof?.isSpoofed === true ||
     ja4Eval.inconsistent ||
     chEval.inconsistent ||
     torBrowserSignal.isSpoofedFallback;
-  const isIncognitoClient = Boolean(comp.antiSpoof?.isIncognito);
+  const isIncognitoClient = rawAntiSpoof?.isIncognito === true;
 
   const store = getReconciliationStore();
   const initialDangerScore = computeDangerScore({

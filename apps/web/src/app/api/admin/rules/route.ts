@@ -7,6 +7,7 @@ import {
   createSecurityRule,
   deleteSecurityRule,
   listSecurityRules,
+  listSites,
   updateSecurityRule,
 } from "@/lib/engine/repository";
 
@@ -95,6 +96,15 @@ export async function POST(request: Request): Promise<NextResponse> {
       { error: "Validation failed", details: parsed.error.flatten() },
       { status: 400, headers: NO_STORE_HEADERS }
     );
+  }
+  if (parsed.data.sitePublicId) {
+    const sites = await listSites();
+    if (!sites.some((s) => s.publicId === parsed.data.sitePublicId)) {
+      return NextResponse.json(
+        { error: "Target site not found" },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
+    }
   }
   const rule = await createSecurityRule(parsed.data);
   return NextResponse.json({ rule }, { status: 201, headers: NO_STORE_HEADERS });
