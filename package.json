@@ -1,6 +1,6 @@
 {
   "name": "bloumeid-monorepo",
-  "version": "1.10.90",
+  "version": "1.10.91",
   "private": true,
   "packageManager": "pnpm@10.33.2",
   "engines": {

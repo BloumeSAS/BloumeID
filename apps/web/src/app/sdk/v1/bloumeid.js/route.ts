@@ -72,6 +72,7 @@ export async function GET(request: Request): Promise<NextResponse> {
         ETag: etag,
         "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
         "Access-Control-Allow-Origin": "*",
+        "Cross-Origin-Resource-Policy": "cross-origin",
         "X-Content-Type-Options": "nosniff",
       },
     });
@@ -84,6 +85,7 @@ export async function GET(request: Request): Promise<NextResponse> {
       ETag: etag,
       "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
       "Access-Control-Allow-Origin": "*",
+      "Cross-Origin-Resource-Policy": "cross-origin",
       "X-Content-Type-Options": "nosniff",
     },
   });

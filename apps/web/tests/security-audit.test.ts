@@ -435,6 +435,38 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     }
   });
 
+  it("maintains non-empty 8-locale template placeholders and cross-origin UMD SDK CORP header", async () => {
+    const { SUPPORTED_LOCALES, getDictionary } = await import("../src/i18n");
+    const flatten = (obj: Record<string, unknown>, prefix = ""): Array<[string, string]> =>
+      Object.entries(obj).flatMap(([k, v]) => {
+        const key = prefix ? `${prefix}.${k}` : k;
+        return typeof v === "object" && v !== null
+          ? flatten(v as Record<string, unknown>, key)
+          : [[key, String(v ?? "")]];
+      });
+    const baseEntries = flatten(getDictionary("en") as unknown as Record<string, unknown>);
+    const baseMap = new Map(baseEntries);
+
+    for (const meta of SUPPORTED_LOCALES) {
+      const locale = meta.code;
+      const entries = flatten(getDictionary(locale) as unknown as Record<string, unknown>);
+      for (const [k, val] of entries) {
+        expect(val.trim().length, `${locale}.${k} empty`).toBeGreaterThan(0);
+        const expPlaceholders = (baseMap.get(k)?.match(/\{[a-zA-Z0-9_]+\}/g) ?? [])
+          .sort()
+          .join(",");
+        const gotPlaceholders = (val.match(/\{[a-zA-Z0-9_]+\}/g) ?? []).sort().join(",");
+        expect(gotPlaceholders, `${locale}.${k} placeholder mismatch`).toBe(expPlaceholders);
+      }
+    }
+
+    const { GET: getUmdSdk } = await import("../src/app/sdk/v1/bloumeid.js/route");
+    const sdkRes = await getUmdSdk(new Request("http://localhost:3000/sdk/v1/bloumeid.js"));
+    expect(sdkRes.status).toBe(200);
+    expect(sdkRes.headers.get("Cross-Origin-Resource-Policy")).toBe("cross-origin");
+    expect(sdkRes.headers.get("Access-Control-Allow-Origin")).toBe("*");
+  });
+
   it("blocks open redirects while preserving valid deep-link admin paths", async () => {
     const { sanitizeInternalRedirect } = await import("../src/lib/security");
     expect(sanitizeInternalRedirect("/sites")).toBe("/sites");
