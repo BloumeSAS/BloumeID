@@ -25,8 +25,8 @@ const PreviewPayloadSchema = z.object({
   os: z.string().max(64).optional(),
   osVersion: z.string().max(64).optional(),
   device: z.string().max(64).optional(),
-  tag: z.union([z.record(z.unknown()), z.string().max(256)]).optional(),
-  components: z.record(z.unknown()).optional().default({}),
+  tag: z.union([z.record(z.string(), z.unknown()), z.string().max(256)]).optional(),
+  components: z.record(z.string(), z.unknown()).optional().default({}),
 });
 
 export async function POST(request: Request): Promise<NextResponse> {
