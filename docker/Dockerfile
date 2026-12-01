@@ -51,7 +51,10 @@ ENV HOSTNAME="0.0.0.0"
 RUN apk upgrade --no-cache \
   && apk add --no-cache libc6-compat openssl curl postgresql-client su-exec \
   && npm install -g npm@latest \
-  && (cd /usr/local/lib/node_modules/npm && npm install --no-save --ignore-scripts cross-spawn@^7.1.0) \
+  && npm install --prefix /tmp/cs --no-save --ignore-scripts cross-spawn@^7.1.0 \
+  && rm -rf /usr/local/lib/node_modules/npm/node_modules/cross-spawn \
+  && mv /tmp/cs/node_modules/cross-spawn /usr/local/lib/node_modules/npm/node_modules/cross-spawn \
+  && rm -rf /tmp/cs \
   && npm cache clean --force \
   && addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs
