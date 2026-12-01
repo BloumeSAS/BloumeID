@@ -256,12 +256,14 @@ export default function WebhooksPage() {
                           min={0}
                           max={5}
                           value={thresholdDrafts[site.publicId] ?? site.riskThreshold}
-                          onChange={(e) =>
+                          onChange={(e) => {
+                            const parsed = Number(e.target.value);
+                            const safeVal = Number.isFinite(parsed) ? Math.max(0, Math.min(5, Math.trunc(parsed))) : 0;
                             setThresholdDrafts((prev) => ({
                               ...prev,
-                              [site.publicId]: Number(e.target.value),
-                            }))
-                          }
+                              [site.publicId]: safeVal,
+                            }));
+                          }}
                           className="font-mono text-xs"
                         />
                       </div>
@@ -271,11 +273,17 @@ export default function WebhooksPage() {
                       <p className="text-xs text-muted-foreground">
                         {dict.webhooksPage.signatureHeader} (HMAC-SHA256)
                       </p>
-                      <CopyableMono
-                        value={site.webhookSecret ?? "whsec_bloumeid_cosmic_secret_2026"}
-                        copyLabel={dict.common.copy}
-                        copiedLabel={dict.common.copied}
-                      />
+                      {site.webhookSecret ? (
+                        <CopyableMono
+                          value={site.webhookSecret}
+                          copyLabel={dict.common.copy}
+                          copiedLabel={dict.common.copied}
+                        />
+                      ) : (
+                        <code className="block rounded-md border border-border bg-secondary/40 px-2.5 py-1.5 font-mono text-xs text-muted-foreground">
+                          {dict.common.none}
+                        </code>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
@@ -492,12 +500,14 @@ export default function WebhooksPage() {
                 min={0}
                 max={5}
                 value={thresholdDrafts[editingSite.publicId] ?? editingSite.riskThreshold}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const parsed = Number(e.target.value);
+                  const safeVal = Number.isFinite(parsed) ? Math.max(0, Math.min(5, Math.trunc(parsed))) : 0;
                   setThresholdDrafts((prev) => ({
                     ...prev,
-                    [editingSite.publicId]: Number(e.target.value),
-                  }))
-                }
+                    [editingSite.publicId]: safeVal,
+                  }));
+                }}
                 className="font-mono text-xs"
               />
             </div>
@@ -506,11 +516,17 @@ export default function WebhooksPage() {
               <p className="text-xs text-muted-foreground">
                 {dict.webhooksPage.signatureHeader} (HMAC-SHA256)
               </p>
-              <CopyableMono
-                value={editingSite.webhookSecret ?? "whsec_bloumeid_cosmic_secret_2026"}
-                copyLabel={dict.common.copy}
-                copiedLabel={dict.common.copied}
-              />
+              {editingSite.webhookSecret ? (
+                <CopyableMono
+                  value={editingSite.webhookSecret}
+                  copyLabel={dict.common.copy}
+                  copiedLabel={dict.common.copied}
+                />
+              ) : (
+                <code className="block rounded-md border border-border bg-secondary/40 px-2.5 py-1.5 font-mono text-xs text-muted-foreground">
+                  {dict.common.none}
+                </code>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
