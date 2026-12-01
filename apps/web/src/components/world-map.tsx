@@ -65,10 +65,10 @@ export function InteractiveWorldMap({
   };
 
   return (
-    <div className="relative flex h-[370px] w-full flex-col items-center justify-center overflow-hidden rounded-xl bg-background/40 p-2">
+    <div className="relative flex h-[230px] w-full flex-col items-center justify-center overflow-hidden rounded-xl bg-background/40 p-2 sm:h-[320px] lg:h-[370px]">
       {/* Floating Hover Tooltip */}
       {hovered ? (
-        <div className="pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-2 rounded-lg border border-border bg-card/95 px-3 py-1.5 text-xs shadow-lg backdrop-blur-md">
+        <div className="pointer-events-none absolute left-3 top-3 z-20 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 rounded-lg border border-border bg-card/95 px-3 py-1.5 text-xs shadow-lg backdrop-blur-md">
           <CountryFlag code={hovered.id} />
           <span className="font-semibold text-foreground">{hovered.name}</span>
           <span className="font-mono font-bold text-primary">
