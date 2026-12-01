@@ -38,7 +38,7 @@ fi
 (
   sleep 5
   if [ -n "$ADMIN_MASTER_KEY" ]; then
-    CLEAN_MASTER_KEY=$(printf '%s' "$ADMIN_MASTER_KEY" | tr -d '\r\n')
+    CLEAN_MASTER_KEY=$(printf '%s' "$ADMIN_MASTER_KEY" | tr -d '\r\n' | sed 's/\\/\\\\/g; s/"/\\"/g')
     printf 'header = "X-Admin-Master-Key: %s"\n' "$CLEAN_MASTER_KEY" | curl -fsS -K - -X POST "http://127.0.0.1:${PORT:-3000}/api/admin/settings" \
       -H "Content-Type: application/json" \
       -d '{"action":"sync_feeds"}' >/dev/null 2>&1 || true

@@ -411,6 +411,28 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     const authRes = await proxy(authReq);
     expect(authRes.status).toBe(200);
     expect(authRes.headers.get("Cache-Control")).toBe("no-store");
+
+    const { createSignedAdminSessionToken } = await import("../src/lib/auth");
+    const sessionToken = createSignedAdminSessionToken();
+    const pageReq = new NextRequest("http://localhost:3000/dashboard", {
+      headers: { Cookie: `bloumeid_admin_session=${sessionToken}` },
+    });
+    const pageRes = await proxy(pageReq);
+    expect(pageRes.status).toBe(200);
+    expect(pageRes.headers.get("Cache-Control")).toBe("no-store");
+
+    const prevKey = process.env.ADMIN_MASTER_KEY;
+    try {
+      process.env.ADMIN_MASTER_KEY = "";
+      const emptyKeyReq = new NextRequest("http://localhost:3000/api/admin/sites", {
+        headers: { Cookie: `bloumeid_admin_session=${sessionToken}` },
+      });
+      const emptyKeyRes = await proxy(emptyKeyReq);
+      expect(emptyKeyRes.status).toBe(401);
+    } finally {
+      if (prevKey === undefined) delete process.env.ADMIN_MASTER_KEY;
+      else process.env.ADMIN_MASTER_KEY = prevKey;
+    }
   });
 
   it("blocks open redirects while preserving valid deep-link admin paths", async () => {

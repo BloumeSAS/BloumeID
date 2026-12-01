@@ -50,6 +50,9 @@ function constantTimeHexEqual(a: string, b: string): boolean {
 
 async function verifySessionTokenEdge(token: string | undefined): Promise<boolean> {
   if (!token) return false;
+  const masterKey = getConfiguredMasterKey();
+  if (!masterKey) return false;
+
   const parts = token.split(".");
   if (parts.length !== 3) return false;
 
@@ -57,14 +60,11 @@ async function verifySessionTokenEdge(token: string | undefined): Promise<boolea
   if (role !== "admin" || !expiresStr || !sig) return false;
 
   const expiresAt = Number(expiresStr);
-  if (!Number.isFinite(expiresAt) || expiresAt < Date.now()) {
+  if (!Number.isSafeInteger(expiresAt) || expiresAt < Date.now()) {
     return false;
   }
 
-  const expected = await hmacSha256WebCrypto(
-    getConfiguredMasterKey().trim(),
-    `${role}.${expiresStr}`
-  );
+  const expected = await hmacSha256WebCrypto(masterKey, `${role}.${expiresStr}`);
   return constantTimeHexEqual(expected, sig);
 }
 
@@ -97,8 +97,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
     const validCookie = await verifySessionTokenEdge(token);
     const headerKey = request.headers.get("x-admin-master-key")?.trim();
+    const masterKey = getConfiguredMasterKey();
     const validHeader =
-      Boolean(headerKey) && (await constantTimeSecretEqual(headerKey ?? "", getConfiguredMasterKey()));
+      Boolean(headerKey) &&
+      Boolean(masterKey) &&
+      (await constantTimeSecretEqual(headerKey ?? "", masterKey));
 
     if (!validCookie && !validHeader) {
       return NextResponse.json(
@@ -123,12 +126,18 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const valid = await verifySessionTokenEdge(token);
 
   if (!valid) {
-    const loginUrl = new URL("/login", request.url);
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
     loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
+    const redirectRes = NextResponse.redirect(loginUrl);
+    redirectRes.headers.set("Cache-Control", "no-store");
+    return redirectRes;
   }
 
-  return NextResponse.next();
+  const pageResponse = NextResponse.next();
+  pageResponse.headers.set("Cache-Control", "no-store");
+  return pageResponse;
 }
 
 export const config = {
