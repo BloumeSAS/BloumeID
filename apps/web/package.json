@@ -1,6 +1,6 @@
 {
   "name": "@bloumeid/web",
-  "version": "1.10.54",
+  "version": "1.10.55",
   "private": true,
   "type": "module",
   "scripts": {
@@ -40,13 +40,14 @@
     "@types/react-dom": "^19.0.0",
     "@typescript-eslint/eslint-plugin": "^8.15.0",
     "@typescript-eslint/parser": "^8.15.0",
-    "@vitest/coverage-v8": "^2.1.5",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^9.15.0",
     "jsdom": "^25.0.1",
     "postcss": "^8.4.49",
     "prisma": "^6.1.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.6.3",
-    "vitest": "^2.1.5"
+    "vite": "^6.4.6",
+    "vitest": "^4.1.12"
   }
 }
