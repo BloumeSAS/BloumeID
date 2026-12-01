@@ -730,17 +730,17 @@ export default function DashboardPage() {
                 return (
                   <div
                     key={item.name}
-                    className="flex items-center justify-between rounded-lg border border-border/50 bg-secondary/20 px-3.5 py-2 text-sm"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-secondary/20 px-3.5 py-2 text-sm"
                   >
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
                       <span
                         className="h-2.5 w-2.5 shrink-0 rounded-full"
                         style={{ backgroundColor: color }}
                       />
-                      <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="font-medium text-foreground">{label}</span>
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      <span className="truncate font-medium text-foreground">{label}</span>
                     </div>
-                    <div className="flex items-center gap-3 font-mono text-xs">
+                    <div className="flex shrink-0 items-center gap-3 font-mono text-xs">
                       <span className="font-bold text-foreground">
                         {formatCompactCount(item.count)}
                       </span>
@@ -755,7 +755,7 @@ export default function DashboardPage() {
 
         {/* 4. OS & BROWSERS CARD (TryCap Horizontal Shaded Bar Rows with Switcher) */}
         <Card className="border-border/90 bg-card/95">
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
             <CardTitle className="text-base font-semibold">
               {osTab === "os" ? dict.dashboard.cardOs : dict.dashboard.cardBrowsers}
             </CardTitle>
@@ -800,17 +800,17 @@ export default function DashboardPage() {
                   return (
                     <div
                       key={os.name}
-                      className="group relative flex items-center justify-between overflow-hidden rounded-lg px-3 py-2 text-sm transition-colors hover:bg-secondary/40"
+                      className="group relative flex items-center justify-between gap-2 overflow-hidden rounded-lg px-3 py-2 text-sm transition-colors hover:bg-secondary/40"
                     >
                       <div
                         className="pointer-events-none absolute inset-y-0.5 left-0 rounded-lg bg-secondary/65 transition-all group-hover:bg-primary/15"
                         style={{ width: `${widthPct}%` }}
                       />
-                      <div className="relative z-10 flex items-center gap-2.5">
+                      <div className="relative z-10 flex min-w-0 items-center gap-2.5">
                         <OsBrandIcon name={os.name} />
-                        <span className="font-medium text-foreground">{os.name}</span>
+                        <span className="truncate font-medium text-foreground">{os.name}</span>
                       </div>
-                      <div className="relative z-10 flex items-center gap-4 font-mono text-xs">
+                      <div className="relative z-10 flex shrink-0 items-center gap-4 font-mono text-xs">
                         <span className="font-semibold text-foreground">
                           {formatCompactCount(os.count)}
                         </span>
@@ -834,17 +834,17 @@ export default function DashboardPage() {
                 return (
                   <div
                     key={b.name}
-                    className="group relative flex items-center justify-between overflow-hidden rounded-lg px-3 py-2 text-sm transition-colors hover:bg-secondary/40"
+                    className="group relative flex items-center justify-between gap-2 overflow-hidden rounded-lg px-3 py-2 text-sm transition-colors hover:bg-secondary/40"
                   >
                     <div
                       className="pointer-events-none absolute inset-y-0.5 left-0 rounded-lg bg-secondary/65 transition-all group-hover:bg-primary/15"
                       style={{ width: `${widthPct}%` }}
                     />
-                    <div className="relative z-10 flex items-center gap-2.5">
-                      <Globe className="h-4 w-4 text-sky-400" />
-                      <span className="font-medium text-foreground">{b.name}</span>
+                    <div className="relative z-10 flex min-w-0 items-center gap-2.5">
+                      <Globe className="h-4 w-4 shrink-0 text-sky-400" />
+                      <span className="truncate font-medium text-foreground">{b.name}</span>
                     </div>
-                    <div className="relative z-10 flex items-center gap-4 font-mono text-xs">
+                    <div className="relative z-10 flex shrink-0 items-center gap-4 font-mono text-xs">
                       <span className="font-semibold text-foreground">
                         {formatCompactCount(b.count)}
                       </span>
