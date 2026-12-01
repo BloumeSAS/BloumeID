@@ -52,12 +52,12 @@ export function Dialog({
     >
       <div
         className={cn(
-          "relative max-h-[90vh] w-full max-w-[95vw] overflow-y-auto rounded-xl border border-border bg-card p-6 text-card-foreground shadow-2xl sm:max-w-2xl",
+          "relative max-h-[90vh] w-full max-w-[95vw] overflow-y-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl sm:max-w-2xl sm:p-6",
           className
         )}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <h2 id={titleId} className="text-lg font-semibold">
               {title}
             </h2>

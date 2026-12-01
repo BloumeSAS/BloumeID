@@ -172,7 +172,7 @@ export default function LandingPage() {
             ip_address: {
               ip_address: result.info?.ipAddress ?? "127.0.0.1",
               autonomous_system_number: result.info?.asnNumber ?? null,
-              ip_version: "v4",
+              ip_version: (result.info?.ipAddress ?? "").includes(":") ? "v6" : "v4",
             },
             classification: {
               tor: result.info?.isTor ?? false,
@@ -282,8 +282,8 @@ const res = await client.get({ tag: "checkout" });`;
 
       {/* 1. Floating Minimalist Navbar */}
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
             <Link href="/">
               <BrandLogo variant="full" size="md" />
             </Link>
@@ -313,18 +313,25 @@ const res = await client.get({ tag: "checkout" });`;
             </a>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <a
               href={GITHUB_REPO_URL}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="hidden h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
             >
               <Github className="h-3.5 w-3.5" />
               <span>GitHub</span>
             </a>
             <LocaleSwitcher variant="ghost" />
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={toggleTheme}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? dict.common.themeLight : dict.common.themeDark}
+              title={theme === "dark" ? dict.common.themeLight : dict.common.themeDark}
+            >
               {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </Button>
             <Link href="/dashboard">
@@ -341,7 +348,7 @@ const res = await client.get({ tag: "checkout" });`;
         {/* 2. Hero Split-Screen */}
         <section id="preview" className="grid items-center gap-10 lg:grid-cols-12">
           {/* Left Column: Editorial & Conversion */}
-          <div className="space-y-6 lg:col-span-6">
+          <div className="min-w-0 space-y-6 lg:col-span-6">
             <Badge
               variant="outline"
               className="border-primary/40 bg-primary/10 px-3 py-1 font-mono text-[11px] text-primary"
@@ -405,7 +412,7 @@ const res = await client.get({ tag: "checkout" });`;
           </div>
 
           {/* Right Column: High-Fidelity Interactive Panel Mockup */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div className="overflow-hidden rounded-2xl border border-border/80 bg-card/95 shadow-2xl backdrop-blur">
               {/* macOS Window Titlebar */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-secondary/40 px-4 py-2.5">
@@ -467,9 +474,9 @@ const res = await client.get({ tag: "checkout" });`;
                         { name: "Hetzner Online (AS24940 · DC)", pct: 14, color: "bg-amber-500" },
                       ].map((row) => (
                         <div key={row.name} className="space-y-1">
-                          <div className="flex justify-between text-[11px]">
-                            <span className="font-mono text-foreground">{row.name}</span>
-                            <span className="font-mono text-muted-foreground">{row.pct}%</span>
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span className="min-w-0 truncate font-mono text-foreground">{row.name}</span>
+                            <span className="shrink-0 font-mono text-muted-foreground">{row.pct}%</span>
                           </div>
                           <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
                             <div className={`h-full ${row.color}`} style={{ width: `${row.pct}%` }} />
@@ -565,10 +572,10 @@ const res = await client.get({ tag: "checkout" });`;
 
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Left: Visual Diagnostic Cards */}
-            <div className="space-y-3 lg:col-span-5">
-              <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+            <div className="min-w-0 space-y-3 lg:col-span-5">
+              <div className="min-w-0 rounded-xl border border-primary/30 bg-primary/5 p-4">
                 <p className="text-[11px] font-medium text-muted-foreground">{dict.landing.cardVisitorId}</p>
-                <div className="mt-1">
+                <div className="mt-1 min-w-0">
                   <CopyableMono
                     value={result?.visitorId ?? "vis_loading..."}
                     copyLabel={dict.common.copy}
@@ -578,21 +585,25 @@ const res = await client.get({ tag: "checkout" });`;
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-border bg-card p-3.5">
+                <div className="min-w-0 rounded-xl border border-border bg-card p-3.5">
                   <p className="text-[11px] text-muted-foreground">{dict.landing.cardFullHash}</p>
-                  <div className="mt-1">
+                  <div className="mt-1 min-w-0">
                     <CopyableMono
-                      value={result?.thumbmark ? `${result.thumbmark.slice(0, 14)}...` : "..."}
+                      value={result?.thumbmark ?? "..."}
+                      displayValue={result?.thumbmark ? `${result.thumbmark.slice(0, 14)}...` : "..."}
                       copyLabel={dict.common.copy}
                       copiedLabel={dict.common.copied}
                     />
                   </div>
                 </div>
-                <div className="rounded-xl border border-border bg-card p-3.5">
+                <div className="min-w-0 rounded-xl border border-border bg-card p-3.5">
                   <p className="text-[11px] text-muted-foreground">{dict.landing.cardHardwareHash}</p>
-                  <div className="mt-1">
+                  <div className="mt-1 min-w-0">
                     <CopyableMono
-                      value={result?.hardwareHash ? `${result.hardwareHash.slice(0, 14)}...` : "..."}
+                      value={result?.hardwareHash ?? "..."}
+                      displayValue={
+                        result?.hardwareHash ? `${result.hardwareHash.slice(0, 14)}...` : "..."
+                      }
                       copyLabel={dict.common.copy}
                       copiedLabel={dict.common.copied}
                     />
@@ -601,9 +612,9 @@ const res = await client.get({ tag: "checkout" });`;
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-border bg-card p-3.5">
+                <div className="min-w-0 rounded-xl border border-border bg-card p-3.5">
                   <p className="text-[11px] text-muted-foreground">{dict.landing.cardRiskConfidence}</p>
-                  <div className="mt-1.5 flex items-center justify-between">
+                  <div className="mt-1.5 flex items-center justify-between gap-2">
                     <span className="font-mono text-lg font-bold">
                       {result?.info?.dangerLevel ?? 0} / 5
                     </span>
@@ -618,7 +629,7 @@ const res = await client.get({ tag: "checkout" });`;
                     </Badge>
                   </div>
                 </div>
-                <div className="rounded-xl border border-border bg-card p-3.5">
+                <div className="min-w-0 rounded-xl border border-border bg-card p-3.5">
                   <p className="text-[11px] text-muted-foreground">{dict.landing.cardOsBrowser}</p>
                   <p className="mt-1.5 truncate font-mono text-xs font-semibold">
                     {result ? `${result.browserName} · ${result.os}` : "..."}
@@ -1037,21 +1048,21 @@ const res = await client.get({ tag: "checkout" });`;
 
       <footer className="border-t border-border/60 bg-background/80 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-muted-foreground sm:flex-row sm:px-6">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-center sm:justify-start sm:text-left">
             <BrandLogo variant="full" size="sm" showVersion />
             <span>
               · © 2026 {dict.landing.footerDevBy}{" "}
               <a
                 href={BLOUME_URL}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="font-medium text-foreground underline-offset-4 hover:underline"
               >
                 Bloume SAS
               </a>
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
             <a href="#preview" className="transition-colors hover:text-foreground">
               {dict.landing.footerPreview}
             </a>
@@ -1070,7 +1081,7 @@ const res = await client.get({ tag: "checkout" });`;
             <a
               href={NPM_URL}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
             >
               <span>npm @bloume/id</span>
@@ -1079,7 +1090,7 @@ const res = await client.get({ tag: "checkout" });`;
             <a
               href={GITHUB_REPO_URL}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="transition-colors hover:text-foreground"
             >
               GitHub
