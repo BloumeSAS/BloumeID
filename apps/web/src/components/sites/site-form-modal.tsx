@@ -149,7 +149,7 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <Tabs defaultValue="identity">
-            <TabsList>
+            <TabsList className="h-auto w-full flex-wrap">
               <TabsTrigger value="identity">{dict.sites.siteName}</TabsTrigger>
               <TabsTrigger value="security">{dict.sites.riskThreshold}</TabsTrigger>
               <TabsTrigger value="collectors">{dict.sites.collectorsTitle}</TabsTrigger>
@@ -239,7 +239,7 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
             </p>
           ) : null}
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex flex-wrap justify-end gap-2 pt-2">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               {dict.common.cancel}
             </Button>
