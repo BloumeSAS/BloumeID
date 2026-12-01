@@ -821,5 +821,27 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     );
     expect(badRuleSiteRes.status).toBe(400);
   });
+
+  it("blocks 6to4/localdomain SSRF, parses case-insensitive Bearer tokens, and bounds memory fallback rate limiter", async () => {
+    const { validateWebhookUrl } = await import("../src/lib/engine/webhooks");
+    expect(validateWebhookUrl("https://[2002:7f00:0001::]/webhook").valid).toBe(false);
+    expect(validateWebhookUrl("https://internal-hook.localdomain/webhook").valid).toBe(false);
+
+    const { extractServerApiSecretKey } = await import("../src/lib/security");
+    const req = new Request("http://localhost:3000/api/v1/requests/req_1", {
+      headers: { Authorization: "bearer bid_sec_lowercase_scheme" },
+    });
+    expect(extractServerApiSecretKey(req)).toBe("bid_sec_lowercase_scheme");
+
+    const { memoryCache } = await import("../src/lib/engine/redis");
+    memoryCache.clear();
+    for (let i = 0; i < 6; i++) {
+      memoryCache.slidingWindowCount("hot_attacker", 60_000, 3);
+    }
+    const capped = memoryCache.slidingWindowCount("hot_attacker", 60_000, 3);
+    expect(capped.allowed).toBe(false);
+    expect(capped.count).toBe(7);
+    memoryCache.clear();
+  });
 });
 
