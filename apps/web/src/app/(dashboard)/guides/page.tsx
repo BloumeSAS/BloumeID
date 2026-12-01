@@ -631,12 +631,12 @@ export default function GuidesPage() {
                   <Button
                     variant="outline"
                     onClick={() => navigateToSection("chapter-2", "chapter-2")}
-                    className="gap-2"
+                    className="h-auto max-w-full gap-2 whitespace-normal py-2 text-left"
                   >
                     <span>
                       {g.nextChapter}: {g.tocChapter2}
                     </span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </Button>
                 </div>
               )}
@@ -714,9 +714,9 @@ export default function GuidesPage() {
                   <Button
                     variant="outline"
                     onClick={() => navigateToSection("chapter-1", "chapter-1")}
-                    className="gap-2"
+                    className="h-auto max-w-full gap-2 whitespace-normal py-2 text-left"
                   >
-                    <ArrowLeft className="h-4 w-4" />
+                    <ArrowLeft className="h-4 w-4 shrink-0" />
                     <span>
                       {g.prevChapter}: {g.tocChapter1}
                     </span>
@@ -724,12 +724,12 @@ export default function GuidesPage() {
                   <Button
                     variant="outline"
                     onClick={() => navigateToSection("chapter-3", "chapter-3")}
-                    className="gap-2"
+                    className="h-auto max-w-full gap-2 whitespace-normal py-2 text-left"
                   >
                     <span>
                       {g.nextChapter}: {g.tocChapter3}
                     </span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </Button>
                 </div>
               )}
@@ -896,9 +896,9 @@ export default function GuidesPage() {
                   <Button
                     variant="outline"
                     onClick={() => navigateToSection("chapter-2", "chapter-2")}
-                    className="gap-2"
+                    className="h-auto max-w-full gap-2 whitespace-normal py-2 text-left"
                   >
-                    <ArrowLeft className="h-4 w-4" />
+                    <ArrowLeft className="h-4 w-4 shrink-0" />
                     <span>
                       {g.prevChapter}: {g.tocChapter2}
                     </span>
