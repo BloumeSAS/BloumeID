@@ -465,6 +465,12 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     expect(sdkRes.status).toBe(200);
     expect(sdkRes.headers.get("Cross-Origin-Resource-Policy")).toBe("cross-origin");
     expect(sdkRes.headers.get("Access-Control-Allow-Origin")).toBe("*");
+
+    const { badgeVariants } = await import("../src/components/ui/badge");
+    expect(badgeVariants({ variant: "success" })).toContain("text-emerald-700");
+    expect(badgeVariants({ variant: "success" })).toContain("dark:text-emerald-300");
+    expect(badgeVariants({ variant: "warning" })).toContain("text-amber-700");
+    expect(badgeVariants({ variant: "warning" })).toContain("dark:text-amber-300");
   });
 
   it("blocks open redirects while preserving valid deep-link admin paths", async () => {
