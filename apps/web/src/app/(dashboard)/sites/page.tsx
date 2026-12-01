@@ -362,7 +362,7 @@ export default function SitesPage() {
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">{dict.sites.secretKey}</Label>
-                    <code className="block rounded-md border border-border bg-secondary/40 px-2.5 py-1.5 font-mono text-xs text-muted-foreground">
+                    <code className="block break-all rounded-md border border-border bg-secondary/40 px-2.5 py-1.5 font-mono text-xs text-muted-foreground">
                       {site.secretKeyHint}
                     </code>
                   </div>

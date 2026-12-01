@@ -224,7 +224,7 @@ describe("Admin Auth, Control Plane APIs (Dashboard, Events, Rules, Sites, Visit
     const fullHash = "d1".repeat(32);
     const hwHash = "e2".repeat(32);
     const sig = computeAntiReplaySignature(visSite.publicKey, ts, nonce, fullHash, hwHash);
-    await fingerprintPOST(
+    const fp1Res = await fingerprintPOST(
       new Request("http://localhost:3000/api/v1/fingerprint", {
         method: "POST",
         headers: {
@@ -243,16 +243,19 @@ describe("Admin Auth, Control Plane APIs (Dashboard, Events, Rules, Sites, Visit
         }),
       })
     );
+    expect(fp1Res.status).toBe(200);
+    const targetVisitorId = ((await fp1Res.json()) as { visitorId: string }).visitorId;
 
     const visListRes = await visitorsGET(
-      new Request("http://localhost:3000/api/admin/visitors", { headers: authHeaders })
+      new Request(`http://localhost:3000/api/admin/visitors?siteId=${visSite.publicId}`, {
+        headers: authHeaders,
+      })
     );
     expect(visListRes.status).toBe(200);
     const visListBody = (await visListRes.json()) as {
       visitors: Array<{ publicId: string }>;
     };
-    expect(visListBody.visitors.length).toBeGreaterThan(0);
-    const targetVisitorId = visListBody.visitors[0]!.publicId;
+    expect(visListBody.visitors.some((v) => v.publicId === targetVisitorId)).toBe(true);
 
     const patchVisRes = await visitorsPATCH(
       new Request("http://localhost:3000/api/admin/visitors", {
