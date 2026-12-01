@@ -34,9 +34,14 @@ export function Tabs({
     [onValueChange]
   );
 
+  const contextValue = React.useMemo(
+    () => ({ value: current, onValueChange: handleChange }),
+    [current, handleChange]
+  );
+
   return (
-    <TabsContext.Provider value={{ value: current, onValueChange: handleChange }}>
-      <div className={cn("w-full", className)} {...props}>
+    <TabsContext.Provider value={contextValue}>
+      <div className={cn("w-full min-w-0", className)} {...props}>
         {children}
       </div>
     </TabsContext.Provider>
@@ -50,8 +55,9 @@ export function TabsList({
   return (
     <div
       role="tablist"
+      aria-orientation="horizontal"
       className={cn(
-        "inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground",
+        "inline-flex min-h-9 max-w-full flex-wrap items-center justify-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground",
         className
       )}
       {...props}

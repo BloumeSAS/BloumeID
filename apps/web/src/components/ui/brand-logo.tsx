@@ -33,7 +33,7 @@ export function BrandLogo({
   const px = SIZE_PX[size];
 
   return (
-    <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
+    <span className={cn("inline-flex min-w-0 items-center gap-2.5 select-none", className)}>
       <img
         src="/brand/logo.png"
         alt={dict.common.brandName}
@@ -44,10 +44,12 @@ export function BrandLogo({
         style={{ width: px, height: px }}
       />
       {variant === "full" ? (
-        <span className="inline-flex items-center gap-2">
-          <span className="font-bold tracking-tight text-foreground">{dict.common.brandName}</span>
+        <span className="inline-flex min-w-0 items-center gap-2">
+          <span className="truncate font-bold tracking-tight text-foreground">
+            {dict.common.brandName}
+          </span>
           {showVersion ? (
-            <Badge variant="outline" className="font-mono text-[10px]">
+            <Badge variant="outline" className="shrink-0 font-mono text-[10px]">
               {APP_VERSION_TAG}
             </Badge>
           ) : null}
