@@ -449,7 +449,7 @@ export default function DashboardPage() {
       {/* Stacked Traffic Timeline & Threat Vector Breakdown */}
       {visibleWidgets.timelineCharts ? (
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-sm sm:text-base">
               {dict.dashboard.trafficTrendTitle}
@@ -488,7 +488,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-sm sm:text-base">
               {dict.dashboard.threatBreakdownTitle}
@@ -519,7 +519,7 @@ export default function DashboardPage() {
       {visibleWidgets.trycapGrid ? (
       <div className="grid gap-6 lg:grid-cols-2">
         {/* 1. LOCATION CARD (List / Map Toggle) */}
-        <Card className="flex flex-col justify-between border-border/90 bg-card/95">
+        <Card className="flex min-w-0 flex-col justify-between border-border/90 bg-card/95">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <CardTitle className="text-base font-semibold">{dict.dashboard.cardLocation}</CardTitle>
             <div className="inline-flex rounded-lg border border-border bg-secondary/40 p-0.5">
@@ -598,7 +598,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* 2. NETWORKS CARD (TryCap ISP / ASN Leaderboard with Brand Icons & Search) */}
-        <Card className="flex flex-col justify-between border-border/90 bg-card/95">
+        <Card className="flex min-w-0 flex-col justify-between border-border/90 bg-card/95">
           <CardHeader className="space-y-2 pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-base font-semibold">
@@ -680,7 +680,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* 3. PLATFORM CARD (TryCap Donut Ring Chart: Phone / Desktop / Tablet) */}
-        <Card className="border-border/90 bg-card/95">
+        <Card className="min-w-0 border-border/90 bg-card/95">
           <CardHeader className="pb-2">
             <CardTitle className="text-base font-semibold">{dict.dashboard.cardPlatform}</CardTitle>
           </CardHeader>
@@ -754,7 +754,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* 4. OS & BROWSERS CARD (TryCap Horizontal Shaded Bar Rows with Switcher) */}
-        <Card className="border-border/90 bg-card/95">
+        <Card className="min-w-0 border-border/90 bg-card/95">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
             <CardTitle className="text-base font-semibold">
               {osTab === "os" ? dict.dashboard.cardOs : dict.dashboard.cardBrowsers}
@@ -984,7 +984,7 @@ export default function DashboardPage() {
         {selectedEvent ? (
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">{dict.playground.requestIdLabel}</p>
                 <CopyableMono
                   value={selectedEvent.publicId}
@@ -992,7 +992,7 @@ export default function DashboardPage() {
                   copiedLabel={dict.common.copied}
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">{dict.visitors.visitorId}</p>
                 <CopyableMono
                   value={selectedEvent.visitorPublicId}
@@ -1000,7 +1000,7 @@ export default function DashboardPage() {
                   copiedLabel={dict.common.copied}
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">{dict.playground.thumbmarkLabel}</p>
                 <CopyableMono
                   value={selectedEvent.fullHash}
@@ -1009,7 +1009,7 @@ export default function DashboardPage() {
                   copiedLabel={dict.common.copied}
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">{dict.visitors.hardwareHash}</p>
                 <CopyableMono
                   value={selectedEvent.hardwareHash}
@@ -1021,7 +1021,7 @@ export default function DashboardPage() {
             </div>
 
             {selectedEvent.ja4Hash ? (
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">JA4 TLS</p>
                 <CopyableMono
                   value={selectedEvent.ja4Hash}

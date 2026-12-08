@@ -130,6 +130,17 @@ export const NO_STORE_HEADERS = {
 } as const;
 
 /**
+ * Safely parses a request URL without throwing on malformed or relative URL strings.
+ */
+export function safeParseRequestUrl(requestUrl: string): URL | null {
+  try {
+    return new URL(requestUrl);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Extracts `bid_sec_` credentials from Authorization Bearer, X-BloumeID-Secret,
  * or Fingerprint.com-compatible headers/query parameters.
  */
@@ -149,11 +160,8 @@ export function extractServerApiSecretKey(
     return headerKey.trim();
   }
   if (allowLegacyApiKeyParam && request.url.includes("?")) {
-    try {
-      return (new URL(request.url).searchParams.get("api_key") ?? "").trim();
-    } catch {
-      return "";
-    }
+    const parsedUrl = safeParseRequestUrl(request.url);
+    return (parsedUrl?.searchParams.get("api_key") ?? "").trim();
   }
   return "";
 }

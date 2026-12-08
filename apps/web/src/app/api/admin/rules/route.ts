@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticatedFromRequest } from "@/lib/auth";
 import { paginateArray, parsePaginationParams } from "@/lib/pagination";
-import { NO_STORE_HEADERS, parseSafeJsonBody } from "@/lib/security";
+import { NO_STORE_HEADERS, parseSafeJsonBody, safeParseRequestUrl } from "@/lib/security";
 import {
   createSecurityRule,
   deleteSecurityRule,
@@ -39,8 +39,8 @@ const CreateRuleSchema = z.object({
     .regex(/^site_[0-9a-zA-Z_]+$/)
     .nullable()
     .optional(),
-  name: z.string().min(1).max(160),
-  description: z.string().max(400).nullable().optional(),
+  name: z.string().trim().min(1).max(160),
+  description: z.string().trim().max(400).nullable().optional(),
   action: z.enum(["allow", "challenge", "block", "flag"]),
   conditions: z.array(ConditionSchema).min(1).max(20),
   priority: z.number().int().min(1).max(1000).optional(),
@@ -60,7 +60,10 @@ export async function GET(request: Request): Promise<NextResponse> {
   if (!isAdminAuthenticatedFromRequest(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
-  const url = new URL(request.url);
+  const url = safeParseRequestUrl(request.url);
+  if (!url) {
+    return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
+  }
   const parsedSite = SiteIdFilterSchema.safeParse(url.searchParams.get("siteId") ?? "all");
   if (!parsedSite.success) {
     return NextResponse.json(
@@ -142,7 +145,10 @@ export async function DELETE(request: Request): Promise<NextResponse> {
   if (!isAdminAuthenticatedFromRequest(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
-  const url = new URL(request.url);
+  const url = safeParseRequestUrl(request.url);
+  if (!url) {
+    return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
+  }
   const parsedId = RuleIdSchema.safeParse(url.searchParams.get("publicId") ?? "");
   if (!parsedId.success) {
     return NextResponse.json(

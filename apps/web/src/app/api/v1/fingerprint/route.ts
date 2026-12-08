@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { APP_VERSION } from "@/lib/version";
-import { NO_STORE_HEADERS, parseSafeJsonBody, isJsonPayloadSafe } from "@/lib/security";
+import { NO_STORE_HEADERS, parseSafeJsonBody, isJsonPayloadSafe, safeParseRequestUrl } from "@/lib/security";
 import { computeAntiReplaySignature, type FingerprintComponents } from "@bloume/id";
 import {
   constantTimeEqual,
@@ -105,11 +105,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   let queryApiKey: string | null = null;
   if (request.url.includes("?")) {
-    try {
-      queryApiKey = new URL(request.url).searchParams.get("apiKey");
-    } catch {
-      queryApiKey = null;
-    }
+    queryApiKey = safeParseRequestUrl(request.url)?.searchParams.get("apiKey") ?? null;
   }
   const apiKey = request.headers.get("x-bloumeid-key") ?? queryApiKey ?? "";
 

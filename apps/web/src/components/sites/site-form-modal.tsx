@@ -122,7 +122,7 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
             <span className="font-semibold">{createdSite.name}</span>
           </div>
 
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1">
             <Label className="text-xs text-muted-foreground">{dict.sites.publicKey}</Label>
             <CopyableMono
               value={createdSite.publicKey}
@@ -131,7 +131,7 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
             />
           </div>
 
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1">
             <Label className="text-xs text-muted-foreground">{dict.sites.secretKey}</Label>
             <CopyableMono
               value={createdSite.secretKeyPlain ?? createdSite.secretKeyHint}
@@ -218,9 +218,9 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
               ).map(([key, label]) => (
                 <div
                   key={key}
-                  className="flex items-center justify-between rounded-lg border border-border bg-secondary/20 px-3 py-2"
+                  className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border bg-secondary/20 px-3 py-2"
                 >
-                  <span className="text-xs">{label}</span>
+                  <span className="min-w-0 truncate text-xs">{label}</span>
                   <Switch
                     checked={config[key]}
                     ariaLabel={label}

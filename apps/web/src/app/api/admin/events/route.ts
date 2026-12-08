@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticatedFromRequest } from "@/lib/auth";
 import { parsePaginationParams } from "@/lib/pagination";
-import { NO_STORE_HEADERS } from "@/lib/security";
+import { NO_STORE_HEADERS, safeParseRequestUrl } from "@/lib/security";
 import { listFingerprintEventsPaginated, resolvePeriodRange } from "@/lib/engine/repository";
 
 const VectorSchema = z
@@ -16,7 +16,10 @@ export async function GET(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
 
-  const url = new URL(request.url);
+  const url = safeParseRequestUrl(request.url);
+  if (!url) {
+    return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
+  }
   const rawSiteId = url.searchParams.get("siteId") ?? "all";
   const parsedSite = SiteIdFilterSchema.safeParse(rawSiteId);
   if (!parsedSite.success) {
