@@ -1733,5 +1733,37 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     );
     expect(longWebhookRes.status).toBe(400);
   });
+
+  it("Cycle 114: bounds oversized Authorization/Cookie headers, clamps slidingWindowCount bounds, and short-circuits oversized GeoIP IPs", async () => {
+    const { extractServerApiSecretKey } = await import("../src/lib/security");
+    const longBearer = `Bearer bid_sec_${"a".repeat(600)}`;
+    expect(
+      extractServerApiSecretKey(
+        new Request("http://localhost:3000/api/v1/visitors/vis_1", {
+          headers: { Authorization: longBearer },
+        })
+      )
+    ).toBe("");
+
+    const { isAdminAuthenticatedFromRequest, ADMIN_SESSION_COOKIE } = await import("../src/lib/auth");
+    const paddedCookies = `${Array.from({ length: 80 }, (_, i) => `k${i}=v${i}`).join("; ")}; ${ADMIN_SESSION_COOKIE}=invalid`;
+    expect(
+      isAdminAuthenticatedFromRequest(
+        new Request("http://localhost:3000/api/admin/me", {
+          headers: { Cookie: paddedCookies },
+        })
+      )
+    ).toBe(false);
+
+    const { memoryCache } = await import("../src/lib/engine/redis");
+    const clampedWindow = memoryCache.slidingWindowCount("cycle114_clamp_test", -100, 0);
+    expect(clampedWindow.allowed).toBe(true);
+    expect(clampedWindow.count).toBe(1);
+
+    const { lookupGeoIp } = await import("../src/lib/engine/geoip");
+    const geoRes = await lookupGeoIp("192.0.2.".repeat(30));
+    expect(geoRes.country).toBeNull();
+    expect(geoRes.asnNumber).toBeNull();
+  });
 });
 

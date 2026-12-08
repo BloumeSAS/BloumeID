@@ -215,7 +215,7 @@ export default function WebhooksPage() {
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="min-w-0 lg:col-span-7">
+        <Card className="min-w-0 overflow-hidden lg:col-span-7">
           <CardHeader>
             <CardTitle className="text-base">
               {selectedSiteId !== "all" && displayedSites[0]
@@ -250,7 +250,7 @@ export default function WebhooksPage() {
                           disabled={testingSiteId === site.publicId}
                           onClick={() => handleTestWebhook(site.publicId)}
                         >
-                          <Send className="h-3.5 w-3.5 text-primary" />
+                          <Send className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                           <span>{dict.webhooksPage.triggerTest}</span>
                         </Button>
                       ) : null}
@@ -262,6 +262,7 @@ export default function WebhooksPage() {
                         <Input
                           id="single-wh-url"
                           type="url"
+                          maxLength={2048}
                           autoComplete="off"
                           spellCheck={false}
                           value={urlDrafts[site.publicId] ?? ""}
@@ -280,6 +281,7 @@ export default function WebhooksPage() {
                         <Input
                           id="single-wh-th"
                           type="number"
+                          inputMode="numeric"
                           min={0}
                           max={5}
                           value={thresholdDrafts[site.publicId] ?? site.riskThreshold}
@@ -291,7 +293,7 @@ export default function WebhooksPage() {
                               [site.publicId]: safeVal,
                             }));
                           }}
-                          className="font-mono text-xs"
+                          className="font-mono text-base tabular-nums sm:text-xs"
                         />
                       </div>
                     </div>

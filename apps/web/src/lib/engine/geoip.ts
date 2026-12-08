@@ -162,8 +162,14 @@ async function runDownloadAndUpdateGeoLite2(options?: {
   const dir = options?.customDir ?? getGeoIpDirectory();
   const licenseKey = (options?.licenseKey ?? process.env.MAXMIND_LICENSE_KEY ?? "").trim();
   const fetchFn = options?.fetchImpl ?? fetch;
-  const minBytes = options?.minBytes ?? DEFAULT_MIN_MMDB_BYTES;
-  const maxBytes = options?.maxBytes ?? DEFAULT_MAX_MMDB_DOWNLOAD_BYTES;
+  const rawMinBytes = options?.minBytes ?? DEFAULT_MIN_MMDB_BYTES;
+  const minBytes = Number.isFinite(rawMinBytes)
+    ? Math.max(0, Math.trunc(rawMinBytes))
+    : DEFAULT_MIN_MMDB_BYTES;
+  const rawMaxBytes = options?.maxBytes ?? DEFAULT_MAX_MMDB_DOWNLOAD_BYTES;
+  const maxBytes = Number.isFinite(rawMaxBytes)
+    ? Math.max(1024, Math.min(512 * 1024 * 1024, Math.trunc(rawMaxBytes)))
+    : DEFAULT_MAX_MMDB_DOWNLOAD_BYTES;
   const mode: "official_maxmind" | "open_mirror" =
     licenseKey.length > 4 ? "official_maxmind" : "open_mirror";
   const errors: string[] = [];
@@ -527,7 +533,7 @@ export async function lookupGeoIp(ipAddress: string): Promise<GeoIpLookupResult>
   let latitude: number | null = null;
   let longitude: number | null = null;
 
-  if (!normalizedIp) {
+  if (!normalizedIp || normalizedIp.length > 128) {
     return { asnNumber, asnOrg, country, countryName, city, latitude, longitude };
   }
 

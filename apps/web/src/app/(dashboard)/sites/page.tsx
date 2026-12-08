@@ -264,7 +264,7 @@ export default function SitesPage() {
         <div
           role="status"
           aria-live="polite"
-          className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-500"
+          className="break-words rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-500"
         >
           {toast}
         </div>
@@ -272,7 +272,7 @@ export default function SitesPage() {
 
       {/* 3 Compact Summary KPIs */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
+        <Card className="min-w-0 overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               {dict.common.active}
@@ -733,7 +733,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
         closeLabel={dict.common.close}
       >
         {configModalSite ? (
-          <form onSubmit={handleSaveConfig} className="space-y-4">
+          <form onSubmit={handleSaveConfig} aria-busy={savingSite} className="space-y-4">
             <div className="flex items-center justify-between rounded-lg border border-border bg-secondary/20 px-3 py-2">
               <span className="text-xs font-medium">{dict.sites.statusLabel}</span>
               <Switch
@@ -748,6 +748,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
                 <Label htmlFor="config-site-name">{dict.sites.siteName}</Label>
                 <Input
                   id="config-site-name"
+                  maxLength={120}
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
                   required
@@ -774,6 +775,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
               <Label htmlFor="config-allowed-domains">{dict.sites.allowedDomains}</Label>
               <Input
                 id="config-allowed-domains"
+                maxLength={2048}
                 autoComplete="off"
                 spellCheck={false}
                 value={editDomains}
@@ -790,6 +792,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
                 <Input
                   id="config-webhook-url"
                   type="url"
+                  maxLength={2048}
                   autoComplete="off"
                   spellCheck={false}
                   value={editWebhook}

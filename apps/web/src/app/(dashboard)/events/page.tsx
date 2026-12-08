@@ -346,7 +346,7 @@ export default function EventsAuditPage() {
           inspectorMode === "split" ? "lg:grid-cols-12" : "grid-cols-1"
         )}
       >
-        <Card className={cn("min-w-0", inspectorMode === "split" ? "lg:col-span-7 xl:col-span-8" : "")}>
+        <Card className={cn("min-w-0 overflow-hidden", inspectorMode === "split" ? "lg:col-span-7 xl:col-span-8" : "")}>
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative min-w-0 flex-1">
               <Search
@@ -530,6 +530,7 @@ export default function EventsAuditPage() {
                         {visibleCols.danger ? (
                           <TableCell>
                             <Badge
+                              className="tabular-nums"
                               variant={
                                 evt.dangerLevel >= 4
                                   ? "destructive"
@@ -567,7 +568,7 @@ export default function EventsAuditPage() {
 
         {/* Live Docked Master-Detail Forensic Inspector (when in Split View) */}
         {inspectorMode === "split" ? (
-          <Card className="hidden h-fit max-h-[780px] min-w-0 overflow-y-auto border-primary/30 lg:col-span-5 lg:block xl:col-span-4">
+          <Card className="hidden h-fit max-h-[780px] min-w-0 overflow-x-hidden overflow-y-auto border-primary/30 lg:col-span-5 lg:block xl:col-span-4">
             <CardHeader className="border-b border-border pb-3">
               <CardTitle className="text-sm font-semibold">
                 {dict.dashboard.drawerTitle}

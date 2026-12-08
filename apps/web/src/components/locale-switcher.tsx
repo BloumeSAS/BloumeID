@@ -86,6 +86,7 @@ export function LocaleSwitcher({
   const { locale, setLocale, dict } = useI18n();
   const [open, setOpen] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
 
   React.useEffect(() => {
     if (!open) return;
@@ -97,6 +98,7 @@ export function LocaleSwitcher({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
+        triggerRef.current?.focus();
       }
     };
     document.addEventListener("mousedown", onPointerDown);
@@ -112,6 +114,7 @@ export function LocaleSwitcher({
   return (
     <div ref={containerRef} className="relative inline-block">
       <Button
+        ref={triggerRef}
         type="button"
         variant={variant}
         size="sm"
@@ -158,11 +161,11 @@ export function LocaleSwitcher({
                     : "text-foreground hover:bg-secondary/60"
                 }`}
               >
-                <span className="flex items-center gap-2">
+                <span className="flex min-w-0 items-center gap-2">
                   <LocaleFlagSvg code={item.code} />
-                  <span>{item.nativeName}</span>
+                  <span className="truncate">{item.nativeName}</span>
                 </span>
-                <span className="flex items-center gap-1 font-mono text-[10px] text-muted-foreground">
+                <span className="flex shrink-0 items-center gap-1 font-mono text-[10px] text-muted-foreground">
                   {item.iso}
                   {active ? <Check className="h-3 w-3 text-primary" aria-hidden="true" /> : null}
                 </span>

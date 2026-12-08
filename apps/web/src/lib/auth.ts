@@ -11,7 +11,9 @@ export function getConfiguredMasterKey(): string {
 
 export function verifyMasterKey(candidateKey: string): boolean {
   const masterKey = getConfiguredMasterKey();
-  if (!candidateKey || candidateKey.length > 512 || !masterKey) return false;
+  if (typeof candidateKey !== "string" || !candidateKey || candidateKey.length > 512 || !masterKey) {
+    return false;
+  }
   return constantTimeEqual(candidateKey.trim(), masterKey);
 }
 
@@ -51,9 +53,9 @@ export async function isAdminAuthenticatedFromCookies(): Promise<boolean> {
 }
 
 export function isAdminAuthenticatedFromRequest(request: Request): boolean {
-  const cookieHeader = request.headers.get("cookie") ?? "";
+  const cookieHeader = (request.headers.get("cookie") ?? "").slice(0, 8192);
   const match = cookieHeader
-    .split(";")
+    .split(";", 64)
     .map((c) => c.trim())
     .find((c) => c.startsWith(`${ADMIN_SESSION_COOKIE}=`));
   let token: string | null = null;
