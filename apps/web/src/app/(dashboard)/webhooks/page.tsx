@@ -31,6 +31,7 @@ export default function WebhooksPage() {
   const [deliveriesPage, setDeliveriesPage] = React.useState(1);
   const [savingSiteId, setSavingSiteId] = React.useState<string | null>(null);
   const [testingSiteId, setTestingSiteId] = React.useState<string | null>(null);
+  const [isLoading, setIsLoading] = React.useState(false);
   const [toast, setToast] = React.useState<string | null>(null);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const toastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -72,6 +73,7 @@ export default function WebhooksPage() {
   );
 
   const loadData = React.useCallback(async (signal?: AbortSignal) => {
+    setIsLoading(true);
     try {
       const res = await fetch("/api/admin/sites?all=true", { signal });
       if (res.ok && !signal?.aborted) {
@@ -100,6 +102,10 @@ export default function WebhooksPage() {
       }
     } catch {
       // Ignore abort or transient fetch errors
+    } finally {
+      if (!signal?.aborted) {
+        setIsLoading(false);
+      }
     }
   }, []);
 
@@ -455,11 +461,11 @@ export default function WebhooksPage() {
                         {wh.statusCode ?? "ERR"}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-mono text-xs">{wh.durationMs} ms</TableCell>
-                    <TableCell className="max-w-xs truncate font-mono text-xs text-muted-foreground">
+                    <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums">{wh.durationMs} ms</TableCell>
+                    <TableCell className="max-w-[200px] truncate font-mono text-xs text-muted-foreground sm:max-w-xs">
                       {wh.targetUrl}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground">
+                    <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
                       {new Date(wh.createdAt).toLocaleString()}
                     </TableCell>
                   </TableRow>
@@ -472,6 +478,7 @@ export default function WebhooksPage() {
             pageSize={pageSize}
             totalPages={totalDeliveryPages}
             totalItems={filteredDeliveries.length}
+            isLoading={isLoading}
             onPageChange={setDeliveriesPage}
           />
         </CardContent>

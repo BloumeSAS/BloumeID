@@ -74,14 +74,20 @@ export function LandingPanelPreview() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-border bg-background p-0.5">
+            <div
+              role="tablist"
+              aria-label={dict.landing.previewSectionBadge}
+              className="inline-flex rounded-lg border border-border bg-background p-0.5"
+            >
               {(["1h", "24h", "7d", "30d"] as const).map((p) => (
                 <button
                   key={p}
                   type="button"
+                  role="tab"
+                  aria-selected={period === p}
                   onClick={() => setPeriod(p)}
                   className={cn(
-                    "rounded-md px-2 py-0.5 font-mono text-[11px] font-medium transition-colors",
+                    "cursor-pointer rounded-md px-2 py-0.5 font-mono text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     period === p
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
@@ -107,7 +113,11 @@ export function LandingPanelPreview() {
             <div className="mb-4 px-2">
               <BrandLogo variant="full" size="sm" showVersion />
             </div>
-            <nav className="flex flex-row gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
+            <nav
+              role="tablist"
+              aria-label={dict.landing.previewSectionTitle}
+              className="flex flex-row gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0"
+            >
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -115,9 +125,11 @@ export function LandingPanelPreview() {
                   <button
                     key={item.id}
                     type="button"
+                    role="tab"
+                    aria-selected={isActive}
                     onClick={() => setActiveTab(item.id)}
                       className={cn(
-                        "flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium transition-all",
+                        "flex shrink-0 cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isActive
                         ? "bg-primary/15 text-foreground ring-1 ring-primary/30"
                         : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
@@ -294,11 +306,11 @@ export function LandingPanelPreview() {
                     { name: "Challenge Anti-Detect & Prototype Hooks", cond: "isSpoofed == true", action: "challenge" },
                   ].map((r) => (
                     <div key={r.name} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-secondary/20 p-3">
-                      <div>
-                        <p className="text-xs font-semibold">{r.name}</p>
-                        <p className="font-mono text-[11px] text-muted-foreground">{r.cond}</p>
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-xs font-semibold">{r.name}</p>
+                        <p className="break-all font-mono text-[11px] text-muted-foreground">{r.cond}</p>
                       </div>
-                      <Badge variant={r.action === "block" ? "destructive" : "warning"}>
+                      <Badge variant={r.action === "block" ? "destructive" : "warning"} className="shrink-0">
                         <ShieldAlert className="mr-1 h-3 w-3" />
                         {r.action}
                       </Badge>

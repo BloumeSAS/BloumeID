@@ -768,13 +768,17 @@ export async function listFingerprintEvents(filters?: {
   includeComponents?: boolean;
 }): Promise<PublicFingerprintEventDTO[]> {
   ensureFeedsInitialized();
-  const limit = filters?.limit ?? 100;
+  const rawLimit = filters?.limit ?? 100;
+  const limit = Number.isFinite(rawLimit)
+    ? Math.max(1, Math.min(5000, Math.floor(rawLimit)))
+    : 100;
   const includeComponents = filters?.includeComponents !== false;
   const q = filters?.query?.trim().toLowerCase() ?? "";
   const minDanger = filters?.minDanger ?? 0;
   const vector = filters?.vector ?? "all";
   const allEvents: PublicFingerprintEventDTO[] = [];
   const seenPublicIds = new Set<string>();
+  let dbReturnedDirect = false;
 
   if (await isDatabaseConnected()) {
     try {
@@ -889,9 +893,14 @@ export async function listFingerprintEvents(filters?: {
           createdAt: evt.createdAt.toISOString(),
         });
       }
+      dbReturnedDirect = memEvents.length === 0 && !q;
     } catch {
       // Fallback
     }
+  }
+
+  if (dbReturnedDirect) {
+    return allEvents;
   }
 
   if (memEvents.length > 0) {
@@ -1832,6 +1841,11 @@ export async function listSecurityRules(sitePublicId?: string): Promise<PublicSe
     });
 }
 
+function clampRulePriority(value: number | undefined, fallback = 50): number {
+  if (value === undefined || !Number.isFinite(value)) return fallback;
+  return Math.max(1, Math.min(10000, Math.trunc(value)));
+}
+
 export async function createSecurityRule(input: {
   sitePublicId?: string | null;
   name: string;
@@ -1842,7 +1856,7 @@ export async function createSecurityRule(input: {
 }): Promise<PublicSecurityRuleDTO> {
   ensureFeedsInitialized();
   const publicId = generateSnowflakeId("rule");
-  const priority = input.priority ?? 50;
+  const priority = clampRulePriority(input.priority, 50);
 
   if (await isDatabaseConnected()) {
     try {
@@ -1938,7 +1952,9 @@ export async function updateSecurityRule(
       } = {};
       if (input.isEnabled !== undefined) data.isEnabled = input.isEnabled;
       if (input.action !== undefined) data.action = input.action;
-      if (input.priority !== undefined) data.priority = input.priority;
+      if (input.priority !== undefined && Number.isFinite(input.priority)) {
+        data.priority = clampRulePriority(input.priority, 50);
+      }
       if (input.incrementHit) data.hitCount = { increment: 1 };
 
       const updated = await prisma.securityRule.update({
@@ -1968,7 +1984,9 @@ export async function updateSecurityRule(
   if (!rule) return null;
   if (input.isEnabled !== undefined) rule.isEnabled = input.isEnabled;
   if (input.action !== undefined) rule.action = input.action;
-  if (input.priority !== undefined) rule.priority = input.priority;
+  if (input.priority !== undefined && Number.isFinite(input.priority)) {
+    rule.priority = clampRulePriority(input.priority, rule.priority);
+  }
   if (input.incrementHit) rule.hitCount += 1;
   rule.updatedAt = new Date();
   const site = memSites.find((s) => s.id === rule.siteId);
@@ -2020,6 +2038,10 @@ export async function recordWebhookDelivery(input: {
 }): Promise<PublicWebhookDeliveryDTO> {
   ensureFeedsInitialized();
   const publicId = generateSnowflakeId("whd");
+  const safeExcerpt =
+    typeof input.responseExcerpt === "string"
+      ? input.responseExcerpt.slice(0, 512)
+      : null;
 
   if (await isDatabaseConnected()) {
     try {
@@ -2037,7 +2059,7 @@ export async function recordWebhookDelivery(input: {
             delivered: input.delivered,
             attempts: input.attempts,
             payload: input.payload as unknown as object,
-            responseExcerpt: input.responseExcerpt ?? null,
+            responseExcerpt: safeExcerpt,
           },
         });
         return {
@@ -2073,7 +2095,7 @@ export async function recordWebhookDelivery(input: {
     delivered: input.delivered,
     attempts: input.attempts,
     payload: input.payload,
-    responseExcerpt: input.responseExcerpt ?? null,
+    responseExcerpt: safeExcerpt,
     createdAt: new Date(),
   };
   memWebhookDeliveries.unshift(item);

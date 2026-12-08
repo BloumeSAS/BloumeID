@@ -111,6 +111,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     }
     const adminResponse = NextResponse.next();
     adminResponse.headers.set("Cache-Control", "no-store");
+    adminResponse.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     return adminResponse;
   }
 
@@ -132,11 +133,13 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     loginUrl.searchParams.set("next", pathname);
     const redirectRes = NextResponse.redirect(loginUrl);
     redirectRes.headers.set("Cache-Control", "no-store");
+    redirectRes.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     return redirectRes;
   }
 
   const pageResponse = NextResponse.next();
   pageResponse.headers.set("Cache-Control", "no-store");
+  pageResponse.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   return pageResponse;
 }
 

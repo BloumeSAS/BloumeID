@@ -96,8 +96,19 @@ export async function PATCH(
       );
     }
   }
+  const normalizedDomains =
+    parsed.data.domains !== undefined
+      ? Array.from(new Set(parsed.data.domains.map((d) => d.trim().toLowerCase()).filter(Boolean)))
+      : undefined;
+  if (normalizedDomains && normalizedDomains.length === 0) {
+    return NextResponse.json(
+      { error: "At least one valid domain is required" },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
   const updated = await updateSiteRecord(parsedId.data, {
     ...parsed.data,
+    domains: normalizedDomains,
     webhookUrl: normalizedWebhook,
   });
   if (!updated) {

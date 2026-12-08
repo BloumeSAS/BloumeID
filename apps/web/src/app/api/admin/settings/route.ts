@@ -9,6 +9,8 @@ import {
   syncAllThreatFeeds,
 } from "@/lib/engine/feeds";
 import { downloadAndUpdateGeoLite2, getGeoIpStatus } from "@/lib/engine/geoip";
+import { extractRealClientIp } from "@/lib/engine/network";
+import { checkSlidingWindowRateLimit } from "@/lib/engine/redis";
 import {
   listFingerprintEvents,
   listThreatFeedStatuses,
@@ -36,14 +38,11 @@ export async function GET(request: Request): Promise<NextResponse> {
   }
 
   ensureDefaultTrieSeeded();
-  let exportFormat: string | null = null;
-  if (request.url.includes("?")) {
-    const parsedUrl = safeParseRequestUrl(request.url);
-    if (!parsedUrl) {
-      return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
-    }
-    exportFormat = parsedUrl.searchParams.get("export");
+  const parsedUrl = safeParseRequestUrl(request.url);
+  if (!parsedUrl) {
+    return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
   }
+  const exportFormat = parsedUrl.searchParams.get("export");
 
   if (exportFormat === "json") {
     const { since } = resolvePeriodRange("30d");
@@ -138,6 +137,19 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
 
+  const clientIp = extractRealClientIp(request.headers);
+  const rl = await checkSlidingWindowRateLimit({
+    key: `admin_settings_post:${clientIp}`,
+    windowSeconds: 60,
+    maxRequests: 20,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded" },
+      { status: 429, headers: NO_STORE_HEADERS }
+    );
+  }
+
   const bodyResult = await parseSafeJsonBody(request);
   if (!bodyResult.ok) {
     return NextResponse.json(
@@ -167,10 +179,11 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   if (parsed.data.action === "lookup_ip") {
-    const intel = await evaluateIpThreatIntel(parsed.data.ipAddress);
+    const normalizedIp = parsed.data.ipAddress.replace(/^::ffff:/i, "");
+    const intel = await evaluateIpThreatIntel(normalizedIp);
     return NextResponse.json(
       {
-        ipAddress: parsed.data.ipAddress,
+        ipAddress: normalizedIp,
         ...intel,
       },
       { status: 200, headers: NO_STORE_HEADERS }
