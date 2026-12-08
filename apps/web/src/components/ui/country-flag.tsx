@@ -14,13 +14,14 @@ export function CountryFlag({
   code?: string | null;
   className?: string;
 }) {
-  const iso = (code ?? "").trim().toUpperCase().slice(0, 2);
+  const rawIso = (code ?? "").trim().toUpperCase().slice(0, 2);
+  const iso = /^[A-Z]{2}$/.test(rawIso) ? rawIso : "";
 
   const renderFlagSvg = () => {
     switch (iso) {
       case "FR":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="8" height="16" x="0" fill="#002395" />
             <rect width="8" height="16" x="8" fill="#ffffff" />
             <rect width="8" height="16" x="16" fill="#ed2939" />
@@ -28,7 +29,7 @@ export function CountryFlag({
         );
       case "CH":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="24" height="16" fill="#da291c" />
             <rect width="3.2" height="10" x="10.4" y="3" fill="#ffffff" />
             <rect width="10" height="3.2" x="7" y="6.4" fill="#ffffff" />
@@ -36,7 +37,7 @@ export function CountryFlag({
         );
       case "US":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="24" height="16" fill="#b22234" />
             <rect width="24" height="2.2" y="2.2" fill="#ffffff" />
             <rect width="24" height="2.2" y="6.6" fill="#ffffff" />
@@ -54,7 +55,7 @@ export function CountryFlag({
         );
       case "DE":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="24" height="5.33" y="0" fill="#000000" />
             <rect width="24" height="5.33" y="5.33" fill="#dd0000" />
             <rect width="24" height="5.34" y="10.66" fill="#ffce00" />
@@ -62,7 +63,7 @@ export function CountryFlag({
         );
       case "NL":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="24" height="5.33" y="0" fill="#ae1c28" />
             <rect width="24" height="5.33" y="5.33" fill="#ffffff" />
             <rect width="24" height="5.34" y="10.66" fill="#21468b" />
@@ -71,7 +72,7 @@ export function CountryFlag({
       case "GB":
       case "UK":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="24" height="16" fill="#012169" />
             <path d="M0,0 L24,16 M24,0 L0,16" stroke="#ffffff" strokeWidth="2.8" />
             <path d="M0,0 L24,16 M24,0 L0,16" stroke="#c8102e" strokeWidth="1.4" />
@@ -81,7 +82,7 @@ export function CountryFlag({
         );
       case "CA":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="6" height="16" x="0" fill="#ff0000" />
             <rect width="12" height="16" x="6" fill="#ffffff" />
             <rect width="6" height="16" x="18" fill="#ff0000" />
@@ -90,7 +91,7 @@ export function CountryFlag({
         );
       case "IT":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="8" height="16" x="0" fill="#009246" />
             <rect width="8" height="16" x="8" fill="#ffffff" />
             <rect width="8" height="16" x="16" fill="#ce2b37" />
@@ -98,7 +99,7 @@ export function CountryFlag({
         );
       case "MA":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="24" height="16" fill="#c1272d" />
             <polygon
               points="12,4.2 13.1,7.6 16.7,7.6 13.8,9.7 14.9,13.1 12,11 9.1,13.1 10.2,9.7 7.3,7.6 10.9,7.6"
@@ -110,7 +111,7 @@ export function CountryFlag({
         );
       case "PT":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="9.5" height="16" x="0" fill="#006600" />
             <rect width="14.5" height="16" x="9.5" fill="#ff0000" />
             <circle cx="9.5" cy="8" r="3.2" fill="#ffcc00" />
@@ -118,7 +119,7 @@ export function CountryFlag({
         );
       case "IN":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="24" height="5.33" y="0" fill="#ff9933" />
             <rect width="24" height="5.33" y="5.33" fill="#ffffff" />
             <rect width="24" height="5.34" y="10.66" fill="#138808" />
@@ -127,7 +128,7 @@ export function CountryFlag({
         );
       case "BE":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="8" height="16" x="0" fill="#000000" />
             <rect width="8" height="16" x="8" fill="#fae042" />
             <rect width="8" height="16" x="16" fill="#ed2939" />
@@ -135,7 +136,7 @@ export function CountryFlag({
         );
       case "SN":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="8" height="16" x="0" fill="#00853f" />
             <rect width="8" height="16" x="8" fill="#fdef42" />
             <rect width="8" height="16" x="16" fill="#e31b23" />
@@ -144,7 +145,7 @@ export function CountryFlag({
         );
       case "ES":
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="24" height="4" y="0" fill="#aa151b" />
             <rect width="24" height="8" y="4" fill="#f1bf00" />
             <rect width="24" height="4" y="12" fill="#aa151b" />
@@ -152,7 +153,7 @@ export function CountryFlag({
         );
       default:
         return (
-          <svg viewBox="0 0 24 16" className="h-full w-full">
+          <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true" focusable="false">
             <rect width="24" height="16" fill="#1e293b" />
             <text
               x="12"
@@ -172,11 +173,13 @@ export function CountryFlag({
 
   return (
     <span
+      role="img"
+      aria-label={iso || "GL"}
       className={cn(
-        "inline-flex h-3.5 w-5 shrink-0 overflow-hidden rounded-[3px] shadow-xs ring-1 ring-white/15",
+        "inline-flex h-3.5 w-5 shrink-0 select-none overflow-hidden rounded-[3px] shadow-xs ring-1 ring-white/15",
         className
       )}
-      title={iso}
+      title={iso || undefined}
     >
       {renderFlagSvg()}
     </span>

@@ -1601,8 +1601,78 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     const { parsePaginationParams, computePaginationMeta } = await import("../src/lib/pagination");
     const parsed = parsePaginationParams(new URLSearchParams("page=9999999&pageSize=99999"), 25, 5000);
     expect(parsed.page).toBe(100_000);
-    expect(parsed.pageSize).toBe(500);
+    expect(parsePaginationParams(new URLSearchParams("page=9999999&pageSize=99999"), 25, 5000).pageSize).toBe(
+      500
+    );
     expect(computePaginationMeta(1, 5000, 10).pageSize).toBe(500);
+  });
+
+  it("Cycle 112: preserves webhook final statusCode on exhausted retries, parses quality-weighted Accept-Language, and filters invalid 32-bit ASNs", async () => {
+    const { dispatchSignedWebhook } = await import("../src/lib/engine/webhooks");
+    const mockFetch = async () =>
+      new Response("upstream gateway unavailable", {
+        status: 503,
+        headers: { "Content-Type": "text/plain" },
+      });
+    const res = await dispatchSignedWebhook({
+      webhookUrl: "https://webhooks.example.com/hook",
+      webhookSecret: "whsec_cycle112_test_secret",
+      maxRetries: 2,
+      baseDelayMs: 25,
+      fetchImpl: mockFetch as typeof fetch,
+      payload: {
+        event: "webhook.test",
+        timestamp: new Date().toISOString(),
+        siteId: "site_test",
+        requestId: "req_test",
+        visitorId: "vis_test",
+        thumbmark: "a".repeat(64),
+        hardwareHash: "b".repeat(64),
+        dangerLevel: 0,
+        confidence: 0.99,
+        flags: {
+          isBot: false,
+          isSpoofed: false,
+          isVpn: false,
+          isTor: false,
+          isDatacenter: false,
+          isProxy: false,
+          isIncognito: false,
+          crossBrowserMatched: false,
+        },
+        network: {
+          ipAddress: "198.51.100.1",
+          asnNumber: null,
+          asnOrg: null,
+          country: null,
+        },
+      },
+    });
+    expect(res.delivered).toBe(false);
+    expect(res.attempts).toBe(2);
+    expect(res.statusCode).toBe(503);
+
+    const { detectBrowserLocale } = await import("../src/i18n");
+    expect(detectBrowserLocale("en-US;q=0.5,fr-FR;q=0.9")).toBe("fr");
+    expect(detectBrowserLocale("fr;q=0,de-DE;q=0.8")).toBe("de");
+    expect(detectBrowserLocale("ja-JP,en;q=0.4")).toBe("ja");
+
+    const { syncAllThreatFeeds } = await import("../src/lib/engine/feeds");
+    const { lookupBadAsn } = await import("../src/lib/engine/cidr-trie");
+    const feedFetch = async (input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.includes("bad-asn-list.csv")) {
+        return new Response("ASN,Entity\n99999999999,Overflow ASN\n24940,Hetzner Online GmbH\n", {
+          status: 200,
+        });
+      }
+      return new Response("", { status: 404 });
+    };
+    const syncRes = await syncAllThreatFeeds(feedFetch as typeof fetch);
+    const badAsnFeed = syncRes.feeds.find((f) => f.feedName === "brianhama_bad_asn_list");
+    expect(badAsnFeed?.status).toBe("ok");
+    expect(badAsnFeed?.recordCount).toBe(1);
+    expect(lookupBadAsn(24940)).toBe("Hetzner Online GmbH");
   });
 });
 

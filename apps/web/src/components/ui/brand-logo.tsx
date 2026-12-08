@@ -36,7 +36,8 @@ export function BrandLogo({
     <span className={cn("inline-flex min-w-0 max-w-full items-center gap-2.5 select-none", className)}>
       <img
         src="/brand/logo.png"
-        alt={dict.common.brandName}
+        alt={variant === "icon" ? dict.common.brandName : ""}
+        aria-hidden={variant === "full" ? true : undefined}
         width={px}
         height={px}
         decoding="async"

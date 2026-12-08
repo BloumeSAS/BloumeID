@@ -478,7 +478,7 @@ export default function GuidesPage() {
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         {/* Sticky Sidebar TOC */}
         <aside className="w-full shrink-0 lg:sticky lg:top-20 lg:w-64">
-          <Card className="border-border/70 bg-card/60">
+          <Card className="min-w-0 overflow-hidden border-border/70 bg-card/60">
             <CardHeader className="pb-3">
               <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {g.tocTitle}
@@ -533,7 +533,7 @@ export default function GuidesPage() {
               </div>
 
               {ch1MatchesIntro && (
-                <Card className="border-border/70">
+                <Card className="min-w-0 overflow-hidden border-border/70">
                   <CardHeader>
                     <CardTitle className="text-base">{g.ch1IntroTitle}</CardTitle>
                     <CardDescription className="text-xs leading-relaxed sm:text-sm">
@@ -558,7 +558,7 @@ export default function GuidesPage() {
               )}
 
               {ch1MatchesPipeline && (
-                <Card id="ch1-pipeline" className="border-border/70">
+                <Card id="ch1-pipeline" className="min-w-0 overflow-hidden border-border/70">
                   <CardHeader>
                     <CardTitle className="text-base">{g.pipelineTitle}</CardTitle>
                     <CardDescription className="text-xs">{g.pipelineSubtitle}</CardDescription>
@@ -569,17 +569,17 @@ export default function GuidesPage() {
                       return (
                         <div
                           key={phase.num}
-                          className="relative flex flex-col justify-between rounded-xl border border-border/70 bg-muted/20 p-3.5"
+                          className="relative flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-border/70 bg-muted/20 p-3.5"
                         >
                           <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="font-mono text-xs font-bold text-primary">{phase.num}</span>
+                              <span className="font-mono text-xs font-bold tabular-nums text-primary">{phase.num}</span>
                               <Badge variant="outline" className="font-mono text-[10px]">
                                 {phase.badge}
                               </Badge>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Icon className="h-4 w-4 shrink-0 text-primary" />
+                              <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                               <h3 className="text-xs font-semibold">{phase.title}</h3>
                             </div>
                             <p className="text-[11px] leading-relaxed text-muted-foreground">{phase.desc}</p>
@@ -600,10 +600,10 @@ export default function GuidesPage() {
                     {filteredPillars.map((pillar) => {
                       const Icon = pillar.Icon;
                       return (
-                        <Card key={pillar.id} id={pillar.id} className="border-border/70">
+                        <Card key={pillar.id} id={pillar.id} className="min-w-0 overflow-hidden border-border/70">
                           <CardHeader className="pb-3">
                             <CardTitle className="flex items-center gap-2 text-base">
-                              <Icon className="h-4 w-4 text-primary" />
+                              <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                               {pillar.title}
                             </CardTitle>
                           </CardHeader>
@@ -643,7 +643,7 @@ export default function GuidesPage() {
                     <span>
                       {g.nextChapter}: {g.tocChapter2}
                     </span>
-                    <ArrowRight className="h-4 w-4 shrink-0" />
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Button>
                 </div>
               )}
@@ -662,11 +662,11 @@ export default function GuidesPage() {
                 {filteredModules.map((mod) => {
                   const Icon = mod.Icon;
                   return (
-                    <Card key={mod.id} id={mod.id} className="border-border/70">
+                    <Card key={mod.id} id={mod.id} className="min-w-0 overflow-hidden border-border/70">
                       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-3">
                         <div className="flex min-w-0 items-center gap-2.5">
                           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                            <Icon className="h-4 w-4" />
+                            <Icon className="h-4 w-4" aria-hidden="true" />
                           </div>
                           <div className="min-w-0">
                             <CardTitle className="truncate text-base">{mod.title}</CardTitle>
@@ -675,10 +675,10 @@ export default function GuidesPage() {
                         </div>
                         <Link
                           href={mod.route}
-                          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border/70 bg-background px-3 text-xs font-medium transition-colors hover:bg-muted"
+                          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border/70 bg-background px-3 text-xs font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <span>{g.openModule}</span>
-                          <ExternalLink className="h-3.5 w-3.5" />
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       </CardHeader>
                       <CardContent className="grid gap-3 text-xs md:grid-cols-2">
@@ -723,7 +723,7 @@ export default function GuidesPage() {
                     onClick={() => navigateToSection("chapter-1", "chapter-1")}
                     className="h-auto max-w-full gap-2 whitespace-normal py-2 text-left"
                   >
-                    <ArrowLeft className="h-4 w-4 shrink-0" />
+                    <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>
                       {g.prevChapter}: {g.tocChapter1}
                     </span>
@@ -736,7 +736,7 @@ export default function GuidesPage() {
                     <span>
                       {g.nextChapter}: {g.tocChapter3}
                     </span>
-                    <ArrowRight className="h-4 w-4 shrink-0" />
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Button>
                 </div>
               )}
@@ -755,7 +755,7 @@ export default function GuidesPage() {
                 <div id="sdk-install" className="space-y-3">
                   <div className="space-y-1">
                     <h3 className="flex items-center gap-2 text-base font-semibold">
-                      <Code2 className="h-4 w-4 text-primary" />
+                      <Code2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                       {g.sdkInstallTitle}
                     </h3>
                     <p className="text-xs text-muted-foreground">{g.sdkInstallDesc}</p>
@@ -803,7 +803,7 @@ export default function GuidesPage() {
                 <div id="sdk-server" className="space-y-3">
                   <div className="space-y-1">
                     <h3 className="flex items-center gap-2 text-base font-semibold">
-                      <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                      <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
                       {g.sdkServerTitle}
                     </h3>
                     <p className="text-xs text-muted-foreground">{g.sdkServerDesc}</p>
@@ -818,13 +818,13 @@ export default function GuidesPage() {
               )}
 
               {filteredSignals.length > 0 && (
-                <Card id="sdk-signals" className="border-border/70">
+                <Card id="sdk-signals" className="min-w-0 overflow-hidden border-border/70">
                   <CardHeader>
                     <CardTitle className="text-base">{g.signalsTableTitle}</CardTitle>
                     <CardDescription className="text-xs">{g.signalsTableDesc}</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto overscroll-x-contain">
                       <Table>
                         <TableHeader>
                           <TableRow>
@@ -852,13 +852,13 @@ export default function GuidesPage() {
 
               {filteredErrors.length > 0 && (
                 <div id="sdk-errors" className="space-y-4">
-                  <Card className="border-border/70">
+                  <Card className="min-w-0 overflow-hidden border-border/70">
                     <CardHeader>
                       <CardTitle className="text-base">{g.sdkErrorsTitle}</CardTitle>
                       <CardDescription className="text-xs">{g.sdkErrorsDesc}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <div className="overflow-x-auto">
+                      <div className="overflow-x-auto overscroll-x-contain">
                         <Table>
                           <TableHeader>
                             <TableRow>
@@ -905,7 +905,7 @@ export default function GuidesPage() {
                     onClick={() => navigateToSection("chapter-2", "chapter-2")}
                     className="h-auto max-w-full gap-2 whitespace-normal py-2 text-left"
                   >
-                    <ArrowLeft className="h-4 w-4 shrink-0" />
+                    <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>
                       {g.prevChapter}: {g.tocChapter2}
                     </span>

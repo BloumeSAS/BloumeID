@@ -52,7 +52,7 @@ export function GuideCallout({ variant, title, body, className }: GuideCalloutPr
       role="note"
       aria-label={title}
       className={cn(
-        "flex items-start gap-3 rounded-xl border p-4 text-xs leading-relaxed",
+        "flex min-w-0 items-start gap-3 overflow-hidden rounded-xl border p-4 text-xs leading-relaxed",
         style.container,
         className
       )}

@@ -135,7 +135,7 @@ export function LandingPanelPreview() {
                         : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
                     )}
                   >
-                    <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-primary" : "")} />
+                    <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-primary" : "")} aria-hidden="true" />
                     <span className="whitespace-nowrap">{item.label}</span>
                   </button>
                 );
@@ -147,17 +147,17 @@ export function LandingPanelPreview() {
             {activeTab === "overview" ? (
               <div className="space-y-4">
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl border border-border bg-secondary/20 p-3.5">
+                  <div className="min-w-0 rounded-xl border border-border bg-secondary/20 p-3.5">
                     <p className="text-xs text-muted-foreground">{dict.landing.kpiIdentifications}</p>
                     <p className="mt-1 font-mono text-2xl font-bold tabular-nums">{totalEvents}</p>
                   </div>
-                  <div className="rounded-xl border border-border bg-secondary/20 p-3.5">
+                  <div className="min-w-0 rounded-xl border border-border bg-secondary/20 p-3.5">
                     <p className="text-xs text-muted-foreground">{dict.dashboard.uniqueVisitors}</p>
                     <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-emerald-500">
                       {uniqueVisitors}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-border bg-secondary/20 p-3.5">
+                  <div className="min-w-0 rounded-xl border border-border bg-secondary/20 p-3.5">
                     <p className="text-xs text-muted-foreground">{dict.landing.kpiThreatsBlocked}</p>
                     <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-rose-500">
                       {highRisk}
@@ -166,7 +166,7 @@ export function LandingPanelPreview() {
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-2.5 rounded-xl border border-border bg-secondary/15 p-4">
+                  <div className="min-w-0 space-y-2.5 rounded-xl border border-border bg-secondary/15 p-4">
                     <div className="flex items-center justify-between gap-2 text-xs font-semibold">
                       <span className="flex min-w-0 items-center gap-1.5">
                         <Globe className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
@@ -193,7 +193,7 @@ export function LandingPanelPreview() {
                     ))}
                   </div>
 
-                  <div className="space-y-2.5 rounded-xl border border-border bg-secondary/15 p-4">
+                  <div className="min-w-0 space-y-2.5 rounded-xl border border-border bg-secondary/15 p-4">
                     <div className="flex items-center justify-between gap-2 text-xs font-semibold">
                       <span className="min-w-0 truncate">{dict.dashboard.cardPlatform}</span>
                       <span className="shrink-0 font-mono text-muted-foreground">{period}</span>
