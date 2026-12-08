@@ -44,7 +44,9 @@ export function isSupportedLocale(value: string | null | undefined): value is Lo
 
 export function detectBrowserLocale(languageHeader: string | null | undefined): Locale {
   if (!languageHeader) return "fr";
-  for (const part of languageHeader.split(",")) {
+  const bounded = languageHeader.slice(0, 512).trim();
+  if (!bounded) return "fr";
+  for (const part of bounded.split(",")) {
     const tag = part.split(";")[0]?.trim().toLowerCase() ?? "";
     const primary = tag.split(/[-_]/)[0] ?? "";
     if (isSupportedLocale(primary)) {

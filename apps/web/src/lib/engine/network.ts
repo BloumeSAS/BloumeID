@@ -140,11 +140,24 @@ export function extractRealClientIp(
   return "127.0.0.1";
 }
 
+function normalizeDomainPattern(rawPattern: string): string {
+  const stripped = rawPattern.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0] ?? "";
+  if (!stripped) return "";
+  if (stripped.startsWith("[")) {
+    const closeIdx = stripped.indexOf("]");
+    return closeIdx !== -1 ? stripped.slice(0, closeIdx + 1) : stripped;
+  }
+  return stripped.split(":")[0] ?? "";
+}
+
 export function isOriginAllowedForSite(originHeader: string | null, allowedDomains: string[]): boolean {
   if (allowedDomains.includes("*")) return true;
   if (!originHeader) {
     // Allow same-origin / non-browser requests only if localhost is permitted
-    return allowedDomains.some((d) => d === "localhost" || d === "127.0.0.1");
+    return allowedDomains.some((d) => {
+      const host = normalizeDomainPattern(d);
+      return host === "localhost" || host === "127.0.0.1";
+    });
   }
   if (originHeader.trim().toLowerCase() === "null") {
     return false;
@@ -164,7 +177,7 @@ export function isOriginAllowedForSite(originHeader: string | null, allowedDomai
   if (!hostname) return false;
 
   for (const rawPattern of allowedDomains) {
-    const pattern = rawPattern.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0]?.split(":")[0] ?? "";
+    const pattern = normalizeDomainPattern(rawPattern);
     if (!pattern) continue;
     if (pattern === "*") return true;
     if (pattern === hostname) return true;

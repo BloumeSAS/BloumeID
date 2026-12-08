@@ -29,9 +29,9 @@ export default function ReleaseNotesPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
               <Sparkles className="h-5 w-5 shrink-0 text-primary" />
-              <CardTitle className="text-lg">{dict.releasesPage.v1Title}</CardTitle>
+              <CardTitle className="min-w-0 break-words text-lg">{dict.releasesPage.v1Title}</CardTitle>
             </div>
-            <Badge className="font-mono text-xs">{APP_VERSION_TAG}</Badge>
+            <Badge className="shrink-0 font-mono text-xs">{APP_VERSION_TAG}</Badge>
           </div>
           <CardDescription className="font-mono text-xs">
             {dict.releasesPage.v1Date}
@@ -46,10 +46,10 @@ export default function ReleaseNotesPage() {
           ].map((item, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-3 rounded-xl border border-border bg-secondary/20 p-4 text-sm text-foreground"
+              className="flex min-w-0 items-start gap-3 rounded-xl border border-border bg-secondary/20 p-4 text-sm text-foreground"
             >
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-              <span>{item}</span>
+              <span className="min-w-0 break-words">{item}</span>
             </div>
           ))}
         </CardContent>

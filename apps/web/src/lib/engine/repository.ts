@@ -965,8 +965,10 @@ export async function listFingerprintEventsPaginated(filters?: {
   pageSize?: number;
 }): Promise<PaginatedResponse<PublicFingerprintEventDTO>> {
   ensureFeedsInitialized();
-  const page = Math.max(1, filters?.page ?? 1);
-  const pageSize = Math.min(100, Math.max(1, filters?.pageSize ?? 25));
+  const rawPage = Number(filters?.page ?? 1);
+  const rawPageSize = Number(filters?.pageSize ?? 25);
+  const page = Number.isFinite(rawPage) ? Math.max(1, Math.min(100_000, Math.floor(rawPage))) : 1;
+  const pageSize = Number.isFinite(rawPageSize) ? Math.min(100, Math.max(1, Math.floor(rawPageSize))) : 25;
   const q = filters?.query?.trim() ?? "";
   const minDanger = filters?.minDanger ?? 0;
   const vector = filters?.vector ?? "all";
@@ -1565,8 +1567,10 @@ export async function listVisitorsPaginated(filters?: {
   pageSize?: number;
 }): Promise<PaginatedResponse<PublicVisitorDTO>> {
   ensureFeedsInitialized();
-  const page = Math.max(1, filters?.page ?? 1);
-  const pageSize = Math.min(100, Math.max(1, filters?.pageSize ?? 25));
+  const rawPage = Number(filters?.page ?? 1);
+  const rawPageSize = Number(filters?.pageSize ?? 25);
+  const page = Number.isFinite(rawPage) ? Math.max(1, Math.min(100_000, Math.floor(rawPage))) : 1;
+  const pageSize = Number.isFinite(rawPageSize) ? Math.min(100, Math.max(1, Math.floor(rawPageSize))) : 25;
   const q = filters?.query?.trim() ?? "";
 
   if (await isDatabaseConnected()) {
@@ -1663,7 +1667,9 @@ export async function updateVisitorAnnotations(
 
         let nextVisitCount = existing.visitCount;
         let nextMaxDanger = existing.maxDangerLevel;
-        let nextTags = input.tags ?? existing.tags;
+        let nextTags = input.tags
+          ? Array.from(new Set(input.tags.map((t) => t.trim()).filter(Boolean))).slice(0, 32)
+          : existing.tags;
 
         if (input.mergeSourceVisitorId && input.mergeSourceVisitorId !== visitorPublicId) {
           const source = await tx.visitor.findUnique({
@@ -1744,7 +1750,9 @@ export async function updateVisitorAnnotations(
 
   const vis = memVisitors.find((v) => v.publicId === visitorPublicId);
   if (!vis) return null;
-  if (input.tags !== undefined) vis.tags = input.tags;
+  if (input.tags !== undefined) {
+    vis.tags = Array.from(new Set(input.tags.map((t) => t.trim()).filter(Boolean))).slice(0, 32);
+  }
   if (input.notes !== undefined) vis.notes = input.notes;
   if (input.trustStatus !== undefined) vis.trustStatus = input.trustStatus;
   const site = memSites.find((s) => s.id === vis.siteId);

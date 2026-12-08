@@ -110,7 +110,9 @@ export default function SmartSignalsPage() {
                 </div>
               </CardHeader>
               <CardContent className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4">
-                <span className="font-mono text-2xl font-bold text-foreground">{c.count}</span>
+                <span className="font-mono text-2xl font-bold text-foreground">
+                  {c.count.toLocaleString()}
+                </span>
                 <Badge variant={toggles[c.key] ? "success" : "secondary"} className="shrink-0">
                   {toggles[c.key] ? dict.smartSignals.activeSignals : dict.common.disabled}
                 </Badge>

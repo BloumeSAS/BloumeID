@@ -162,10 +162,19 @@ export function decryptTransportEnvelopeV2(params: {
   ivB64u: string;
   ciphertextB64u: string;
 }): unknown | null {
+  if (
+    !params.publicKey ||
+    !params.nonce ||
+    !params.ivB64u ||
+    !params.ciphertextB64u ||
+    !Number.isSafeInteger(params.ts)
+  ) {
+    return null;
+  }
   try {
     const iv = Buffer.from(params.ivB64u, "base64url");
     const combined = Buffer.from(params.ciphertextB64u, "base64url");
-    if (iv.length !== 12 || combined.length <= 16) return null;
+    if (iv.length !== 12 || combined.length <= 16 || combined.length > 96 * 1024) return null;
 
     const authTag = combined.subarray(combined.length - 16);
     const ciphertext = combined.subarray(0, combined.length - 16);
@@ -185,7 +194,8 @@ export function decryptTransportEnvelopeV2(params: {
     );
     decipher.setAuthTag(authTag);
     const plain = Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString("utf8");
-    return JSON.parse(plain) as unknown;
+    const parsed = JSON.parse(plain) as unknown;
+    return parsed && typeof parsed === "object" ? parsed : null;
   } catch {
     return null;
   }

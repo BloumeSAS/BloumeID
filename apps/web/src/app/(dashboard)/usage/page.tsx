@@ -19,6 +19,7 @@ export default function UsagePage() {
   const [thumbmarkPercent, setThumbmarkPercent] = React.useState<number>(0);
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(10);
+  const [isLoading, setIsLoading] = React.useState(false);
 
   React.useEffect(() => {
     setPage(1);
@@ -26,39 +27,43 @@ export default function UsagePage() {
 
   React.useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/admin/sites?all=true", { signal: controller.signal })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { sites?: PublicSiteDTO[] } | null) => {
-        if (data?.sites && !controller.signal.aborted) setSites(data.sites);
-      })
-      .catch(() => undefined);
-
+    setIsLoading(true);
     const params = new URLSearchParams({ period: "30d", siteId: selectedSiteId });
-    fetch(`/api/admin/dashboard?${params.toString()}`, { signal: controller.signal })
-      .then((r) => (r.ok ? r.json() : null))
-      .then(
-        (
-          data: {
-            totalEvents?: number;
-            recentHighRiskEvents?: Array<{ linkedId: string | null; tag: unknown }>;
-          } | null
-        ) => {
-          if (typeof data?.totalEvents === "number" && !controller.signal.aborted) {
-            setPeriodEvents(data.totalEvents);
-            const evts = data.recentHighRiskEvents ?? [];
-            if (data.totalEvents === 0 || evts.length === 0) {
-              setFpProPercent(0);
-              setThumbmarkPercent(0);
-            } else {
-              const fpTagged = evts.filter((e) => Boolean(e.linkedId) || Boolean(e.tag)).length;
-              const fpPct = Math.round((fpTagged / evts.length) * 100);
-              setFpProPercent(fpPct);
-              setThumbmarkPercent(100 - fpPct);
+    void Promise.all([
+      fetch("/api/admin/sites?all=true", { signal: controller.signal })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: { sites?: PublicSiteDTO[] } | null) => {
+          if (data?.sites && !controller.signal.aborted) setSites(data.sites);
+        })
+        .catch(() => undefined),
+      fetch(`/api/admin/dashboard?${params.toString()}`, { signal: controller.signal })
+        .then((r) => (r.ok ? r.json() : null))
+        .then(
+          (
+            data: {
+              totalEvents?: number;
+              recentHighRiskEvents?: Array<{ linkedId: string | null; tag: unknown }>;
+            } | null
+          ) => {
+            if (typeof data?.totalEvents === "number" && !controller.signal.aborted) {
+              setPeriodEvents(data.totalEvents);
+              const evts = data.recentHighRiskEvents ?? [];
+              if (data.totalEvents === 0 || evts.length === 0) {
+                setFpProPercent(0);
+                setThumbmarkPercent(0);
+              } else {
+                const fpTagged = evts.filter((e) => Boolean(e.linkedId) || Boolean(e.tag)).length;
+                const fpPct = Math.round((fpTagged / evts.length) * 100);
+                setFpProPercent(fpPct);
+                setThumbmarkPercent(100 - fpPct);
+              }
             }
           }
-        }
-      )
-      .catch(() => undefined);
+        )
+        .catch(() => undefined),
+    ]).finally(() => {
+      if (!controller.signal.aborted) setIsLoading(false);
+    });
     return () => controller.abort();
   }, [selectedSiteId, refreshTick]);
 
@@ -160,6 +165,7 @@ export default function UsagePage() {
         pageSize={paginatedSites.pagination.pageSize}
         totalItems={paginatedSites.pagination.totalItems}
         totalPages={paginatedSites.pagination.totalPages}
+        isLoading={isLoading}
         onPageChange={setPage}
         onPageSizeChange={(size) => {
           setPageSize(size);
