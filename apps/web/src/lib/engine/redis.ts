@@ -117,6 +117,7 @@ export function getRedisClient(): Redis | null {
       redisInstance = new Redis(url, {
         maxRetriesPerRequest: 1,
         lazyConnect: true,
+        enableOfflineQueue: false,
         connectTimeout: 1500,
         retryStrategy: (times) => (times > 2 ? null : Math.min(times * 200, 1000)),
       });
@@ -155,7 +156,7 @@ export async function checkSlidingWindowRateLimit(params: {
   const windowMs = params.windowSeconds * 1000;
   const client = getRedisClient();
 
-  if (client && redisHealthy) {
+  if (client && redisHealthy && client.status === "ready") {
     try {
       const now = Date.now();
       const minScore = now - windowMs;
@@ -201,7 +202,7 @@ export async function consumeAntiReplayNonce(
   const key = `bloumeid:nonce:${sitePublicId}:${nonce}`;
   const client = getRedisClient();
 
-  if (client && redisHealthy) {
+  if (client && redisHealthy && client.status === "ready") {
     try {
       const res = await client.set(key, "1", "EX", ttlSeconds, "NX");
       return res === "OK";
@@ -230,7 +231,7 @@ export async function recordAndCheckVelocity(params: {
   let visitorsPerIp10m = 1;
   let countriesPerVisitor1h = params.country ? 1 : 0;
 
-  if (client && redisHealthy) {
+  if (client && redisHealthy && client.status === "ready") {
     try {
       const pipeline = client.pipeline();
       pipeline.sadd(ipKey, params.visitorPublicId);

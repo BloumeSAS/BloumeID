@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import maxmind, { type AsnResponse, type CityResponse, type Reader } from "maxmind";
+import { readBoundedBinaryBuffer } from "@/lib/security";
 
 export interface GeoIpLookupResult {
   asnNumber: number | null;
@@ -44,6 +45,7 @@ const MAXMIND_METADATA_MARKER = Buffer.from([
   0xab, 0xcd, 0xef, 0x4d, 0x61, 0x78, 0x4d, 0x69, 0x6e, 0x64, 0x2e, 0x63, 0x6f, 0x6d,
 ]);
 const DEFAULT_MIN_MMDB_BYTES = 1_000_000;
+const DEFAULT_MAX_MMDB_DOWNLOAD_BYTES = 160 * 1024 * 1024;
 
 let cityReader: Reader<CityResponse> | null = null;
 let asnReader: Reader<AsnResponse> | null = null;
@@ -128,6 +130,7 @@ export async function downloadAndUpdateGeoLite2(options?: {
   licenseKey?: string;
   fetchImpl?: typeof fetch;
   minBytes?: number;
+  maxBytes?: number;
 }): Promise<GeoSyncResult> {
   const isDefaultSync = !options?.fetchImpl && !options?.customDir;
   if (isDefaultSync && activeGeoDownloadPromise) {
@@ -149,11 +152,13 @@ async function runDownloadAndUpdateGeoLite2(options?: {
   licenseKey?: string;
   fetchImpl?: typeof fetch;
   minBytes?: number;
+  maxBytes?: number;
 }): Promise<GeoSyncResult> {
   const dir = options?.customDir ?? getGeoIpDirectory();
   const licenseKey = (options?.licenseKey ?? process.env.MAXMIND_LICENSE_KEY ?? "").trim();
   const fetchFn = options?.fetchImpl ?? fetch;
   const minBytes = options?.minBytes ?? DEFAULT_MIN_MMDB_BYTES;
+  const maxBytes = options?.maxBytes ?? DEFAULT_MAX_MMDB_DOWNLOAD_BYTES;
   const mode: "official_maxmind" | "open_mirror" =
     licenseKey.length > 4 ? "official_maxmind" : "open_mirror";
   const errors: string[] = [];
@@ -191,14 +196,18 @@ async function runDownloadAndUpdateGeoLite2(options?: {
           await res.body?.cancel().catch(() => undefined);
           errors.push(`${edition} (MaxMind): HTTP ${res.status}`);
         } else {
-          const arrBuf = await res.arrayBuffer();
-          const mmdbBuf = extractMmdbFromTarGzBuffer(Buffer.from(arrBuf));
-          if (mmdbBuf && isValidMmdbBuffer(mmdbBuf, minBytes)) {
-            fs.writeFileSync(tempPath, mmdbBuf);
-            fs.renameSync(tempPath, targetPath);
-            return true;
+          const bounded = await readBoundedBinaryBuffer(res, maxBytes);
+          if (!bounded.ok) {
+            errors.push(`${edition} (MaxMind): ${bounded.error}`);
+          } else {
+            const mmdbBuf = extractMmdbFromTarGzBuffer(bounded.buffer);
+            if (mmdbBuf && isValidMmdbBuffer(mmdbBuf, minBytes)) {
+              fs.writeFileSync(tempPath, mmdbBuf);
+              fs.renameSync(tempPath, targetPath);
+              return true;
+            }
+            errors.push(`${edition} (MaxMind): invalid or truncated .mmdb archive`);
           }
-          errors.push(`${edition} (MaxMind): invalid or truncated .mmdb archive`);
         }
       } catch (err) {
         errors.push(
@@ -228,8 +237,12 @@ async function runDownloadAndUpdateGeoLite2(options?: {
           errors.push(`${edition} (${new URL(mirrorUrl).hostname}): HTTP ${resMirror.status}`);
           continue;
         }
-        const arrBuf = await resMirror.arrayBuffer();
-        const buf = Buffer.from(arrBuf);
+        const bounded = await readBoundedBinaryBuffer(resMirror, maxBytes);
+        if (!bounded.ok) {
+          errors.push(`${edition} (${new URL(mirrorUrl).hostname}): ${bounded.error}`);
+          continue;
+        }
+        const buf = bounded.buffer;
         if (!isValidMmdbBuffer(buf, minBytes)) {
           errors.push(
             `${edition} (${new URL(mirrorUrl).hostname}): invalid MMDB payload (${buf.length} bytes)`

@@ -480,13 +480,15 @@ export default function GuidesPage() {
                 {g.tocTitle}
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-1 pt-0">
+            <CardContent className="pt-0">
+              <nav aria-label={g.tocTitle} className="space-y-1">
               {tocItems.map((item) => {
                 const isSelected = activeAnchor === item.id || (item.isChapter && activeChapter === item.chapter);
                 return (
                   <button
                     key={item.id}
                     type="button"
+                    aria-current={isSelected ? "location" : undefined}
                     onClick={() => navigateToSection(item.chapter, item.id)}
                     className={cn(
                       "flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors",
@@ -500,6 +502,7 @@ export default function GuidesPage() {
                   </button>
                 );
               })}
+              </nav>
             </CardContent>
           </Card>
         </aside>
@@ -658,12 +661,12 @@ export default function GuidesPage() {
                     <Card key={mod.id} id={mod.id} className="border-border/70">
                       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-3">
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                             <Icon className="h-4 w-4" />
                           </div>
-                          <div>
-                            <CardTitle className="text-base">{mod.title}</CardTitle>
-                            <p className="font-mono text-[11px] text-muted-foreground">{mod.route}</p>
+                          <div className="min-w-0">
+                            <CardTitle className="truncate text-base">{mod.title}</CardTitle>
+                            <p className="truncate font-mono text-[11px] text-muted-foreground">{mod.route}</p>
                           </div>
                         </div>
                         <Link

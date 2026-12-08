@@ -20,13 +20,11 @@ function resolveSdkBundleSizeKb(): number {
   ];
   for (const p of candidates) {
     try {
-      if (fs.existsSync(/*turbopackIgnore: true*/ p)) {
-        const sizeKb = Math.round(fs.statSync(/*turbopackIgnore: true*/ p).size / 1024);
-        cachedSdkBundleSizeKb = sizeKb;
-        return sizeKb;
-      }
+      const sizeKb = Math.round(fs.statSync(/*turbopackIgnore: true*/ p).size / 1024);
+      cachedSdkBundleSizeKb = sizeKb;
+      return sizeKb;
     } catch {
-      // Ignore stat error
+      // Ignore missing candidate path or stat error
     }
   }
   return 42;

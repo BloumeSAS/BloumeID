@@ -661,7 +661,7 @@ const res = await client.get({ tag: "checkout" });`;
             {/* Right: Terminal / Code Inspector */}
             <Card className="border-border/80 bg-card/90 lg:col-span-7">
               <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border/60 py-3">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <Button
                     size="sm"
                     variant={jsonFormat === "thumbmark" ? "default" : "outline"}
@@ -952,7 +952,7 @@ const res = await client.get({ tag: "checkout" });`;
               </div>
             </CardHeader>
             <CardContent className="space-y-3 p-4">
-              <pre className="overflow-x-auto rounded-xl border border-border bg-background p-4 font-mono text-xs leading-relaxed text-foreground">
+              <pre className="max-w-full overflow-x-auto rounded-xl border border-border bg-background p-4 font-mono text-xs leading-relaxed text-foreground">
                 {deploySnippet}
               </pre>
               <p className="font-mono text-xs text-muted-foreground">

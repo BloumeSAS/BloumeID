@@ -34,14 +34,15 @@ export function isJsonPayloadSafe(
 /**
  * Parses a JSON HTTP request body safely, enforcing byte size limit and prototype-pollution guards.
  */
-export async function readBoundedPayloadText(
+async function readBoundedPayloadBytes(
   source: {
     headers: Headers;
     body: ReadableStream<Uint8Array> | null;
-    text: () => Promise<string>;
+    text?: () => Promise<string>;
+    arrayBuffer?: () => Promise<ArrayBuffer>;
   },
   maxBytes: number
-): Promise<{ ok: true; text: string } | { ok: false; status: 400 | 413; error: string }> {
+): Promise<{ ok: true; buffer: Buffer } | { ok: false; status: 400 | 413; error: string }> {
   const limitLabel = `Payload exceeds ${Math.round(maxBytes / 1024)} KB limit`;
   const contentLenHeader = source.headers.get("content-length");
   if (contentLenHeader !== null) {
@@ -68,21 +69,53 @@ export async function readBoundedPayloadText(
           chunks.push(value);
         }
       }
-      return { ok: true, text: Buffer.concat(chunks, totalBytes).toString("utf8") };
+      return { ok: true, buffer: Buffer.concat(chunks, totalBytes) };
     } catch {
       return { ok: false, status: 400, error: "Unable to read request body" };
     }
   }
 
   try {
-    const rawText = await source.text();
-    if (Buffer.byteLength(rawText, "utf8") > maxBytes) {
+    if (typeof source.arrayBuffer === "function") {
+      const buf = Buffer.from(await source.arrayBuffer());
+      if (buf.length > maxBytes) {
+        return { ok: false, status: 413, error: limitLabel };
+      }
+      return { ok: true, buffer: buf };
+    }
+    const rawText = source.text ? await source.text() : "";
+    const textBuf = Buffer.from(rawText, "utf8");
+    if (textBuf.length > maxBytes) {
       return { ok: false, status: 413, error: limitLabel };
     }
-    return { ok: true, text: rawText };
+    return { ok: true, buffer: textBuf };
   } catch {
     return { ok: false, status: 400, error: "Unable to read request body" };
   }
+}
+
+export async function readBoundedBinaryBuffer(
+  source: {
+    headers: Headers;
+    body: ReadableStream<Uint8Array> | null;
+    arrayBuffer: () => Promise<ArrayBuffer>;
+  },
+  maxBytes: number
+): Promise<{ ok: true; buffer: Buffer } | { ok: false; status: 400 | 413; error: string }> {
+  return readBoundedPayloadBytes(source, maxBytes);
+}
+
+export async function readBoundedPayloadText(
+  source: {
+    headers: Headers;
+    body: ReadableStream<Uint8Array> | null;
+    text: () => Promise<string>;
+  },
+  maxBytes: number
+): Promise<{ ok: true; text: string } | { ok: false; status: 400 | 413; error: string }> {
+  const bytesResult = await readBoundedPayloadBytes(source, maxBytes);
+  if (!bytesResult.ok) return bytesResult;
+  return { ok: true, text: bytesResult.buffer.toString("utf8") };
 }
 
 export async function parseSafeJsonBody(
