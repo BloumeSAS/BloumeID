@@ -65,8 +65,8 @@ export function DataPagination({
   );
 
   return (
-    <div className="flex flex-col gap-3 border-t border-border/60 pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex min-w-0 flex-col gap-3 border-t border-border/60 pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         <span className="font-mono">{summaryText}</span>
         {onPageSizeChange ? (
           <label className="inline-flex items-center gap-1.5">
@@ -88,13 +88,13 @@ export function DataPagination({
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1">
+      <nav aria-label={dict.pagination.pageOf.replace("{page}", String(safePage)).replace("{totalPages}", String(safeTotalPages))} className="flex flex-wrap items-center gap-1">
         {!compact ? (
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="h-7 w-7 p-0"
+            className="h-7 w-7 shrink-0 p-0"
             disabled={isLoading || safePage <= 1}
             onClick={() => onPageChange(1)}
             title={dict.pagination.firstPage}
@@ -108,7 +108,7 @@ export function DataPagination({
           type="button"
           variant="outline"
           size="sm"
-          className="h-7 w-7 p-0"
+          className="h-7 w-7 shrink-0 p-0"
           disabled={isLoading || safePage <= 1}
           onClick={() => onPageChange(safePage - 1)}
           title={dict.pagination.previousPage}
@@ -150,7 +150,7 @@ export function DataPagination({
           type="button"
           variant="outline"
           size="sm"
-          className="h-7 w-7 p-0"
+          className="h-7 w-7 shrink-0 p-0"
           disabled={isLoading || safePage >= safeTotalPages}
           onClick={() => onPageChange(safePage + 1)}
           title={dict.pagination.nextPage}
@@ -164,7 +164,7 @@ export function DataPagination({
             type="button"
             variant="outline"
             size="sm"
-            className="h-7 w-7 p-0"
+            className="h-7 w-7 shrink-0 p-0"
             disabled={isLoading || safePage >= safeTotalPages}
             onClick={() => onPageChange(safeTotalPages)}
             title={dict.pagination.lastPage}
@@ -173,7 +173,7 @@ export function DataPagination({
             <ChevronsRight className="h-3.5 w-3.5" />
           </Button>
         ) : null}
-      </div>
+      </nav>
     </div>
   );
 }

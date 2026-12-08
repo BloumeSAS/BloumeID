@@ -117,9 +117,16 @@ export function LocaleSwitcher({
         size="sm"
         data-testid={testId}
         aria-label={dict.common.language}
+        aria-haspopup="menu"
         aria-expanded={open}
-        className="h-8 gap-1.5 px-2.5 font-mono text-xs"
+        className="h-8 shrink-0 gap-1.5 px-2.5 font-mono text-xs"
         onClick={() => setOpen((prev) => !prev)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" && !open) {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
       >
         <LocaleFlagSvg code={current.code} />
         <span>{current.iso}</span>
@@ -129,7 +136,7 @@ export function LocaleSwitcher({
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-1.5 max-h-[70vh] w-44 overflow-y-auto rounded-lg border border-border bg-card p-1 shadow-xl"
+          className="absolute right-0 z-50 mt-1.5 max-h-[70vh] w-44 max-w-[calc(100vw-2rem)] overflow-y-auto overflow-x-hidden rounded-lg border border-border bg-card p-1 shadow-xl"
         >
           {SUPPORTED_LOCALES.map((item) => {
             const active = item.code === locale;

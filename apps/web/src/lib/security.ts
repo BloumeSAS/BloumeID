@@ -34,15 +34,16 @@ export function isJsonPayloadSafe(
 /**
  * Parses a JSON HTTP request body safely, enforcing byte size limit and prototype-pollution guards.
  */
-export async function parseSafeJsonBody(
-  request: Request,
-  maxBytes = MAX_PUBLIC_JSON_BYTES
-): Promise<
-  | { ok: true; data: unknown }
-  | { ok: false; status: 400 | 413; error: string }
-> {
+export async function readBoundedPayloadText(
+  source: {
+    headers: Headers;
+    body: ReadableStream<Uint8Array> | null;
+    text: () => Promise<string>;
+  },
+  maxBytes: number
+): Promise<{ ok: true; text: string } | { ok: false; status: 400 | 413; error: string }> {
   const limitLabel = `Payload exceeds ${Math.round(maxBytes / 1024)} KB limit`;
-  const contentLenHeader = request.headers.get("content-length");
+  const contentLenHeader = source.headers.get("content-length");
   if (contentLenHeader !== null) {
     const contentLen = Number(contentLenHeader);
     if (Number.isFinite(contentLen) && contentLen > maxBytes) {
@@ -50,9 +51,8 @@ export async function parseSafeJsonBody(
     }
   }
 
-  let rawText = "";
-  if (request.body && typeof request.body.getReader === "function") {
-    const reader = request.body.getReader();
+  if (source.body && typeof source.body.getReader === "function") {
+    const reader = source.body.getReader();
     const chunks: Uint8Array[] = [];
     let totalBytes = 0;
     try {
@@ -68,25 +68,38 @@ export async function parseSafeJsonBody(
           chunks.push(value);
         }
       }
-      rawText = Buffer.concat(chunks, totalBytes).toString("utf8");
+      return { ok: true, text: Buffer.concat(chunks, totalBytes).toString("utf8") };
     } catch {
       return { ok: false, status: 400, error: "Unable to read request body" };
     }
-  } else {
-    try {
-      rawText = await request.text();
-    } catch {
-      return { ok: false, status: 400, error: "Unable to read request body" };
-    }
+  }
 
+  try {
+    const rawText = await source.text();
     if (Buffer.byteLength(rawText, "utf8") > maxBytes) {
       return { ok: false, status: 413, error: limitLabel };
     }
+    return { ok: true, text: rawText };
+  } catch {
+    return { ok: false, status: 400, error: "Unable to read request body" };
+  }
+}
+
+export async function parseSafeJsonBody(
+  request: Request,
+  maxBytes = MAX_PUBLIC_JSON_BYTES
+): Promise<
+  | { ok: true; data: unknown }
+  | { ok: false; status: 400 | 413; error: string }
+> {
+  const textResult = await readBoundedPayloadText(request, maxBytes);
+  if (!textResult.ok) {
+    return textResult;
   }
 
   let parsed: unknown;
   try {
-    parsed = JSON.parse(rawText);
+    parsed = JSON.parse(textResult.text);
   } catch {
     return { ok: false, status: 400, error: "Invalid JSON payload" };
   }

@@ -27,6 +27,7 @@ function isPrivateOrReservedIp(host: string): boolean {
     if (a === 169 && b === 254) return true;
     if (a === 172 && b >= 16 && b <= 31) return true;
     if (a === 192 && b === 0) return true;
+    if (a === 192 && b === 88 && c === 99) return true; // 6to4 relay anycast (RFC 7526)
     if (a === 192 && b === 168) return true;
     if (a === 198 && (b === 18 || b === 19)) return true;
     if (a === 198 && b === 51 && c === 100) return true;
@@ -43,6 +44,7 @@ function isPrivateOrReservedIp(host: string): boolean {
     if ((v6 >> 120n) === 0xffn) return true; // ff00::/8 multicast
     if ((v6 >> 96n) === 0x20010db8n) return true; // 2001:db8::/32 documentation
     if ((v6 >> 96n) === 0x20010000n) return true; // 2001::/32 Teredo
+    if ((v6 >> 64n) === 0x0100000000000000n) return true; // 0100::/64 Discard-Only (RFC 6666)
     if ((v6 >> 80n) === 0x0064ff9b0001n) return true; // 64:ff9b:1::/48 local-use NAT64
 
     // 6to4 (2002::/16) embeds IPv4 in bits [111..80]
@@ -85,6 +87,10 @@ function parseSafeWebhookUrl(rawUrl: string): { valid: true; url: URL } | { vali
 
   if (parsed.username || parsed.password) {
     return { valid: false, reason: "Webhook URL must not contain embedded credentials" };
+  }
+
+  if (parsed.port === "0") {
+    return { valid: false, reason: "Invalid webhook port" };
   }
 
   if (isPrivateOrReservedIp(parsed.hostname)) {

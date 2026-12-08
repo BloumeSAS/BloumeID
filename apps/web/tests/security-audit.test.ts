@@ -1011,6 +1011,27 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
       })
     );
     expect(blankTagRes.status).toBe(400);
+
+    const { GET: dashboardGET } = await import("../src/app/api/admin/dashboard/route");
+    const badDashUrlRes = await dashboardGET({
+      url: "/dashboard?period=24h",
+      headers: new Headers({ "X-Admin-Master-Key": getConfiguredMasterKey() }),
+    } as unknown as Request);
+    expect(badDashUrlRes.status).toBe(400);
+
+    const { validateWebhookUrl } = await import("../src/lib/engine/webhooks");
+    expect(validateWebhookUrl("https://192.88.99.1/hook").valid).toBe(false);
+    expect(validateWebhookUrl("https://[0100::1]/hook").valid).toBe(false);
+    expect(validateWebhookUrl("https://hooks.bloume.fr:0/hook").valid).toBe(false);
+
+    const { syncAllThreatFeeds } = await import("../src/lib/engine/feeds");
+    const feedMock: typeof fetch = async () =>
+      new Response("1.2.3.0/24\n".repeat(100), {
+        status: 200,
+        headers: { "Content-Length": "4096" },
+      });
+    const syncRes = await syncAllThreatFeeds(feedMock, 128);
+    expect(syncRes.feeds.every((f) => f.status === "fallback")).toBe(true);
   });
 });
 

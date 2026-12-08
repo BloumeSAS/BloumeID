@@ -27,13 +27,18 @@ export function Dialog({
 
   React.useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onOpenChange(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [open, onOpenChange]);
 
   if (!open) return null;
@@ -52,24 +57,24 @@ export function Dialog({
     >
       <div
         className={cn(
-          "relative max-h-[90vh] w-full max-w-[95vw] overflow-y-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl sm:max-w-2xl sm:p-6",
+          "relative max-h-[90vh] w-full min-w-0 max-w-[95vw] overflow-y-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl sm:max-w-2xl sm:p-6",
           className
         )}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-lg font-semibold">
+            <h2 id={titleId} className="break-words text-lg font-semibold">
               {title}
             </h2>
             {description ? (
-              <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+              <p className="mt-1 break-words text-sm text-muted-foreground">{description}</p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label={closeLabel}
-            className="rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
+            className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
