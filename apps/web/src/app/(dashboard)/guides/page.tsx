@@ -539,13 +539,13 @@ export default function GuidesPage() {
                   <CardContent className="space-y-2.5 text-xs">
                     <p className="font-semibold text-foreground">{g.ch1CompareTitle}</p>
                     <div className="grid gap-2.5 md:grid-cols-3">
-                      <div className="rounded-lg border border-border/60 bg-muted/25 p-3 text-muted-foreground">
+                      <div className="min-w-0 rounded-lg border border-border/60 bg-muted/25 p-3 text-muted-foreground">
                         {g.ch1CompareCookie}
                       </div>
-                      <div className="rounded-lg border border-border/60 bg-muted/25 p-3 text-muted-foreground">
+                      <div className="min-w-0 rounded-lg border border-border/60 bg-muted/25 p-3 text-muted-foreground">
                         {g.ch1CompareSaas}
                       </div>
-                      <div className="rounded-lg border border-primary/40 bg-primary/8 p-3 font-medium text-foreground">
+                      <div className="min-w-0 rounded-lg border border-primary/40 bg-primary/8 p-3 font-medium text-foreground">
                         {g.ch1CompareBloume}
                       </div>
                     </div>
@@ -604,15 +604,15 @@ export default function GuidesPage() {
                             </CardTitle>
                           </CardHeader>
                           <CardContent className="grid gap-3 text-xs md:grid-cols-3">
-                            <div className="rounded-lg border border-border/60 bg-muted/30 p-3">
+                            <div className="min-w-0 rounded-lg border border-border/60 bg-muted/30 p-3">
                               <p className="mb-1 font-semibold text-primary">{g.whatLabel}</p>
                               <p className="text-muted-foreground">{pillar.what}</p>
                             </div>
-                            <div className="rounded-lg border border-border/60 bg-muted/30 p-3">
+                            <div className="min-w-0 rounded-lg border border-border/60 bg-muted/30 p-3">
                               <p className="mb-1 font-semibold text-emerald-500">{g.whyLabel}</p>
                               <p className="text-muted-foreground">{pillar.why}</p>
                             </div>
-                            <div className="rounded-lg border border-border/60 bg-muted/30 p-3">
+                            <div className="min-w-0 rounded-lg border border-border/60 bg-muted/30 p-3">
                               <p className="mb-1 font-semibold text-sky-400">{g.howLabel}</p>
                               <p className="text-muted-foreground">{pillar.how}</p>
                             </div>
@@ -678,19 +678,19 @@ export default function GuidesPage() {
                         </Link>
                       </CardHeader>
                       <CardContent className="grid gap-3 text-xs md:grid-cols-2">
-                        <div className="rounded-lg border border-border/60 bg-muted/25 p-3">
+                        <div className="min-w-0 rounded-lg border border-border/60 bg-muted/25 p-3">
                           <p className="mb-1 font-semibold text-primary">{g.goalLabel}</p>
                           <p className="text-muted-foreground">{mod.goal}</p>
                         </div>
-                        <div className="rounded-lg border border-border/60 bg-muted/25 p-3">
+                        <div className="min-w-0 rounded-lg border border-border/60 bg-muted/25 p-3">
                           <p className="mb-1 font-semibold text-emerald-500">{g.useCasesLabel}</p>
                           <p className="text-muted-foreground">{mod.useCases}</p>
                         </div>
-                        <div className="rounded-lg border border-border/60 bg-muted/25 p-3">
+                        <div className="min-w-0 rounded-lg border border-border/60 bg-muted/25 p-3">
                           <p className="mb-1 font-semibold text-sky-400">{g.stepsLabel}</p>
                           <p className="text-muted-foreground">{mod.steps}</p>
                         </div>
-                        <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-3">
+                        <div className="min-w-0 rounded-lg border border-amber-500/25 bg-amber-500/5 p-3">
                           <p className="mb-1 font-semibold text-amber-400">{g.pitfallsLabel}</p>
                           <p className="text-muted-foreground">{mod.pitfalls}</p>
                         </div>

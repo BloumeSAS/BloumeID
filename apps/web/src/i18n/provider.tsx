@@ -104,6 +104,18 @@ export function I18nProvider({
     } catch {
       // Ignore storage error
     }
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "bloumeid_theme" && (e.newValue === "dark" || e.newValue === "light")) {
+        setThemeState(e.newValue);
+        document.documentElement.classList.toggle("dark", e.newValue === "dark");
+      } else if (e.key === "bloumeid_locale" && isSupportedLocale(e.newValue)) {
+        setLocaleState(e.newValue);
+        document.documentElement.lang = e.newValue;
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, [initialLocale]);
 
   React.useEffect(() => {
@@ -113,7 +125,16 @@ export function I18nProvider({
         setRefreshTick((t) => t + 1);
       }
     }, autoRefreshSec * 1000);
-    return () => window.clearInterval(id);
+    const onVisibility = () => {
+      if (!document.hidden) {
+        setRefreshTick((t) => t + 1);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [autoRefreshSec]);
 
   const setLocale = React.useCallback((next: Locale) => {

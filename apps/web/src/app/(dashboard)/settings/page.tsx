@@ -4,7 +4,7 @@ import * as React from "react";
 import { Database, Download, Globe, RefreshCw, Search, Trash2 } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyableMono } from "@/components/ui/copyable-mono";
 import { Input } from "@/components/ui/input";
@@ -409,23 +409,27 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-base">{dict.settings.exportTitle}</CardTitle>
             <CardDescription>{dict.settings.exportDescription}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center gap-3">
-            <a href="/api/admin/settings?export=json" download>
-              <Button type="button" variant="outline">
-                <Download className="h-4 w-4" />
-                <span>{dict.settings.exportJson}</span>
-              </Button>
+            <a
+              href="/api/admin/settings?export=json"
+              download
+              className={buttonVariants({ variant: "outline" })}
+            >
+              <Download className="h-4 w-4" />
+              <span>{dict.settings.exportJson}</span>
             </a>
-            <a href="/api/admin/settings?export=csv" download>
-              <Button type="button" variant="outline">
-                <Download className="h-4 w-4" />
-                <span>{dict.settings.exportCsv}</span>
-              </Button>
+            <a
+              href="/api/admin/settings?export=csv"
+              download
+              className={buttonVariants({ variant: "outline" })}
+            >
+              <Download className="h-4 w-4" />
+              <span>{dict.settings.exportCsv}</span>
             </a>
           </CardContent>
         </Card>

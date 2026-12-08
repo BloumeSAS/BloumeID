@@ -10,7 +10,7 @@ export default function GlobalError({
 }) {
   return (
     <html lang="fr" className="dark">
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+      <body className="min-h-screen overflow-x-hidden bg-background font-sans text-foreground antialiased">
         <ErrorPageShell code={500} onRetry={reset} />
       </body>
     </html>

@@ -449,7 +449,7 @@ export default function SitesPage() {
                       site.isActive ? "bg-emerald-500" : "bg-muted-foreground"
                     )}
                   />
-                  <span className="text-base font-bold text-foreground">{site.name}</span>
+                  <span className="min-w-0 truncate text-base font-bold text-foreground">{site.name}</span>
                   <CopyableMono
                     value={site.publicId}
                     copyLabel={dict.common.copy}
@@ -516,6 +516,8 @@ export default function SitesPage() {
                   type="button"
                   variant="ghost"
                   size="sm"
+                  aria-label={dict.common.delete}
+                  title={dict.common.delete}
                   onClick={() => setDeleteModalSite(site)}
                 >
                   <Trash2 className="h-4 w-4 text-destructive" />
@@ -640,7 +642,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
       >
         {keysModalSite ? (
           <div className="space-y-4">
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <p className="text-xs font-medium text-muted-foreground">{dict.sites.publicKey}</p>
               <CopyableMono
                 value={keysModalSite.publicKey}
@@ -649,7 +651,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
               />
             </div>
 
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-medium text-muted-foreground">{dict.sites.secretKey}</p>
                 {keysModalSite.secretKeyPlain ? (
@@ -683,6 +685,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
                 type="button"
                 variant="outline"
                 size="sm"
+                disabled={savingSite}
                 onClick={() => handlePatchSite(keysModalSite.publicId, { rotateKeys: true })}
               >
                 <RefreshCw className="h-3.5 w-3.5" />
@@ -753,6 +756,9 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
                     type="button"
                     variant="secondary"
                     size="sm"
+                    disabled={savingSite}
+                    aria-label={dict.webhooksPage.triggerTest}
+                    title={dict.webhooksPage.triggerTest}
                     onClick={() => handlePatchSite(configModalSite.publicId, { testWebhook: true })}
                   >
                     <Send className="h-3.5 w-3.5" />
@@ -773,11 +779,12 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
               ).map(([key, label]) => (
                 <div
                   key={key}
-                  className="flex items-center justify-between rounded-lg border border-border bg-secondary/20 px-3 py-2"
+                  className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border bg-secondary/20 px-3 py-2"
                 >
-                  <span className="text-xs">{label}</span>
+                  <span className="min-w-0 truncate text-xs">{label}</span>
                   <Switch
                     checked={configModalSite.config[key]}
+                    disabled={savingSite}
                     ariaLabel={label}
                     onCheckedChange={(checked) =>
                       handlePatchSite(configModalSite.publicId, {
@@ -793,7 +800,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
               <Button type="button" variant="ghost" onClick={closeConfigModal}>
                 {dict.common.cancel}
               </Button>
-              <Button type="submit">{dict.common.save}</Button>
+              <Button type="submit" disabled={savingSite}>{dict.common.save}</Button>
             </div>
           </form>
         ) : null}
@@ -811,7 +818,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
           <Button type="button" variant="ghost" onClick={() => setDeleteModalSite(null)}>
             {dict.common.cancel}
           </Button>
-          <Button type="button" variant="destructive" onClick={handleConfirmDelete}>
+          <Button type="button" variant="destructive" disabled={deletingSite} onClick={handleConfirmDelete}>
             <Trash2 className="h-4 w-4" />
             <span>{dict.common.delete}</span>
           </Button>
