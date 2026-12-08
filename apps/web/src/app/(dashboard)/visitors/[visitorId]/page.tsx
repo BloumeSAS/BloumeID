@@ -250,7 +250,7 @@ export default function VisitorDetailPage() {
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card className="min-w-0">
           <CardHeader className="flex flex-row items-center gap-2">
             <GitBranch className="h-4 w-4 text-primary" />
             <CardTitle className="text-base">{dict.visitors.identityGraphTitle}</CardTitle>
@@ -318,7 +318,7 @@ export default function VisitorDetailPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-base">{dict.visitors.notesLabel}</CardTitle>
           </CardHeader>
@@ -357,9 +357,9 @@ export default function VisitorDetailPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {paginateArray(events, timelinePage, timelinePageSize).items.map((evt) => (
-            <div key={evt.publicId} className="space-y-3 rounded-xl border border-border p-4">
+            <div key={evt.publicId} className="min-w-0 space-y-3 rounded-xl border border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <CopyableMono
                     value={evt.publicId}
                     copyLabel={dict.common.copy}

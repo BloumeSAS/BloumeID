@@ -60,6 +60,7 @@ export default function SettingsPage() {
   const [purging, setPurging] = React.useState(false);
   const [lastPurgedCount, setLastPurgedCount] = React.useState<number | null>(null);
   const [testIp, setTestIp] = React.useState("185.220.101.33");
+  const [ipLooking, setIpLooking] = React.useState(false);
   const [ipResult, setIpResult] = React.useState<IpLookupPreviewResult | null>(null);
   const [ipLookupError, setIpLookupError] = React.useState<string | null>(null);
 
@@ -83,6 +84,7 @@ export default function SettingsPage() {
   }, [loadSettings, refreshTick]);
 
   const handleSyncFeeds = async () => {
+    if (syncing) return;
     setSyncing(true);
     try {
       await fetch("/api/admin/settings", {
@@ -97,6 +99,7 @@ export default function SettingsPage() {
   };
 
   const handleDownloadGeoLite2 = async () => {
+    if (downloadingGeo) return;
     setDownloadingGeo(true);
     setGeoDiagnostic(null);
     try {
@@ -121,6 +124,8 @@ export default function SettingsPage() {
 
   const handleLookupIp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (ipLooking) return;
+    setIpLooking(true);
     setIpLookupError(null);
     try {
       const res = await fetch("/api/admin/settings", {
@@ -139,10 +144,13 @@ export default function SettingsPage() {
     } catch (err) {
       setIpResult(null);
       setIpLookupError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setIpLooking(false);
     }
   };
 
   const handlePurge = async () => {
+    if (purging) return;
     const safeDays = Number.isFinite(retentionDays)
       ? Math.max(1, Math.min(3650, Math.round(retentionDays)))
       : 90;
@@ -200,7 +208,7 @@ export default function SettingsPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-base">{dict.settings.trieMemoryTitle}</CardTitle>
           </CardHeader>
@@ -213,7 +221,7 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-base">{dict.settings.geoipStatusTitle}</CardTitle>
           </CardHeader>
@@ -264,7 +272,7 @@ export default function SettingsPage() {
               className="w-full max-w-sm font-mono"
               required
             />
-            <Button type="submit" size="sm" data-testid="ip-tester-btn">
+            <Button type="submit" size="sm" data-testid="ip-tester-btn" disabled={ipLooking}>
               <Search className="h-4 w-4" />
               <span>{dict.settings.ipTesterButton}</span>
             </Button>
@@ -368,7 +376,7 @@ export default function SettingsPage() {
       </Card>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-base">{dict.settings.retentionTitle}</CardTitle>
             <CardDescription>{dict.settings.retentionDescription}</CardDescription>

@@ -27,7 +27,7 @@ import { useI18n } from "@/i18n/provider";
 import { APP_VERSION, APP_VERSION_TAG } from "@/lib/version";
 import { Badge } from "@/components/ui/badge";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyableMono } from "@/components/ui/copyable-mono";
 import { LandingPanelPreview } from "@/components/landing-panel-preview";
@@ -334,11 +334,9 @@ const res = await client.get({ tag: "checkout" });`;
             >
               {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </Button>
-            <Link href="/dashboard">
-              <Button size="sm" className="h-8 text-xs">
-                <span>{dict.landing.adminConsole}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
+            <Link href="/dashboard" className={buttonVariants({ size: "sm", className: "h-8 text-xs" })}>
+              <span>{dict.landing.adminConsole}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
@@ -371,11 +369,12 @@ const res = await client.get({ tag: "checkout" });`;
                 <Activity className="h-4 w-4" />
                 <span>{dict.landing.ctaLiveScan}</span>
               </Button>
-              <Link href="/dashboard">
-                <Button size="lg" variant="outline" className="gap-2">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                  <span>{dict.landing.ctaExploreAdmin}</span>
-                </Button>
+              <Link
+                href="/dashboard"
+                className={buttonVariants({ size: "lg", variant: "outline", className: "gap-2" })}
+              >
+                <ShieldCheck className="h-4 w-4 text-primary" />
+                <span>{dict.landing.ctaExploreAdmin}</span>
               </Link>
             </div>
 
@@ -383,7 +382,7 @@ const res = await client.get({ tag: "checkout" });`;
               <button
                 type="button"
                 onClick={() => void copySnippet("pnpm add @bloume/id", "cmd")}
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card/80 px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+                className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-border bg-card/80 px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
               >
                 <span className="text-primary">$</span>
                 <span>pnpm add @bloume/id</span>
@@ -1023,14 +1022,22 @@ const res = await client.get({ tag: "checkout" });`;
           </a>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <a href={GITHUB_SPONSORS_URL} target="_blank" rel="noopener noreferrer">
-              <Button size="sm">{dict.landing.sponsorsBecomeBtn}</Button>
+            <a
+              href={GITHUB_SPONSORS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ size: "sm" })}
+            >
+              {dict.landing.sponsorsBecomeBtn}
             </a>
-            <a href={SPONSORS_TIERS_URL} target="_blank" rel="noopener noreferrer">
-              <Button size="sm" variant="outline">
-                <span>{dict.landing.sponsorsTiersBtn}</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </Button>
+            <a
+              href={SPONSORS_TIERS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ size: "sm", variant: "outline" })}
+            >
+              <span>{dict.landing.sponsorsTiersBtn}</span>
+              <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
 

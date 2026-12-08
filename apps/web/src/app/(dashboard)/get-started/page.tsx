@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyableMono } from "@/components/ui/copyable-mono";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -78,17 +78,13 @@ export default function GetStartedPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/sites">
-            <Button type="button" variant="outline" size="sm">
-              <KeyRound className="h-3.5 w-3.5 text-primary" />
-              <span>{dict.getStarted.manageKeysBtn}</span>
-            </Button>
+          <Link href="/sites" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <KeyRound className="h-3.5 w-3.5 text-primary" />
+            <span>{dict.getStarted.manageKeysBtn}</span>
           </Link>
-          <Link href="/guides">
-            <Button type="button" size="sm">
-              <TerminalSquare className="h-3.5 w-3.5" />
-              <span>{dict.getStarted.openPlaygroundBtn}</span>
-            </Button>
+          <Link href="/guides" className={buttonVariants({ size: "sm" })}>
+            <TerminalSquare className="h-3.5 w-3.5" />
+            <span>{dict.getStarted.openPlaygroundBtn}</span>
           </Link>
         </div>
       </div>
@@ -100,9 +96,9 @@ export default function GetStartedPage() {
           <CardDescription>{dict.getStarted.step1Desc}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-border bg-secondary/20 p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-secondary/20 p-4">
             <p className="text-xs font-medium text-muted-foreground">{dict.sites.publicKey}</p>
-            <div className="mt-2">
+            <div className="mt-2 min-w-0">
               <CopyableMono
                 value={pubKey}
                 copyLabel={dict.common.copy}
@@ -110,9 +106,9 @@ export default function GetStartedPage() {
               />
             </div>
           </div>
-          <div className="rounded-xl border border-border bg-secondary/20 p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-secondary/20 p-4">
             <p className="text-xs font-medium text-muted-foreground">{dict.sites.secretKey}</p>
-            <div className="mt-2">
+            <div className="mt-2 min-w-0">
               <CopyableMono
                 value={secKey}
                 copyLabel={dict.common.copy}
@@ -186,7 +182,7 @@ console.log(result.visitorId, result.requestId, result.ipLocation);`}
 
       {/* Step 3 & Step 4 */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-base">{dict.getStarted.step3Title}</CardTitle>
             <CardDescription>{dict.getStarted.step3Desc}</CardDescription>
@@ -208,7 +204,7 @@ if (verified.dangerLevel >= 3 || verified.flags.isBot) {
           </CardContent>
         </Card>
 
-        <Card className="border-primary/35">
+        <Card className="min-w-0 border-primary/35">
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
               <CardTitle className="min-w-0 truncate text-base">{dict.getStarted.step4Title}</CardTitle>
@@ -240,7 +236,7 @@ if (verified.dangerLevel >= 3 || verified.flags.isBot) {
                   <span>{dict.getStarted.testSuccess}</span>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-[11px] text-muted-foreground">
                       {dict.playground.visitorIdLabel}
                     </p>
@@ -250,7 +246,7 @@ if (verified.dangerLevel >= 3 || verified.flags.isBot) {
                       copiedLabel={dict.common.copied}
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-[11px] text-muted-foreground">
                       {dict.playground.requestIdLabel}
                     </p>

@@ -952,6 +952,21 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
       if (origWorkerId === undefined) delete process.env.WORKER_ID;
       else process.env.WORKER_ID = origWorkerId;
     }
+
+    const { POST: fpPOST } = await import("../src/app/api/v1/fingerprint/route");
+    const malformedFpRes = await fpPOST({
+      url: "/api/v1/fingerprint?apiKey=bid_pub_ignored",
+      headers: new Headers(),
+    } as unknown as Request);
+    expect(malformedFpRes.status).toBe(401);
+
+    const { GET: settingsGET } = await import("../src/app/api/admin/settings/route");
+    const { getConfiguredMasterKey } = await import("../src/lib/auth");
+    const malformedSettingsRes = await settingsGET({
+      url: "/api/admin/settings?export=csv",
+      headers: new Headers({ "X-Admin-Master-Key": getConfiguredMasterKey() }),
+    } as unknown as Request);
+    expect(malformedSettingsRes.status).toBe(400);
   });
 });
 
