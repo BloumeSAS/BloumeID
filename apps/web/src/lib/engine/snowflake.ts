@@ -9,13 +9,19 @@ export class SnowflakeGenerator {
   private lastTimestamp = -1n;
 
   constructor(workerId?: number) {
-    const envWorker = Number(process.env.WORKER_ID ?? 1);
-    const resolved =
-      typeof workerId === "number" && Number.isFinite(workerId)
-        ? Math.trunc(workerId)
-        : Number.isFinite(envWorker)
-          ? Math.trunc(envWorker)
-          : 1;
+    let resolved: number;
+    if (typeof workerId === "number" && Number.isFinite(workerId)) {
+      resolved = Math.trunc(workerId);
+    } else if (process.env.WORKER_ID !== undefined && process.env.WORKER_ID.trim() !== "") {
+      const envWorker = Number(process.env.WORKER_ID);
+      resolved = Number.isFinite(envWorker) ? Math.trunc(envWorker) : 1;
+    } else {
+      // Isolate parallel Vitest/cluster workers sharing a DB when WORKER_ID is unset
+      const vitestWorker = Number.parseInt(process.env.VITEST_WORKER_ID ?? "0", 10) || 0;
+      const vitestPool = Number.parseInt(process.env.VITEST_POOL_ID ?? "0", 10) || 0;
+      resolved =
+        (process.pid ^ (vitestWorker * 37) ^ (vitestPool * 131) ^ crypto.randomInt(0, 1024)) & 1023;
+    }
     this.workerId = BigInt(Math.max(0, Math.min(1023, resolved)));
   }
 

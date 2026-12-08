@@ -19,18 +19,22 @@ export function CollapsibleJsonViewer({
   );
 
   return (
-    <div className="rounded-lg border border-border bg-secondary/30">
+    <div className="min-w-0 max-w-full overflow-hidden rounded-lg border border-border bg-secondary/30">
       <button
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((prev) => !prev)}
-        className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-semibold text-foreground hover:bg-secondary/50"
+        className="flex w-full min-w-0 items-center justify-between gap-2 px-3 py-2.5 text-left text-xs font-semibold text-foreground hover:bg-secondary/50 sm:px-4"
       >
-        <span>{title}</span>
-        {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+        <span className="min-w-0 truncate">{title}</span>
+        {expanded ? (
+          <ChevronDown className="h-4 w-4 shrink-0" />
+        ) : (
+          <ChevronRight className="h-4 w-4 shrink-0" />
+        )}
       </button>
       {expanded ? (
-        <pre className="max-h-96 overflow-auto border-t border-border p-4 font-mono text-xs text-muted-foreground">
+        <pre className="max-h-96 max-w-full overflow-auto whitespace-pre-wrap break-all border-t border-border p-3 font-mono text-[11px] text-muted-foreground sm:whitespace-pre sm:break-normal sm:p-4 sm:text-xs">
           {formatted}
         </pre>
       ) : null}

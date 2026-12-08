@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyableMono } from "@/components/ui/copyable-mono";
 import { CountryFlag } from "@/components/ui/country-flag";
@@ -35,6 +35,7 @@ export default function EventsAuditPage() {
   const { dict, selectedSiteId, timeRange, refreshTick } = useI18n();
   const [events, setEvents] = React.useState<PublicFingerprintEventDTO[]>([]);
   const [query, setQuery] = React.useState("");
+  const [debouncedQuery, setDebouncedQuery] = React.useState("");
   const [minDanger, setMinDanger] = React.useState(0);
   const [vector, setVector] = React.useState<"all" | "bot" | "vpntor" | "spoofed" | "crossbrowser">(
     "all"
@@ -78,7 +79,7 @@ export default function EventsAuditPage() {
       const params = new URLSearchParams({
         siteId: selectedSiteId,
         period: timeRange,
-        q: query,
+        q: debouncedQuery,
         minDanger: String(minDanger),
         vector,
         action: actionFilter,
@@ -103,9 +104,14 @@ export default function EventsAuditPage() {
         setIsLoading(false);
       }
     }
-  }, [selectedSiteId, timeRange, query, minDanger, vector, actionFilter, page, pageSize]);
+  }, [selectedSiteId, timeRange, debouncedQuery, minDanger, vector, actionFilter, page, pageSize]);
 
-  const eventsFilterKey = `${selectedSiteId}|${timeRange}|${query}|${minDanger}|${vector}|${actionFilter}`;
+  React.useEffect(() => {
+    const id = setTimeout(() => setDebouncedQuery(query), 250);
+    return () => clearTimeout(id);
+  }, [query]);
+
+  const eventsFilterKey = `${selectedSiteId}|${timeRange}|${debouncedQuery}|${minDanger}|${vector}|${actionFilter}`;
   const prevEventsFilterKeyRef = React.useRef(eventsFilterKey);
 
   React.useEffect(() => {
@@ -122,10 +128,19 @@ export default function EventsAuditPage() {
 
   React.useEffect(() => {
     if (!livePolling) return;
-    const id = setInterval(() => {
+    const poll = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
       void loadEvents();
-    }, 5000);
-    return () => clearInterval(id);
+    };
+    const id = setInterval(poll, 5000);
+    const onVisibility = () => {
+      if (!document.hidden) void loadEvents();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [livePolling, loadEvents]);
 
   const filteredEvents = React.useMemo(() => {
@@ -216,16 +231,24 @@ export default function EventsAuditPage() {
             <span className="text-xs font-medium">{dict.events.livePolling}</span>
           </div>
 
-          <Button type="button" variant="outline" size="sm" onClick={loadEvents}>
-            <RefreshCw className="h-3.5 w-3.5" />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isLoading}
+            onClick={() => void loadEvents()}
+          >
+            <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
             <span>{dict.common.refresh}</span>
           </Button>
 
-          <a href="/api/admin/settings?export=csv" download>
-            <Button type="button" variant="outline" size="sm">
-              <Download className="h-3.5 w-3.5" />
-              <span>{dict.events.exportCsv}</span>
-            </Button>
+          <a
+            href="/api/admin/settings?export=csv"
+            download
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>{dict.events.exportCsv}</span>
           </a>
         </div>
       </div>
@@ -303,9 +326,9 @@ export default function EventsAuditPage() {
           inspectorMode === "split" ? "lg:grid-cols-12" : "grid-cols-1"
         )}
       >
-        <Card className={cn(inspectorMode === "split" ? "lg:col-span-7 xl:col-span-8" : "")}>
+        <Card className={cn("min-w-0", inspectorMode === "split" ? "lg:col-span-7 xl:col-span-8" : "")}>
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 value={query}
@@ -320,7 +343,7 @@ export default function EventsAuditPage() {
                 value={minDanger}
                 onChange={(e) => setMinDanger(Number(e.target.value))}
                 aria-label={dict.events.filterAllDanger}
-                className="h-9 rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground"
+                className="h-9 max-w-full rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground"
               >
                 <option value={0}>{dict.events.filterAllDanger}</option>
                 <option value={3}>{dict.events.filterHighDanger}</option>
@@ -335,7 +358,7 @@ export default function EventsAuditPage() {
                   )
                 }
                 aria-label={dict.events.filterAllFlags}
-                className="h-9 rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground"
+                className="h-9 max-w-full rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground"
               >
                 <option value="all">{dict.events.filterAllFlags}</option>
                 <option value="bot">{dict.events.filterBots}</option>
@@ -508,7 +531,7 @@ export default function EventsAuditPage() {
 
         {/* Live Docked Master-Detail Forensic Inspector (when in Split View) */}
         {inspectorMode === "split" ? (
-          <Card className="hidden h-fit max-h-[780px] overflow-y-auto border-primary/30 lg:col-span-5 lg:block xl:col-span-4">
+          <Card className="hidden h-fit max-h-[780px] min-w-0 overflow-y-auto border-primary/30 lg:col-span-5 lg:block xl:col-span-4">
             <CardHeader className="border-b border-border pb-3">
               <CardTitle className="text-sm font-semibold">
                 {dict.dashboard.drawerTitle}
@@ -519,7 +542,7 @@ export default function EventsAuditPage() {
               {selectedEvent ? (
                 <>
                   <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-border bg-secondary/20 p-3">
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] text-muted-foreground">
                         {dict.playground.requestIdLabel}
                       </p>
@@ -529,7 +552,7 @@ export default function EventsAuditPage() {
                         copiedLabel={dict.common.copied}
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] text-muted-foreground">
                         {dict.visitors.visitorId}
                       </p>
@@ -539,9 +562,9 @@ export default function EventsAuditPage() {
                         copiedLabel={dict.common.copied}
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] text-muted-foreground">IP / ASN</p>
-                      <div className="mt-0.5 flex items-center gap-2">
+                      <div className="mt-0.5 flex min-w-0 items-center gap-2">
                         <CountryFlag code={selectedEvent.country} />
                         <CopyableMono
                           value={selectedEvent.ipAddress}
@@ -551,7 +574,7 @@ export default function EventsAuditPage() {
                       </div>
                     </div>
                     {selectedEvent.ja4Hash ? (
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-[11px] text-muted-foreground">JA4 TLS Fingerprint</p>
                         <CopyableMono
                           value={selectedEvent.ja4Hash}
@@ -589,7 +612,7 @@ export default function EventsAuditPage() {
         {selectedEvent ? (
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">{dict.playground.requestIdLabel}</p>
                 <CopyableMono
                   value={selectedEvent.publicId}
@@ -597,7 +620,7 @@ export default function EventsAuditPage() {
                   copiedLabel={dict.common.copied}
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">{dict.visitors.visitorId}</p>
                 <CopyableMono
                   value={selectedEvent.visitorPublicId}

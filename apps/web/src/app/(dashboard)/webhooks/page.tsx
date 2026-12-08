@@ -29,6 +29,8 @@ export default function WebhooksPage() {
   const [thresholdDrafts, setThresholdDrafts] = React.useState<Record<string, number>>({});
   const [editingSite, setEditingSite] = React.useState<PublicSiteDTO | null>(null);
   const [deliveriesPage, setDeliveriesPage] = React.useState(1);
+  const [savingSiteId, setSavingSiteId] = React.useState<string | null>(null);
+  const [testingSiteId, setTestingSiteId] = React.useState<string | null>(null);
   const [toast, setToast] = React.useState<string | null>(null);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const toastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -112,7 +114,9 @@ export default function WebhooksPage() {
   }, [loadData, refreshTick]);
 
   const handleSaveWebhook = async (publicId: string, clearUrl = false) => {
+    if (savingSiteId === publicId) return;
     setErrorMsg(null);
+    setSavingSiteId(publicId);
     const nextUrl = clearUrl ? null : (urlDrafts[publicId] ?? "").trim() || null;
     const rawTh = Number(thresholdDrafts[publicId] ?? 3);
     const nextThreshold = Number.isFinite(rawTh) ? Math.max(0, Math.min(5, Math.round(rawTh))) : 3;
@@ -138,11 +142,15 @@ export default function WebhooksPage() {
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : dict.common.none);
+    } finally {
+      setSavingSiteId(null);
     }
   };
 
   const handleTestWebhook = async (publicId: string) => {
+    if (testingSiteId === publicId) return;
     setErrorMsg(null);
+    setTestingSiteId(publicId);
     try {
       const res = await fetch("/api/admin/sites", {
         method: "PATCH",
@@ -160,6 +168,8 @@ export default function WebhooksPage() {
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : dict.common.none);
+    } finally {
+      setTestingSiteId(null);
     }
   };
 
@@ -192,7 +202,7 @@ export default function WebhooksPage() {
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
+        <Card className="min-w-0 lg:col-span-7">
           <CardHeader>
             <CardTitle className="text-base">
               {selectedSiteId !== "all" && displayedSites[0]
@@ -224,6 +234,7 @@ export default function WebhooksPage() {
                           type="button"
                           size="sm"
                           variant="secondary"
+                          disabled={testingSiteId === site.publicId}
                           onClick={() => handleTestWebhook(site.publicId)}
                         >
                           <Send className="h-3.5 w-3.5 text-primary" />
@@ -292,6 +303,7 @@ export default function WebhooksPage() {
                           type="button"
                           size="sm"
                           variant="ghost"
+                          disabled={savingSiteId === site.publicId}
                           onClick={() => handleSaveWebhook(site.publicId, true)}
                         >
                           <Trash2 className="h-3.5 w-3.5 text-destructive" />
@@ -301,6 +313,7 @@ export default function WebhooksPage() {
                       <Button
                         type="button"
                         size="sm"
+                        disabled={savingSiteId === site.publicId}
                         onClick={() => handleSaveWebhook(site.publicId, false)}
                       >
                         <Save className="h-3.5 w-3.5" />
@@ -341,6 +354,7 @@ export default function WebhooksPage() {
                         type="button"
                         size="sm"
                         variant="secondary"
+                        disabled={testingSiteId === site.publicId}
                         onClick={() => handleTestWebhook(site.publicId)}
                       >
                         <Send className="h-3.5 w-3.5 text-primary" />
@@ -363,7 +377,7 @@ export default function WebhooksPage() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
+        <Card className="min-w-0 lg:col-span-5">
           <CardHeader>
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-emerald-500" />
@@ -535,6 +549,7 @@ export default function WebhooksPage() {
                   type="button"
                   size="sm"
                   variant="ghost"
+                  disabled={savingSiteId === editingSite.publicId}
                   onClick={() => handleSaveWebhook(editingSite.publicId, true)}
                 >
                   <Trash2 className="h-3.5 w-3.5 text-destructive" />
@@ -544,6 +559,7 @@ export default function WebhooksPage() {
               <Button
                 type="button"
                 size="sm"
+                disabled={savingSiteId === editingSite.publicId}
                 onClick={() => handleSaveWebhook(editingSite.publicId, false)}
               >
                 <Save className="h-3.5 w-3.5" />
