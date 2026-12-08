@@ -1205,5 +1205,33 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
       )
     );
   });
+
+  it("Cycle 100: rejects oversized or far-future session tokens and invalid pagination defaults", async () => {
+    const {
+      createSignedAdminSessionToken,
+      verifySignedAdminSessionToken,
+      getConfiguredMasterKey,
+    } = await import("../src/lib/auth");
+    const { signHmacSha256 } = await import("../src/lib/engine/snowflake");
+    const { parsePaginationParams } = await import("../src/lib/pagination");
+
+    const now = 1_700_000_000_000;
+    const validToken = createSignedAdminSessionToken(now);
+    expect(verifySignedAdminSessionToken(validToken, now)).toBe(true);
+    expect(verifySignedAdminSessionToken(`${validToken}${"x".repeat(520)}`, now)).toBe(false);
+
+    const farFutureExp = now + 365 * 86_400_000;
+    const farFuturePayload = `admin.${farFutureExp}`;
+    const forgedFutureToken = `${farFuturePayload}.${signHmacSha256(getConfiguredMasterKey(), farFuturePayload)}`;
+    expect(verifySignedAdminSessionToken(forgedFutureToken, now)).toBe(false);
+
+    const safePagination = parsePaginationParams(
+      new URLSearchParams({ page: "2", pageSize: "999" }),
+      Number.NaN,
+      -10
+    );
+    expect(safePagination.page).toBe(2);
+    expect(safePagination.pageSize).toBe(100);
+  });
 });
 

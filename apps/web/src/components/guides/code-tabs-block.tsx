@@ -95,7 +95,7 @@ export function CodeTabsBlock({
                 aria-selected={isSelected}
                 onClick={() => setActiveId(tab.id)}
                 className={cn(
-                  "shrink-0 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors",
+                  "shrink-0 cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
                   isSelected
                     ? "bg-indigo-500/20 text-indigo-300 ring-1 ring-inset ring-indigo-500/40"
                     : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
@@ -111,7 +111,8 @@ export function CodeTabsBlock({
           type="button"
           onClick={handleCopy}
           aria-label={copied ? copiedLabel : copyLabel}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:bg-slate-700"
+          aria-pressed={copied}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
         >
           {copied ? (
             <>
@@ -132,7 +133,7 @@ export function CodeTabsBlock({
           <tbody>
             {lines.map((line, idx) => (
               <tr key={idx} className="hover:bg-slate-900/60">
-                <td className="w-8 select-none pr-3 text-right align-top text-[11px] text-slate-600">
+                <td className="w-8 select-none pr-3 text-right align-top font-mono text-[11px] tabular-nums text-slate-600">
                   {idx + 1}
                 </td>
                 <td className="whitespace-pre text-slate-200">{line || " "}</td>

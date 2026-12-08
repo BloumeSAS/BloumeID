@@ -130,7 +130,7 @@ export function LocaleSwitcher({
       >
         <LocaleFlagSvg code={current.code} />
         <span>{current.iso}</span>
-        <ChevronDown className="h-3 w-3 opacity-60" />
+        <ChevronDown className="h-3 w-3 opacity-60" aria-hidden="true" />
       </Button>
 
       {open ? (
@@ -150,7 +150,7 @@ export function LocaleSwitcher({
                   setLocale(item.code);
                   setOpen(false);
                 }}
-                className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs transition-colors ${
+                className={`flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   active
                     ? "bg-primary/15 font-semibold text-primary"
                     : "text-foreground hover:bg-secondary/60"

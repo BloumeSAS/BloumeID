@@ -18,6 +18,13 @@ export default function MigratePage() {
   const [selectedSiteId, setSelectedSiteId] = React.useState("");
   const [sourceTool, setSourceTool] = React.useState("ThumbmarkJS (OSS / Pro)");
   const [targetStack, setTargetStack] = React.useState(dict.landing.autoDetectRepo);
+  const prevAutoDetectRef = React.useRef(dict.landing.autoDetectRepo);
+  React.useEffect(() => {
+    setTargetStack((prev) =>
+      prev === prevAutoDetectRef.current ? dict.landing.autoDetectRepo : prev
+    );
+    prevAutoDetectRef.current = dict.landing.autoDetectRepo;
+  }, [dict.landing.autoDetectRepo]);
   const [includeWebhook, setIncludeWebhook] = React.useState(false);
   const [showSecret, setShowSecret] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
@@ -164,7 +171,7 @@ ${webhookSection}
                 id="mig-source"
                 value={sourceTool}
                 onChange={(e) => setSourceTool(e.target.value)}
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-xs font-medium"
+                className="flex h-9 w-full min-w-0 cursor-pointer rounded-md border border-input bg-background px-3 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-xs"
               >
                 <option value="ThumbmarkJS (OSS / Pro)">ThumbmarkJS (OSS / Pro)</option>
                 <option value="Fingerprint.com (FingerprintJS Pro)">
@@ -183,7 +190,7 @@ ${webhookSection}
                 id="mig-site"
                 value={selectedSiteId}
                 onChange={(e) => setSelectedSiteId(e.target.value)}
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-xs font-medium"
+                className="flex h-9 w-full min-w-0 cursor-pointer rounded-md border border-input bg-background px-3 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-xs"
               >
                 {sites.map((s) => (
                   <option key={s.publicId} value={s.publicId}>
@@ -199,7 +206,7 @@ ${webhookSection}
                 id="mig-stack"
                 value={targetStack}
                 onChange={(e) => setTargetStack(e.target.value)}
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-xs font-medium"
+                className="flex h-9 w-full min-w-0 cursor-pointer rounded-md border border-input bg-background px-3 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-xs"
               >
                 <option value={dict.landing.autoDetectRepo}>{dict.landing.autoDetectRepo}</option>
                 <option value="Next.js (App Router)">Next.js (App Router)</option>
@@ -217,9 +224,10 @@ ${webhookSection}
               <div className="grid gap-2">
                 <button
                   type="button"
+                  aria-pressed={includeWebhook}
                   onClick={() => setIncludeWebhook(true)}
                   className={cn(
-                    "rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors",
+                    "cursor-pointer rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     includeWebhook
                       ? "border-primary bg-primary/15 text-foreground"
                       : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -229,9 +237,10 @@ ${webhookSection}
                 </button>
                 <button
                   type="button"
+                  aria-pressed={!includeWebhook}
                   onClick={() => setIncludeWebhook(false)}
                   className={cn(
-                    "rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors",
+                    "cursor-pointer rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     !includeWebhook
                       ? "border-primary bg-primary/15 text-foreground"
                       : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -257,8 +266,9 @@ ${webhookSection}
                   <p className="text-[11px] text-muted-foreground">{dict.sites.secretKey}</p>
                   <button
                     type="button"
+                    aria-pressed={showSecret}
                     onClick={() => setShowSecret((v) => !v)}
-                    className="inline-flex shrink-0 items-center gap-1 text-[11px] text-primary hover:underline"
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                   >
                     {showSecret ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                     <span>

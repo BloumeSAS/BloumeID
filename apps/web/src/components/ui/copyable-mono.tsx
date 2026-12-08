@@ -54,13 +54,14 @@ export function CopyableMono({
         className
       )}
     >
-      <span className="min-w-0 truncate">{displayValue ?? value}</span>
+      <span className="min-w-0 truncate" title={value}>{displayValue ?? value}</span>
       <button
         type="button"
         onClick={handleCopy}
         title={copied ? copiedLabel : copyLabel}
         aria-label={copied ? copiedLabel : copyLabel}
-        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-pressed={copied}
+        className="inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
       </button>

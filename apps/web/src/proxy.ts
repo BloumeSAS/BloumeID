@@ -48,8 +48,10 @@ function constantTimeHexEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+const SESSION_MAX_TTL_MS = 24 * 60 * 60 * 1000 + 60_000;
+
 async function verifySessionTokenEdge(token: string | undefined): Promise<boolean> {
-  if (!token) return false;
+  if (!token || token.length > 512) return false;
   const masterKey = getConfiguredMasterKey();
   if (!masterKey) return false;
 
@@ -59,8 +61,9 @@ async function verifySessionTokenEdge(token: string | undefined): Promise<boolea
   const [role, expiresStr, sig] = parts;
   if (role !== "admin" || !expiresStr || !sig) return false;
 
+  const nowMs = Date.now();
   const expiresAt = Number(expiresStr);
-  if (!Number.isSafeInteger(expiresAt) || expiresAt < Date.now()) {
+  if (!Number.isSafeInteger(expiresAt) || expiresAt < nowMs || expiresAt > nowMs + SESSION_MAX_TTL_MS) {
     return false;
   }
 
@@ -130,7 +133,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
-    loginUrl.searchParams.set("next", pathname);
+    loginUrl.searchParams.set("next", pathname.slice(0, 256));
     const redirectRes = NextResponse.redirect(loginUrl);
     redirectRes.headers.set("Cache-Control", "no-store");
     redirectRes.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");

@@ -24,6 +24,7 @@ export function Dialog({
   className,
 }: DialogProps) {
   const titleId = React.useId();
+  const descId = React.useId();
 
   React.useEffect(() => {
     if (!open) return;
@@ -49,6 +50,7 @@ export function Dialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
+      aria-describedby={description ? descId : undefined}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onOpenChange(false);
@@ -67,14 +69,14 @@ export function Dialog({
               {title}
             </h2>
             {description ? (
-              <p className="mt-1 break-words text-sm text-muted-foreground">{description}</p>
+              <p id={descId} className="mt-1 break-words text-sm text-muted-foreground">{description}</p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label={closeLabel}
-            className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
+            className="shrink-0 cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="h-4 w-4" />
           </button>
