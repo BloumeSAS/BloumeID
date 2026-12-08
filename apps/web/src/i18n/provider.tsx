@@ -84,8 +84,10 @@ export function I18nProvider({
       if (savedTheme === "light" || savedTheme === "dark") {
         setThemeState(savedTheme);
         document.documentElement.classList.toggle("dark", savedTheme === "dark");
+        document.documentElement.style.colorScheme = savedTheme;
       } else {
         document.documentElement.classList.add("dark");
+        document.documentElement.style.colorScheme = "dark";
       }
       const savedDensity = window.localStorage.getItem("bloumeid_density") as ViewDensityMode | null;
       if (savedDensity === "comfort" || savedDensity === "compact") {
@@ -109,6 +111,7 @@ export function I18nProvider({
       if (e.key === "bloumeid_theme" && (e.newValue === "dark" || e.newValue === "light")) {
         setThemeState(e.newValue);
         document.documentElement.classList.toggle("dark", e.newValue === "dark");
+        document.documentElement.style.colorScheme = e.newValue;
       } else if (e.key === "bloumeid_locale" && isSupportedLocale(e.newValue)) {
         setLocaleState(e.newValue);
         document.documentElement.lang = e.newValue;
@@ -153,6 +156,7 @@ export function I18nProvider({
     setThemeState(next);
     if (typeof document !== "undefined") {
       document.documentElement.classList.toggle("dark", next === "dark");
+      document.documentElement.style.colorScheme = next;
     }
     try {
       window.localStorage.setItem("bloumeid_theme", next);

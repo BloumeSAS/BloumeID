@@ -320,7 +320,7 @@ const res = await client.get({ tag: "checkout" });`;
               rel="noopener noreferrer"
               className="hidden h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
             >
-              <Github className="h-3.5 w-3.5" />
+              <Github className="h-3.5 w-3.5" aria-hidden="true" />
               <span>GitHub</span>
             </a>
             <LocaleSwitcher variant="ghost" />
@@ -332,11 +332,15 @@ const res = await client.get({ tag: "checkout" });`;
               aria-label={theme === "dark" ? dict.common.themeLight : dict.common.themeDark}
               title={theme === "dark" ? dict.common.themeLight : dict.common.themeDark}
             >
-              {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              {theme === "dark" ? (
+                <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
             </Button>
             <Link href="/dashboard" className={buttonVariants({ size: "sm", className: "h-8 text-xs" })}>
               <span>{dict.landing.adminConsole}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -351,7 +355,7 @@ const res = await client.get({ tag: "checkout" });`;
               variant="outline"
               className="border-primary/40 bg-primary/10 px-3 py-1 font-mono text-[11px] text-primary"
             >
-              <Sparkles className="mr-1.5 h-3.5 w-3.5 animate-pulse" />
+              <Sparkles className="mr-1.5 h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
               <span>{dict.landing.heroBadge} {APP_VERSION_TAG}</span>
             </Badge>
 
@@ -366,14 +370,14 @@ const res = await client.get({ tag: "checkout" });`;
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Button size="lg" onClick={scrollToScanner} className="gap-2">
-                <Activity className="h-4 w-4" />
+                <Activity className="h-4 w-4" aria-hidden="true" />
                 <span>{dict.landing.ctaLiveScan}</span>
               </Button>
               <Link
                 href="/dashboard"
                 className={buttonVariants({ size: "lg", variant: "outline", className: "gap-2" })}
               >
-                <ShieldCheck className="h-4 w-4 text-primary" />
+                <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
                 <span>{dict.landing.ctaExploreAdmin}</span>
               </Link>
             </div>
@@ -386,23 +390,23 @@ const res = await client.get({ tag: "checkout" });`;
                 onClick={() => void copySnippet("pnpm add @bloume/id", "cmd")}
                 className="inline-flex max-w-full cursor-pointer flex-wrap items-center gap-2 rounded-lg border border-border bg-card/80 px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="text-primary">$</span>
+                <span className="text-primary" aria-hidden="true">$</span>
                 <span>pnpm add @bloume/id</span>
                 {cmdCopied ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
                 ) : (
-                  <Copy className="h-3.5 w-3.5" />
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
               </button>
             </div>
 
             <div className="grid grid-cols-1 gap-3 border-t border-border/60 pt-5 text-xs sm:grid-cols-3">
               <div>
-                <p className="font-mono text-base font-bold text-foreground">{dict.landing.statSignalsValue}</p>
+                <p className="font-mono text-base font-bold tabular-nums text-foreground">{dict.landing.statSignalsValue}</p>
                 <p className="text-muted-foreground">{dict.landing.statSignalsLabel}</p>
               </div>
               <div>
-                <p className="font-mono text-base font-bold text-foreground">&lt; 1 ms</p>
+                <p className="font-mono text-base font-bold tabular-nums text-foreground">&lt; 1 ms</p>
                 <p className="text-muted-foreground">{dict.landing.statLatencyLabel}</p>
               </div>
               <div>
@@ -417,7 +421,7 @@ const res = await client.get({ tag: "checkout" });`;
             <div className="overflow-hidden rounded-2xl border border-border/80 bg-card/95 shadow-2xl backdrop-blur">
               {/* macOS Window Titlebar */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-secondary/40 px-4 py-2.5">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
                   <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-500/80" />
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
@@ -433,7 +437,7 @@ const res = await client.get({ tag: "checkout" });`;
               {/* Interactive Mockup Tabs */}
               <div className="p-4">
                 <Tabs defaultValue="overview">
-                  <TabsList className="mb-4 grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3 sm:gap-0">
+                  <TabsList className="mb-4 grid h-auto w-full grid-cols-1 gap-1 overscroll-x-contain sm:grid-cols-3 sm:gap-0">
                     <TabsTrigger value="overview" className="text-xs">
                       {dict.landing.tabOverview}
                     </TabsTrigger>
@@ -449,22 +453,22 @@ const res = await client.get({ tag: "checkout" });`;
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                       <div className="rounded-xl border border-border bg-secondary/20 p-3">
                         <p className="text-[11px] text-muted-foreground">{dict.landing.kpiIdentifications}</p>
-                        <p className="mt-1 font-mono text-lg font-bold">142.8k</p>
+                        <p className="mt-1 font-mono text-lg font-bold tabular-nums">142.8k</p>
                       </div>
                       <div className="rounded-xl border border-border bg-secondary/20 p-3">
                         <p className="text-[11px] text-muted-foreground">{dict.landing.kpiAccuracy}</p>
-                        <p className="mt-1 font-mono text-lg font-bold text-emerald-500">99.2 %</p>
+                        <p className="mt-1 font-mono text-lg font-bold tabular-nums text-emerald-500">99.2 %</p>
                       </div>
                       <div className="rounded-xl border border-border bg-secondary/20 p-3">
                         <p className="text-[11px] text-muted-foreground">{dict.landing.kpiThreatsBlocked}</p>
-                        <p className="mt-1 font-mono text-lg font-bold text-rose-500">1 840</p>
+                        <p className="mt-1 font-mono text-lg font-bold tabular-nums text-rose-500">1 840</p>
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-border bg-secondary/15 p-3.5 space-y-2.5">
+                    <div className="space-y-2.5 rounded-xl border border-border bg-secondary/15 p-3.5">
                       <div className="flex items-center justify-between text-xs font-medium">
                         <span className="flex items-center gap-1.5">
-                          <Globe className="h-3.5 w-3.5 text-primary" />
+                          <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                           <span>{dict.landing.topNetworksTitle}</span>
                         </span>
                         <span className="font-mono text-[11px] text-muted-foreground">24h</span>
@@ -477,7 +481,7 @@ const res = await client.get({ tag: "checkout" });`;
                         <div key={row.name} className="space-y-1">
                           <div className="flex items-center justify-between gap-2 text-[11px]">
                             <span className="min-w-0 truncate font-mono text-foreground">{row.name}</span>
-                            <span className="shrink-0 font-mono text-muted-foreground">{row.pct}%</span>
+                            <span className="shrink-0 font-mono tabular-nums text-muted-foreground">{row.pct}%</span>
                           </div>
                           <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
                             <div className={`h-full ${row.color}`} style={{ width: `${row.pct}%` }} />
@@ -520,7 +524,7 @@ const res = await client.get({ tag: "checkout" });`;
                   </TabsContent>
 
                   <TabsContent value="api" className="space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div role="group" aria-label={dict.landing.tabApiJson} className="flex flex-wrap items-center gap-1.5">
                       <Button
                         size="sm"
                         aria-pressed={mockupApiFormat === "thumbmark"}
@@ -666,7 +670,7 @@ const res = await client.get({ tag: "checkout" });`;
             {/* Right: Terminal / Code Inspector */}
             <Card className="border-border/80 bg-card/90 lg:col-span-7">
               <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border/60 py-3">
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div role="group" aria-label={dict.landing.scannerTitle} className="flex flex-wrap items-center gap-1.5">
                   <Button
                     size="sm"
                     aria-pressed={jsonFormat === "thumbmark"}
@@ -723,7 +727,7 @@ const res = await client.get({ tag: "checkout" });`;
         <section id="architecture" className="scroll-mt-20 space-y-6">
           <div className="text-center">
             <Badge variant="outline" className="mb-2 font-mono text-[11px]">
-              <Layers className="mr-1.5 h-3.5 w-3.5 text-primary" />
+              <Layers className="mr-1.5 h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span>{dict.landing.archBadge}</span>
             </Badge>
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -731,18 +735,18 @@ const res = await client.get({ tag: "checkout" });`;
             </h2>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
-            <Card className="border-border/80 bg-card/80">
+            <Card className="min-w-0 overflow-hidden border-border/80 bg-card/80">
               <CardHeader>
-                <Cpu className="h-5 w-5 text-primary" />
+                <Cpu className="h-5 w-5 text-primary" aria-hidden="true" />
                 <CardTitle className="text-base">{dict.landing.archStep1Title}</CardTitle>
                 <CardDescription className="text-xs leading-relaxed">
                   {dict.landing.archStep1Desc}
                 </CardDescription>
               </CardHeader>
             </Card>
-            <Card className="border-border/80 bg-card/80">
+            <Card className="min-w-0 overflow-hidden border-border/80 bg-card/80">
               <CardHeader>
-                <Zap className="h-5 w-5 text-primary" />
+                <Zap className="h-5 w-5 text-primary" aria-hidden="true" />
                 <CardTitle className="text-base">
                   {dict.landing.archStep2Title}
                 </CardTitle>
@@ -751,9 +755,9 @@ const res = await client.get({ tag: "checkout" });`;
                 </CardDescription>
               </CardHeader>
             </Card>
-            <Card className="border-border/80 bg-card/80">
+            <Card className="min-w-0 overflow-hidden border-border/80 bg-card/80">
               <CardHeader>
-                <ShieldAlert className="h-5 w-5 text-primary" />
+                <ShieldAlert className="h-5 w-5 text-primary" aria-hidden="true" />
                 <CardTitle className="text-base">
                   {dict.landing.archStep3Title}
                 </CardTitle>
@@ -885,7 +889,7 @@ const res = await client.get({ tag: "checkout" });`;
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <Card className="border-border/80 bg-card/90">
+            <Card className="min-w-0 overflow-hidden border-border/80 bg-card/90">
               <CardHeader className="space-y-2">
                 <Badge variant="outline" className="w-fit font-mono text-[11px]">
                   {dict.landing.guideOpt1Badge}
@@ -896,7 +900,7 @@ const res = await client.get({ tag: "checkout" });`;
                 </CardDescription>
               </CardHeader>
             </Card>
-            <Card className="border-primary/30 bg-card/90">
+            <Card className="min-w-0 overflow-hidden border-primary/30 bg-card/90">
               <CardHeader className="space-y-2">
                 <Badge variant="secondary" className="w-fit font-mono text-[11px]">
                   {dict.landing.guideOpt2Badge}
@@ -909,18 +913,18 @@ const res = await client.get({ tag: "checkout" });`;
             </Card>
           </div>
 
-          <Card className="border-primary/25 bg-card/90">
+          <Card className="min-w-0 overflow-hidden border-primary/25 bg-card/90">
             <CardHeader className="flex flex-col gap-3 border-b border-border/60 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <Terminal className="h-5 w-5 text-primary" />
+                  <Terminal className="h-5 w-5 text-primary" aria-hidden="true" />
                   <CardTitle className="text-base">{dict.landing.deployTitle}</CardTitle>
                 </div>
                 <CardDescription className="text-xs">
                   {dict.landing.deploySubtitle}
                 </CardDescription>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div role="group" aria-label={dict.landing.deployTitle} className="flex flex-wrap items-center gap-1.5">
                 <Button
                   size="sm"
                   aria-pressed={deployTab === "coolify"}
@@ -987,7 +991,7 @@ const res = await client.get({ tag: "checkout" });`;
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <Card className="border-border/80 bg-card/90">
+            <Card className="min-w-0 overflow-hidden border-border/80 bg-card/90">
               <CardHeader className="space-y-2 p-5">
                 <CardTitle className="text-sm font-semibold">
                   {dict.landing.sponsorsCardMitTitle}
@@ -998,20 +1002,20 @@ const res = await client.get({ tag: "checkout" });`;
                   rel="noopener noreferrer"
                   className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-primary underline-offset-4 hover:underline"
                 >
-                  <Github className="h-3.5 w-3.5" />
+                  <Github className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{dict.landing.sponsorsCardMitLink}</span>
-                  <ExternalLink className="h-3 w-3" />
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
               </CardHeader>
             </Card>
-            <Card className="border-border/80 bg-card/90">
+            <Card className="min-w-0 overflow-hidden border-border/80 bg-card/90">
               <CardHeader className="p-5">
                 <CardTitle className="text-sm font-semibold">
                   {dict.landing.sponsorsCardSelfHostedTitle}
                 </CardTitle>
               </CardHeader>
             </Card>
-            <Card className="border-border/80 bg-card/90">
+            <Card className="min-w-0 overflow-hidden border-border/80 bg-card/90">
               <CardHeader className="p-5">
                 <CardTitle className="text-sm font-semibold">
                   {dict.landing.sponsorsCardCommunityTitle}
@@ -1051,7 +1055,7 @@ const res = await client.get({ tag: "checkout" });`;
               className={buttonVariants({ size: "sm", variant: "outline" })}
             >
               <span>{dict.landing.sponsorsTiersBtn}</span>
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
 
@@ -1106,7 +1110,7 @@ const res = await client.get({ tag: "checkout" });`;
               className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
             >
               <span>npm @bloume/id</span>
-              <ExternalLink className="h-3 w-3" />
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
             <a
               href={GITHUB_REPO_URL}

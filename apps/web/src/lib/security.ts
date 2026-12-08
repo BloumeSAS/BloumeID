@@ -186,7 +186,11 @@ export function safeParseRequestUrl(requestUrl: string): URL | null {
     return null;
   }
   try {
-    return new URL(requestUrl);
+    const parsed = new URL(requestUrl);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }

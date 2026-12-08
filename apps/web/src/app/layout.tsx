@@ -26,7 +26,10 @@ function resolveMetadataBase(): URL {
     const trimmed = raw?.trim();
     if (!trimmed) continue;
     try {
-      return new URL(trimmed);
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed;
+      }
     } catch {
       // Ignore malformed env override and fall back to next candidate
     }
@@ -75,7 +78,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" className={`${inter.variable} ${jetbrainsMono.variable} dark`}>
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+      <body className="min-h-screen overflow-x-clip bg-background font-sans text-foreground antialiased">
         <I18nProvider>{children}</I18nProvider>
       </body>
     </html>
