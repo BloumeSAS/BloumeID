@@ -8,7 +8,8 @@ function uint32ToIpv4String(ipNum: number): string {
 }
 
 function isPrivateOrReservedIp(host: string): boolean {
-  const clean = host.replace(/^\[|\]$/g, "").toLowerCase();
+  const clean = host.replace(/^\[|\]$/g, "").replace(/\.+$/, "").toLowerCase();
+  if (!clean) return true;
   if (
     clean === "localhost" ||
     clean.endsWith(".localhost") ||
@@ -100,7 +101,9 @@ function parseSafeWebhookUrl(rawUrl: string): { valid: true; url: URL } | { vali
     };
   }
 
-  const safeUrl = new URL(`${parsed.protocol}//${parsed.host}${parsed.pathname}${parsed.search}`);
+  const normalizedHostname = parsed.hostname.replace(/\.+$/, "");
+  const normalizedHost = parsed.port ? `${normalizedHostname}:${parsed.port}` : normalizedHostname;
+  const safeUrl = new URL(`${parsed.protocol}//${normalizedHost}${parsed.pathname}${parsed.search}`);
   return { valid: true, url: safeUrl };
 }
 

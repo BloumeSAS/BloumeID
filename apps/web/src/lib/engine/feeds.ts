@@ -223,7 +223,10 @@ export async function syncAllThreatFeeds(
           if (feed.format === "onionoo_ipv6_json") {
             const json = JSON.parse(feedPayload.text) as {
               relays?: Array<{ a?: string[]; r?: boolean }>;
-            };
+            } | null;
+            if (!json || typeof json !== "object") {
+              throw new Error("Invalid feed JSON");
+            }
             const relays = Array.isArray(json.relays) ? json.relays : [];
             for (const relay of relays) {
               if (relay.r === false || !Array.isArray(relay.a)) continue;
@@ -249,7 +252,10 @@ export async function syncAllThreatFeeds(
             const json = JSON.parse(feedPayload.text) as {
               prefixes?: Array<{ ip_prefix?: string }>;
               ipv6_prefixes?: Array<{ ipv6_prefix?: string }>;
-            };
+            } | null;
+            if (!json || typeof json !== "object") {
+              throw new Error("Invalid feed JSON");
+            }
             for (const item of json.prefixes ?? []) {
               if (item.ip_prefix && stagingTrie.insert(item.ip_prefix, feed.category)) {
                 count += 1;
@@ -263,7 +269,10 @@ export async function syncAllThreatFeeds(
           } else if (feed.format === "gcp_ip_json") {
             const json = JSON.parse(feedPayload.text) as {
               prefixes?: Array<{ ipv4Prefix?: string; ipv6Prefix?: string }>;
-            };
+            } | null;
+            if (!json || typeof json !== "object") {
+              throw new Error("Invalid feed JSON");
+            }
             for (const item of json.prefixes ?? []) {
               const cidr = item.ipv4Prefix ?? item.ipv6Prefix;
               if (cidr && stagingTrie.insert(cidr, feed.category)) {

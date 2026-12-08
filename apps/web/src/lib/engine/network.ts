@@ -147,7 +147,13 @@ function normalizeDomainPattern(rawPattern: string): string {
     const closeIdx = stripped.indexOf("]");
     return closeIdx !== -1 ? stripped.slice(0, closeIdx + 1) : stripped;
   }
-  return stripped.split(":")[0] ?? "";
+  const hostPart = stripped.split(":")[0] ?? "";
+  if (hostPart === "*") return "*";
+  if (hostPart.startsWith("*.")) {
+    const wildcardSuffix = hostPart.slice(2).replace(/\.+$/, "");
+    return wildcardSuffix ? `*.${wildcardSuffix}` : "";
+  }
+  return hostPart.replace(/\.+$/, "");
 }
 
 export function isOriginAllowedForSite(originHeader: string | null, allowedDomains: string[]): boolean {
@@ -169,7 +175,7 @@ export function isOriginAllowedForSite(originHeader: string | null, allowedDomai
     if (url.protocol !== "http:" && url.protocol !== "https:") {
       return false;
     }
-    hostname = url.hostname.toLowerCase();
+    hostname = url.hostname.replace(/\.+$/, "").toLowerCase();
   } catch {
     return false;
   }
