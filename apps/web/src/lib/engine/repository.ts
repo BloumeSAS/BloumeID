@@ -807,6 +807,22 @@ export async function listFingerprintEvents(filters?: {
       } else if (vector === "crossbrowser") {
         dbWhere.crossBrowserMatched = true;
       }
+      if (q) {
+        dbWhere.AND = [
+          {
+            OR: [
+              { publicId: { contains: q, mode: "insensitive" } },
+              { ipAddress: { contains: q, mode: "insensitive" } },
+              { country: { contains: q, mode: "insensitive" } },
+              { asnOrg: { contains: q, mode: "insensitive" } },
+              { linkedId: { contains: q, mode: "insensitive" } },
+              { browser: { contains: q, mode: "insensitive" } },
+              { os: { contains: q, mode: "insensitive" } },
+              { visitor: { publicId: { contains: q, mode: "insensitive" } } },
+            ],
+          },
+        ];
+      }
       const dbEvents = await prisma.fingerprintEvent.findMany({
         where: dbWhere,
         orderBy: { createdAt: "desc" },
@@ -1532,24 +1548,22 @@ export async function listVisitors(filters?: {
     }
   }
 
+  const memSitePublicIdById = new Map(memSites.map((s) => [s.id, s.publicId]));
   return memVisitors
     .filter((v) => !v.mergedIntoId && (!filters?.since || v.lastSeenAt >= filters.since))
-    .map((v) => {
-      const site = memSites.find((s) => s.id === v.siteId);
-      return {
-        publicId: v.publicId,
-        sitePublicId: site?.publicId ?? "site_unknown",
-        hardwareHash: v.hardwareHash,
-        firstSeenAt: v.firstSeenAt.toISOString(),
-        lastSeenAt: v.lastSeenAt.toISOString(),
-        visitCount: v.visitCount,
-        maxDangerLevel: v.maxDangerLevel,
-        trustStatus: v.trustStatus,
-        mergedIntoId: v.mergedIntoId,
-        tags: v.tags,
-        notes: v.notes,
-      };
-    })
+    .map((v) => ({
+      publicId: v.publicId,
+      sitePublicId: memSitePublicIdById.get(v.siteId) ?? "site_unknown",
+      hardwareHash: v.hardwareHash,
+      firstSeenAt: v.firstSeenAt.toISOString(),
+      lastSeenAt: v.lastSeenAt.toISOString(),
+      visitCount: v.visitCount,
+      maxDangerLevel: v.maxDangerLevel,
+      trustStatus: v.trustStatus,
+      mergedIntoId: v.mergedIntoId,
+      tags: v.tags,
+      notes: v.notes,
+    }))
     .filter((v) => !highRisk || v.maxDangerLevel >= 3)
     .filter(
       (v) =>
@@ -1816,29 +1830,27 @@ export async function listSecurityRules(sitePublicId?: string): Promise<PublicSe
     }
   }
 
+  const memSitePublicIdById = new Map(memSites.map((s) => [s.id, s.publicId]));
   return memRules
     .filter((r) => {
       if (!sitePublicId || sitePublicId === "all") return true;
-      const site = memSites.find((s) => s.id === r.siteId);
-      return r.siteId === null || site?.publicId === sitePublicId;
+      const resolvedSiteId = r.siteId !== null ? memSitePublicIdById.get(r.siteId) : null;
+      return r.siteId === null || resolvedSiteId === sitePublicId;
     })
     .sort((a, b) => a.priority - b.priority)
-    .map((r) => {
-      const site = memSites.find((s) => s.id === r.siteId);
-      return {
-        publicId: r.publicId,
-        sitePublicId: site?.publicId ?? null,
-        name: r.name,
-        description: r.description,
-        action: r.action,
-        conditions: r.conditions,
-        priority: r.priority,
-        isEnabled: r.isEnabled,
-        hitCount: r.hitCount,
-        createdAt: r.createdAt.toISOString(),
-        updatedAt: r.updatedAt.toISOString(),
-      };
-    });
+    .map((r) => ({
+      publicId: r.publicId,
+      sitePublicId: r.siteId !== null ? (memSitePublicIdById.get(r.siteId) ?? null) : null,
+      name: r.name,
+      description: r.description,
+      action: r.action,
+      conditions: r.conditions,
+      priority: r.priority,
+      isEnabled: r.isEnabled,
+      hitCount: r.hitCount,
+      createdAt: r.createdAt.toISOString(),
+      updatedAt: r.updatedAt.toISOString(),
+    }));
 }
 
 function clampRulePriority(value: number | undefined, fallback = 50): number {
@@ -2038,6 +2050,7 @@ export async function recordWebhookDelivery(input: {
 }): Promise<PublicWebhookDeliveryDTO> {
   ensureFeedsInitialized();
   const publicId = generateSnowflakeId("whd");
+  const safeTargetUrl = input.targetUrl.trim().slice(0, 2048);
   const safeExcerpt =
     typeof input.responseExcerpt === "string"
       ? input.responseExcerpt.slice(0, 512)
@@ -2053,7 +2066,7 @@ export async function recordWebhookDelivery(input: {
             siteId: dbSite.id,
             eventType: input.eventType,
             requestId: input.requestId,
-            targetUrl: input.targetUrl,
+            targetUrl: safeTargetUrl,
             statusCode: input.statusCode,
             durationMs: input.durationMs,
             delivered: input.delivered,
@@ -2089,7 +2102,7 @@ export async function recordWebhookDelivery(input: {
     siteId: site?.id ?? 0,
     eventType: input.eventType,
     requestId: input.requestId,
-    targetUrl: input.targetUrl,
+    targetUrl: safeTargetUrl,
     statusCode: input.statusCode,
     durationMs: input.durationMs,
     delivered: input.delivered,
@@ -2154,30 +2167,27 @@ export async function listWebhookDeliveries(
     }
   }
 
+  const memSitePublicIdById = new Map(memSites.map((s) => [s.id, s.publicId]));
   return memWebhookDeliveries
     .filter((d) => {
       if (!sitePublicId || sitePublicId === "all") return true;
-      const site = memSites.find((s) => s.id === d.siteId);
-      return site?.publicId === sitePublicId;
+      return memSitePublicIdById.get(d.siteId) === sitePublicId;
     })
     .slice(0, 25)
-    .map((d) => {
-      const site = memSites.find((s) => s.id === d.siteId);
-      return {
-        publicId: d.publicId,
-        sitePublicId: site?.publicId ?? "site_unknown",
-        eventType: d.eventType,
-        requestId: d.requestId,
-        targetUrl: d.targetUrl,
-        statusCode: d.statusCode,
-        durationMs: d.durationMs,
-        delivered: d.delivered,
-        attempts: d.attempts,
-        payload: d.payload,
-        responseExcerpt: d.responseExcerpt,
-        createdAt: d.createdAt.toISOString(),
-      };
-    });
+    .map((d) => ({
+      publicId: d.publicId,
+      sitePublicId: memSitePublicIdById.get(d.siteId) ?? "site_unknown",
+      eventType: d.eventType,
+      requestId: d.requestId,
+      targetUrl: d.targetUrl,
+      statusCode: d.statusCode,
+      durationMs: d.durationMs,
+      delivered: d.delivered,
+      attempts: d.attempts,
+      payload: d.payload,
+      responseExcerpt: d.responseExcerpt,
+      createdAt: d.createdAt.toISOString(),
+    }));
 }
 
 function computePercentDelta(current: number, previous: number): number {

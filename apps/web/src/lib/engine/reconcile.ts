@@ -48,12 +48,14 @@ export async function reconcileVisitorIdentity(
     windowDays?: number;
   }
 ): Promise<ReconcileCandidate> {
+  const isSpoofed = params.isSpoofed === true;
   const safeDangerLevel = Number.isFinite(params.dangerLevel)
     ? Math.max(0, Math.min(5, Math.round(params.dangerLevel)))
     : 0;
-  const windowDays = Number.isFinite(params.windowDays)
-    ? Math.max(1, Math.min(365, Math.floor(params.windowDays!)))
-    : 30;
+  const windowDays =
+    typeof params.windowDays === "number" && Number.isFinite(params.windowDays)
+      ? Math.max(1, Math.min(365, Math.floor(params.windowDays)))
+      : 30;
   const sinceDate = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000);
 
   // Level 1: Exact fullHash match on the same site
@@ -74,7 +76,7 @@ export async function reconcileVisitorIdentity(
       visitorInternalId: updated.id,
       visitorPublicId: updated.publicId,
       matchType: "exact_full_hash",
-      confidence: params.isSpoofed ? 0.78 : 0.99,
+      confidence: isSpoofed ? 0.78 : 0.99,
       crossBrowserMatched: false,
     };
   }
@@ -99,7 +101,7 @@ export async function reconcileVisitorIdentity(
       visitorInternalId: updated.id,
       visitorPublicId: updated.publicId,
       matchType: "cross_browser_hardware_subnet",
-      confidence: params.isSpoofed ? 0.72 : 0.88,
+      confidence: isSpoofed ? 0.72 : 0.88,
       crossBrowserMatched: true,
     };
   }
@@ -118,7 +120,7 @@ export async function reconcileVisitorIdentity(
     visitorInternalId: created.id,
     visitorPublicId: created.publicId,
     matchType: "new_visitor",
-    confidence: params.isSpoofed ? 0.75 : 0.95,
+    confidence: isSpoofed ? 0.75 : 0.95,
     crossBrowserMatched: false,
   };
 }

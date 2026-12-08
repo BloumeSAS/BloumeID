@@ -191,6 +191,7 @@ export async function dispatchSignedWebhook(params: {
 
   const body = JSON.stringify(params.payload);
   const signature = signHmacSha256(params.webhookSecret, body);
+  let lastStatusCode: number | undefined;
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     if (attempt > 1 && !params.fetchImpl && isIP(check.url.hostname) === 0) {
@@ -200,10 +201,18 @@ export async function dispatchSignedWebhook(params: {
           resolvedRetry.length === 0 ||
           resolvedRetry.some((entry) => isPrivateOrReservedIp(entry.address))
         ) {
-          return { delivered: false, attempts: attempt };
+          return {
+            delivered: false,
+            attempts: attempt,
+            ...(lastStatusCode !== undefined ? { statusCode: lastStatusCode } : {}),
+          };
         }
       } catch {
-        return { delivered: false, attempts: attempt };
+        return {
+          delivered: false,
+          attempts: attempt,
+          ...(lastStatusCode !== undefined ? { statusCode: lastStatusCode } : {}),
+        };
       }
     }
 
@@ -225,6 +234,7 @@ export async function dispatchSignedWebhook(params: {
 
       const ok = res.ok;
       const status = res.status;
+      lastStatusCode = status;
       await res.body?.cancel().catch(() => undefined);
 
       if (ok) {
@@ -245,7 +255,11 @@ export async function dispatchSignedWebhook(params: {
     }
   }
 
-  return { delivered: false, attempts: maxRetries };
+  return {
+    delivered: false,
+    attempts: maxRetries,
+    ...(lastStatusCode !== undefined ? { statusCode: lastStatusCode } : {}),
+  };
 }
 
 export function enqueueWebhookAsync(params: {

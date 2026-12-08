@@ -187,12 +187,17 @@ export async function syncAllThreatFeeds(
     return syncInFlight;
   }
 
+  const effectiveMaxBytes = Number.isFinite(maxFeedBytes)
+    ? Math.max(1024, Math.min(64 * 1024 * 1024, Math.floor(maxFeedBytes)))
+    : DEFAULT_MAX_FEED_BYTES;
+
   const runSync = async () => {
     const stagingTrie = new CidrRadixTrie();
     const stagingAsns = new Map<number, string>();
     const registerStagingAsn = (asnNumber: number, entityName: string): boolean => {
-      if (!Number.isInteger(asnNumber) || asnNumber <= 0) return false;
-      stagingAsns.set(asnNumber, entityName.trim() || `AS${asnNumber}`);
+      if (!Number.isInteger(asnNumber) || asnNumber <= 0 || asnNumber > 4294967295) return false;
+      const cleanEntity = entityName.trim().slice(0, 128);
+      stagingAsns.set(asnNumber, cleanEntity || `AS${asnNumber}`);
       return true;
     };
 
@@ -215,7 +220,7 @@ export async function syncAllThreatFeeds(
             throw new Error(`HTTP ${res.status}`);
           }
 
-          const feedPayload = await readBoundedPayloadText(res, maxFeedBytes);
+          const feedPayload = await readBoundedPayloadText(res, effectiveMaxBytes);
           if (!feedPayload.ok) {
             throw new Error(feedPayload.error);
           }

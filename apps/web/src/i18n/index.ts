@@ -39,18 +39,39 @@ const dictionaries: Record<Locale, Dictionary> = {
 };
 
 export function isSupportedLocale(value: string | null | undefined): value is Locale {
-  return Boolean(value && Object.hasOwn(dictionaries, value));
+  return typeof value === "string" && value.length > 0 && Object.hasOwn(dictionaries, value);
 }
 
 export function detectBrowserLocale(languageHeader: string | null | undefined): Locale {
   if (!languageHeader) return "fr";
   const bounded = languageHeader.slice(0, 512).trim();
   if (!bounded) return "fr";
-  for (const part of bounded.split(",")) {
-    const tag = part.split(";")[0]?.trim().toLowerCase() ?? "";
+
+  const weighted: Array<{ primary: string; q: number; index: number }> = [];
+  const segments = bounded.split(",", 32);
+  for (let i = 0; i < segments.length; i++) {
+    const part = segments[i] ?? "";
+    const [rawTag, ...params] = part.split(";");
+    const tag = rawTag?.trim().toLowerCase() ?? "";
     const primary = tag.split(/[-_]/)[0] ?? "";
-    if (isSupportedLocale(primary)) {
-      return primary;
+    if (!primary) continue;
+
+    let q = 1;
+    for (const p of params) {
+      const m = p.trim().match(/^q\s*=\s*(1(?:\.0{1,3})?|0(?:\.\d{1,3})?)$/i);
+      if (m?.[1]) {
+        q = Number(m[1]);
+        break;
+      }
+    }
+    if (q <= 0) continue;
+    weighted.push({ primary, q, index: i });
+  }
+
+  weighted.sort((a, b) => b.q - a.q || a.index - b.index);
+  for (const item of weighted) {
+    if (isSupportedLocale(item.primary)) {
+      return item.primary;
     }
   }
   return "en";
