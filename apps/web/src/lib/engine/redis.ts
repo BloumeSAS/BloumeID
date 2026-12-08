@@ -43,8 +43,14 @@ class MemoryFallbackCache {
     allowed: boolean;
     count: number;
   } {
+    const safeWindowMs = Number.isFinite(windowMs)
+      ? Math.max(1_000, Math.min(86_400_000, Math.floor(windowMs)))
+      : 60_000;
+    const safeLimit = Number.isFinite(maxLimit)
+      ? Math.max(1, Math.min(100_000, Math.floor(maxLimit)))
+      : 1;
     const now = this.now();
-    const minScore = now - windowMs;
+    const minScore = now - safeWindowMs;
     if (this.zsets.size > 10_000) {
       for (const [k, arr] of this.zsets) {
         const active = arr.filter((item) => item.score > minScore);
@@ -59,7 +65,7 @@ class MemoryFallbackCache {
       }
     }
     const list = (this.zsets.get(key) ?? []).filter((item) => item.score > minScore);
-    const hardCap = Math.max(maxLimit + 1, 1_000);
+    const hardCap = Math.max(safeLimit + 1, 1_000);
     if (list.length < hardCap) {
       list.push({ score: now, member: `${now}-${crypto.randomUUID()}` });
     } else {
@@ -69,7 +75,7 @@ class MemoryFallbackCache {
     }
     this.zsets.set(key, list);
     return {
-      allowed: list.length <= maxLimit,
+      allowed: list.length <= safeLimit,
       count: list.length,
     };
   }
@@ -210,7 +216,9 @@ export async function consumeAntiReplayNonce(
   const safeTtlSeconds = Number.isFinite(ttlSeconds)
     ? Math.max(1, Math.min(86_400, Math.floor(ttlSeconds)))
     : 600;
-  const key = `bloumeid:nonce:${sitePublicId}:${nonce}`;
+  const safeSiteId = sitePublicId.slice(0, 64);
+  const safeNonce = nonce.slice(0, 128);
+  const key = `bloumeid:nonce:${safeSiteId}:${safeNonce}`;
   const client = getRedisClient();
 
   if (client && redisHealthy && client.status === "ready") {
@@ -235,8 +243,8 @@ export async function recordAndCheckVelocity(params: {
   visitorPublicId: string;
   country: string | null;
 }): Promise<VelocityCheckResult> {
-  const ipKey = `bloumeid:vel:ip:${params.ipAddress}`;
-  const geoKey = `bloumeid:vel:geo:${params.visitorPublicId}`;
+  const ipKey = `bloumeid:vel:ip:${params.ipAddress.slice(0, 128)}`;
+  const geoKey = `bloumeid:vel:geo:${params.visitorPublicId.slice(0, 64)}`;
   const client = getRedisClient();
 
   let visitorsPerIp10m = 1;

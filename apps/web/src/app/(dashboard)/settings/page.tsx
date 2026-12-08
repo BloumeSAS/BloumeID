@@ -210,7 +210,7 @@ export default function SettingsPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card className="min-w-0">
+        <Card className="min-w-0 overflow-hidden">
           <CardHeader>
             <CardTitle className="text-base">{dict.settings.trieMemoryTitle}</CardTitle>
           </CardHeader>
@@ -223,7 +223,7 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        <Card className="min-w-0">
+        <Card className="min-w-0 overflow-hidden">
           <CardHeader>
             <CardTitle className="text-base">{dict.settings.geoipStatusTitle}</CardTitle>
           </CardHeader>
@@ -263,19 +263,22 @@ export default function SettingsPage() {
       </div>
 
       {/* Interactive Live IP & CIDR Lookup Tester */}
-      <Card>
+      <Card className="min-w-0 overflow-hidden">
         <CardHeader>
           <CardTitle className="text-base">{dict.settings.ipTesterTitle}</CardTitle>
           <CardDescription>{dict.settings.ipTesterSubtitle}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <form onSubmit={handleLookupIp} className="flex flex-wrap items-center gap-3">
+          <form onSubmit={handleLookupIp} aria-busy={ipLooking} className="flex flex-wrap items-center gap-3">
             <Input
               aria-label={dict.settings.ipTesterPlaceholder}
+              maxLength={64}
+              autoComplete="off"
+              spellCheck={false}
               value={testIp}
               onChange={(e) => setTestIp(e.target.value)}
               placeholder={dict.settings.ipTesterPlaceholder}
-              className="w-full max-w-sm font-mono"
+              className="w-full max-w-sm font-mono text-base sm:text-sm"
               required
             />
             <Button type="submit" size="sm" data-testid="ip-tester-btn" disabled={ipLooking}>

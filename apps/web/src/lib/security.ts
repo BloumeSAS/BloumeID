@@ -209,14 +209,16 @@ export function extractServerApiSecretKey(
   allowLegacyApiKeyParam = false
 ): string {
   const auth = request.headers.get("authorization");
-  const bearerMatch = auth?.match(/^Bearer\s+(.+)$/i);
-  if (bearerMatch?.[1]) {
-    return bearerMatch[1].trim();
+  if (auth && auth.length <= 512) {
+    const bearerMatch = auth.match(/^Bearer\s+(.+)$/i);
+    if (bearerMatch?.[1]) {
+      return bearerMatch[1].trim();
+    }
   }
   const headerKey =
     request.headers.get("x-bloumeid-secret") ??
     (allowLegacyApiKeyParam ? request.headers.get("auth-api-key") : null);
-  if (headerKey) {
+  if (headerKey && headerKey.length <= 512) {
     return headerKey.trim();
   }
   if (allowLegacyApiKeyParam && request.url.includes("?")) {

@@ -251,7 +251,7 @@ export default function SecurityRulesPage() {
               })
             }
           >
-            <Plus className="h-3.5 w-3.5 text-rose-500" />
+            <Plus className="h-3.5 w-3.5 text-rose-500" aria-hidden="true" />
             <span>{dict.rules.tplTorBlock}</span>
           </Button>
 
@@ -271,7 +271,7 @@ export default function SecurityRulesPage() {
               })
             }
           >
-            <Plus className="h-3.5 w-3.5 text-amber-500" />
+            <Plus className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
             <span>{dict.rules.tplBotChallenge}</span>
           </Button>
 
@@ -291,7 +291,7 @@ export default function SecurityRulesPage() {
               })
             }
           >
-            <Plus className="h-3.5 w-3.5 text-rose-500" />
+            <Plus className="h-3.5 w-3.5 text-rose-500" aria-hidden="true" />
             <span>{dict.rules.tplSpoofBlock}</span>
           </Button>
 
@@ -311,7 +311,7 @@ export default function SecurityRulesPage() {
               })
             }
           >
-            <Plus className="h-3.5 w-3.5 text-sky-500" />
+            <Plus className="h-3.5 w-3.5 text-sky-500" aria-hidden="true" />
             <span>{dict.rules.tplDatacenterFlag}</span>
           </Button>
         </CardContent>
@@ -323,12 +323,13 @@ export default function SecurityRulesPage() {
         title={dict.rules.createRule}
         closeLabel={dict.common.close}
       >
-        <form onSubmit={handleCreate} className="grid gap-4 sm:grid-cols-2">
+        <form onSubmit={handleCreate} aria-busy={savingRule} className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="rule-name">{dict.rules.ruleName}</Label>
             <Input
               id="rule-name"
               data-testid="new-rule-name"
+              maxLength={160}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={dict.rules.ruleNamePlaceholder}
