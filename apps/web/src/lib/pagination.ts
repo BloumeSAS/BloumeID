@@ -1,6 +1,7 @@
 import type { PaginationMeta } from "@/types";
 
 const MAX_PAGINATION_PAGE = 100_000;
+const MAX_PAGINATION_PAGE_SIZE = 500;
 
 export function parsePaginationParams(
   searchParams: URLSearchParams,
@@ -8,7 +9,9 @@ export function parsePaginationParams(
   maxPageSize = 100
 ): { page: number; pageSize: number; skip: number; take: number; hasExplicitPage: boolean } {
   const safeMaxPageSize =
-    Number.isFinite(maxPageSize) && maxPageSize >= 1 ? Math.floor(maxPageSize) : 100;
+    Number.isFinite(maxPageSize) && maxPageSize >= 1
+      ? Math.min(MAX_PAGINATION_PAGE_SIZE, Math.floor(maxPageSize))
+      : 100;
   const safeDefaultPageSize =
     Number.isFinite(defaultPageSize) && defaultPageSize >= 1
       ? Math.min(safeMaxPageSize, Math.floor(defaultPageSize))
@@ -42,7 +45,10 @@ export function computePaginationMeta(
   totalItems: number
 ): PaginationMeta {
   const safeTotal = Number.isFinite(totalItems) ? Math.max(0, Math.floor(totalItems)) : 0;
-  const safePageSize = Number.isFinite(pageSize) && pageSize >= 1 ? Math.floor(pageSize) : 1;
+  const safePageSize =
+    Number.isFinite(pageSize) && pageSize >= 1
+      ? Math.min(MAX_PAGINATION_PAGE_SIZE, Math.floor(pageSize))
+      : 1;
   const safePageInput = Number.isFinite(page) && page >= 1 ? Math.floor(page) : 1;
   const totalPages = Math.max(1, Math.ceil(safeTotal / safePageSize));
   const currentPage = Math.min(safePageInput, totalPages);

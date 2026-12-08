@@ -43,9 +43,12 @@ export function ErrorPageShell({
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-background p-4 text-foreground">
-      <div className="pointer-events-none fixed inset-0 bg-[linear-gradient(to_right,rgba(128,128,128,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(128,128,128,0.07)_1px,transparent_1px)] bg-[size:32px_32px]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-[linear-gradient(to_right,rgba(128,128,128,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(128,128,128,0.07)_1px,transparent_1px)] bg-[size:32px_32px]"
+      />
 
-      <Card className="relative z-10 w-full max-w-lg border-border/80 bg-card/95 shadow-2xl backdrop-blur-xl">
+      <Card className="relative z-10 w-full max-w-lg overflow-hidden border-border/80 bg-card/95 shadow-2xl backdrop-blur-xl">
         <CardContent className="space-y-6 p-5 text-center sm:p-8">
           <div className="flex justify-center">
             <BrandLogo variant="full" size="sm" />

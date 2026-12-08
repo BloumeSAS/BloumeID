@@ -1590,5 +1590,19 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     expect(previewRes.status).toBe(200);
     expect(previewRes.headers.get("Cache-Control")).toBe("no-store");
   });
+
+  it("Cycle 111: rejects non-HTTP(S) URL schemes in safeParseRequestUrl and caps pagination pageSize overrides", async () => {
+    const { safeParseRequestUrl } = await import("../src/lib/security");
+    expect(safeParseRequestUrl("javascript:alert(1)")).toBeNull();
+    expect(safeParseRequestUrl("file:///etc/passwd")).toBeNull();
+    expect(safeParseRequestUrl("ftp://example.com/file")).toBeNull();
+    expect(safeParseRequestUrl("https://id.bloume.fr/api/health")?.pathname).toBe("/api/health");
+
+    const { parsePaginationParams, computePaginationMeta } = await import("../src/lib/pagination");
+    const parsed = parsePaginationParams(new URLSearchParams("page=9999999&pageSize=99999"), 25, 5000);
+    expect(parsed.page).toBe(100_000);
+    expect(parsed.pageSize).toBe(500);
+    expect(computePaginationMeta(1, 5000, 10).pageSize).toBe(500);
+  });
 });
 

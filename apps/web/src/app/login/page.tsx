@@ -57,7 +57,7 @@ export default function LoginPage() {
         <LocaleSwitcher />
       </div>
 
-      <Card className="w-full max-w-md border-primary/25 bg-card/90 shadow-2xl backdrop-blur-md">
+      <Card className="w-full max-w-md overflow-hidden border-primary/25 bg-card/90 shadow-2xl backdrop-blur-md">
         <CardHeader className="space-y-3 text-center">
           <div className="mx-auto flex justify-center">
             <BrandLogo variant="icon" size="xl" />
@@ -66,7 +66,7 @@ export default function LoginPage() {
           <CardDescription>{dict.auth.subtitle}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} aria-busy={loading} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="master-key-input">{dict.auth.masterKeyLabel}</Label>
               <div className="relative">
