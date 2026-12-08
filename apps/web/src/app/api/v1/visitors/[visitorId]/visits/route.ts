@@ -4,6 +4,8 @@ import { NO_STORE_HEADERS, extractServerApiSecretKey, safeParseRequestUrl } from
 import { paginateArray, parsePaginationParams } from "@/lib/pagination";
 import { z } from "zod";
 import { getVisitorByPublicId, verifySiteSecretKey } from "@/lib/engine/repository";
+import { extractRealClientIp } from "@/lib/engine/network";
+import { checkSlidingWindowRateLimit } from "@/lib/engine/redis";
 
 const VisitorIdParamSchema = z.string().regex(/^vis_[0-9a-zA-Z_]+$/);
 
@@ -21,8 +23,21 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ visitorId: string }> }
 ): Promise<NextResponse> {
+  const clientIp = extractRealClientIp(request.headers);
+  const rl = await checkSlidingWindowRateLimit({
+    key: `server_api_visits:${clientIp}`,
+    windowSeconds: 60,
+    maxRequests: 240,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded" },
+      { status: 429, headers: NO_STORE_HEADERS }
+    );
+  }
+
   const secretKey = extractServerApiSecretKey(request, true);
-  if (!secretKey || !secretKey.startsWith("bid_sec_")) {
+  if (!secretKey || secretKey.length > 256 || !secretKey.startsWith("bid_sec_")) {
     return NextResponse.json(
       { error: "Missing or invalid secret key (must start with bid_sec_)" },
       { status: 401, headers: NO_STORE_HEADERS }
@@ -38,7 +53,7 @@ export async function GET(
   }
 
   const { visitorId } = await context.params;
-  const parsedId = VisitorIdParamSchema.safeParse(visitorId);
+  const parsedId = VisitorIdParamSchema.safeParse(visitorId.trim());
   if (!parsedId.success) {
     return NextResponse.json(
       { error: "Invalid visitorId format" },

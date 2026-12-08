@@ -14,7 +14,7 @@ export default function ReleaseNotesPage() {
     <div className="space-y-6">
       <div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <FileText className="h-5 w-5 shrink-0 text-primary" />
+          <FileText className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
           <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
             {dict.releasesPage.title}
           </h1>
@@ -28,10 +28,10 @@ export default function ReleaseNotesPage() {
         <CardHeader className="border-b border-border pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
-              <Sparkles className="h-5 w-5 shrink-0 text-primary" />
+              <Sparkles className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
               <CardTitle className="min-w-0 break-words text-lg">{dict.releasesPage.v1Title}</CardTitle>
             </div>
-            <Badge className="shrink-0 font-mono text-xs">{APP_VERSION_TAG}</Badge>
+            <Badge className="shrink-0 font-mono text-xs tabular-nums">{APP_VERSION_TAG}</Badge>
           </div>
           <CardDescription className="font-mono text-xs">
             {dict.releasesPage.v1Date}
@@ -48,7 +48,7 @@ export default function ReleaseNotesPage() {
               key={idx}
               className="flex min-w-0 items-start gap-3 rounded-xl border border-border bg-secondary/20 p-4 text-sm text-foreground"
             >
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
               <span className="min-w-0 break-words">{item}</span>
             </div>
           ))}

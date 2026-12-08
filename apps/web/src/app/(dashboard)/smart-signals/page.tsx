@@ -96,8 +96,8 @@ export default function SmartSignalsPage() {
               <CardHeader className="flex flex-row items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">
-                    <Icon className={`h-5 w-5 shrink-0 ${c.color}`} />
-                    <CardTitle className="text-base">{c.title}</CardTitle>
+                    <Icon className={`h-5 w-5 shrink-0 ${c.color}`} aria-hidden="true" />
+                    <CardTitle className="min-w-0 truncate text-base">{c.title}</CardTitle>
                   </div>
                   <CardDescription className="text-xs">{c.desc}</CardDescription>
                 </div>
@@ -110,7 +110,7 @@ export default function SmartSignalsPage() {
                 </div>
               </CardHeader>
               <CardContent className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4">
-                <span className="font-mono text-2xl font-bold text-foreground">
+                <span className="font-mono text-2xl font-bold tabular-nums text-foreground">
                   {c.count.toLocaleString()}
                 </span>
                 <Badge variant={toggles[c.key] ? "success" : "secondary"} className="shrink-0">

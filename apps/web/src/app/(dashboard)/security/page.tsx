@@ -100,9 +100,9 @@ export default function SecurityCenterPage() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="border-emerald-500/30">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm">{dict.securityPage.corsProtection}</CardTitle>
-            <ShieldCheck className="h-4 w-4 text-emerald-500" />
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+            <CardTitle className="min-w-0 truncate text-sm">{dict.securityPage.corsProtection}</CardTitle>
+            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
           </CardHeader>
           <CardContent>
             <Badge variant="success">{dict.common.active}</Badge>
@@ -110,9 +110,9 @@ export default function SecurityCenterPage() {
         </Card>
 
         <Card className="border-primary/30">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm">{dict.securityPage.masterKeyStatus}</CardTitle>
-            <Lock className="h-4 w-4 text-primary" />
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+            <CardTitle className="min-w-0 truncate text-sm">{dict.securityPage.masterKeyStatus}</CardTitle>
+            <Lock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           </CardHeader>
           <CardContent>
             <Badge variant="success">{dict.common.active}</Badge>
@@ -124,7 +124,7 @@ export default function SecurityCenterPage() {
         <Card className="min-w-0">
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle className="min-w-0 truncate text-base">{dict.securityPage.blockedVisitors}</CardTitle>
-            <Ban className="h-4 w-4 shrink-0 text-rose-500" />
+            <Ban className="h-4 w-4 shrink-0 text-rose-500" aria-hidden="true" />
           </CardHeader>
           <CardContent className="space-y-2">
             {blocked.length === 0 ? (
@@ -142,7 +142,7 @@ export default function SecurityCenterPage() {
                       copiedLabel={dict.common.copied}
                     />
                   </Link>
-                  <Badge variant="destructive" className="shrink-0">{v.maxDangerLevel} / 5</Badge>
+                  <Badge variant="destructive" className="shrink-0 tabular-nums">{v.maxDangerLevel} / 5</Badge>
                 </div>
               ))
             )}
@@ -161,7 +161,7 @@ export default function SecurityCenterPage() {
         <Card className="min-w-0">
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle className="min-w-0 truncate text-base">{dict.securityPage.trustedVisitors}</CardTitle>
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
           </CardHeader>
           <CardContent className="space-y-2">
             {trusted.length === 0 ? (

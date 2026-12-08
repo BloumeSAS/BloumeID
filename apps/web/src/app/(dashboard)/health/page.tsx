@@ -74,17 +74,17 @@ export default function HealthPage() {
         <p className="text-xs text-muted-foreground sm:text-sm">{dict.healthPage.subtitle}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy={!health}>
         {items.map((item) => {
           const Icon = item.icon;
           return (
             <Card key={item.title}>
               <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
                 <CardTitle className="min-w-0 truncate text-sm font-medium">{item.title}</CardTitle>
-                <Icon className="h-4 w-4 shrink-0 text-primary" />
+                <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
               </CardHeader>
               <CardContent className="flex flex-wrap items-center justify-between gap-2">
-                <span className="min-w-0 truncate font-mono text-sm font-semibold text-foreground">
+                <span className="min-w-0 truncate font-mono text-sm font-semibold tabular-nums text-foreground">
                   {item.value}
                 </span>
                 <Badge variant={item.ok ? "success" : "warning"} className="shrink-0">

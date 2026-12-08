@@ -89,40 +89,40 @@ export default function UsagePage() {
         <a
           href="/api/admin/settings?export=csv"
           download
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={buttonVariants({ variant: "outline", size: "sm", className: "w-full sm:w-auto" })}
         >
-          <Download className="h-4 w-4" />
+          <Download className="h-4 w-4" aria-hidden="true" />
           <span>{dict.settings.exportCsv}</span>
         </a>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm">{dict.usagePage.totalRequests30d}</CardTitle>
-            <BarChart3 className="h-4 w-4 text-primary" />
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+            <CardTitle className="min-w-0 truncate text-sm">{dict.usagePage.totalRequests30d}</CardTitle>
+            <BarChart3 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           </CardHeader>
-          <CardContent className="font-mono text-2xl font-bold">
+          <CardContent className="font-mono text-2xl font-bold tabular-nums">
             {total30d.toLocaleString()}
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm">{dict.usagePage.thumbmarkCalls}</CardTitle>
-            <Activity className="h-4 w-4 text-sky-500" />
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+            <CardTitle className="min-w-0 truncate text-sm">{dict.usagePage.thumbmarkCalls}</CardTitle>
+            <Activity className="h-4 w-4 shrink-0 text-sky-500" aria-hidden="true" />
           </CardHeader>
-          <CardContent className="font-mono text-2xl font-bold">
+          <CardContent className="font-mono text-2xl font-bold tabular-nums">
             {thumbmarkPercent}%
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm">{dict.usagePage.fpProCalls}</CardTitle>
-            <Activity className="h-4 w-4 text-emerald-500" />
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+            <CardTitle className="min-w-0 truncate text-sm">{dict.usagePage.fpProCalls}</CardTitle>
+            <Activity className="h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
           </CardHeader>
-          <CardContent className="font-mono text-2xl font-bold">{fpProPercent}%</CardContent>
+          <CardContent className="font-mono text-2xl font-bold tabular-nums">{fpProPercent}%</CardContent>
         </Card>
       </div>
 
@@ -147,12 +147,12 @@ export default function UsagePage() {
                   />
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums">
                 <Badge variant="outline">
-                  {dict.sites.requests24h}: {s.requests24h ?? 0}
+                  {dict.sites.requests24h}: {(s.requests24h ?? 0).toLocaleString()}
                 </Badge>
                 <Badge variant="secondary">
-                  {dict.sites.requests30d}: {s.requests30d ?? 0}
+                  {dict.sites.requests30d}: {(s.requests30d ?? 0).toLocaleString()}
                 </Badge>
               </div>
             </CardContent>
