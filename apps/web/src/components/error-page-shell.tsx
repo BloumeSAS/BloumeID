@@ -6,7 +6,7 @@ import { ArrowLeft, RefreshCw, Shield, ShieldAlert } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { Badge } from "@/components/ui/badge";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 export type SupportedErrorCode = 400 | 401 | 403 | 404 | 429 | 500 | 502 | 503;
@@ -54,27 +54,23 @@ export function ErrorPageShell({
             <ShieldAlert className="h-7 w-7" />
           </div>
 
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <Badge variant="outline" className="border-primary/40 font-mono text-xs text-primary">
               HTTP {code}
             </Badge>
-            <h1 className="text-2xl font-bold tracking-tight">{meta.title}</h1>
-            <p className="text-sm text-muted-foreground">{meta.desc}</p>
+            <h1 className="break-words text-2xl font-bold tracking-tight">{meta.title}</h1>
+            <p className="break-words text-sm text-muted-foreground">{meta.desc}</p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Link href="/">
-              <Button variant="outline" size="sm">
-                <ArrowLeft className="h-4 w-4" />
-                <span>{dict.errors.backHome}</span>
-              </Button>
+            <Link href="/" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <ArrowLeft className="h-4 w-4" />
+              <span>{dict.errors.backHome}</span>
             </Link>
 
-            <Link href="/dashboard">
-              <Button variant="secondary" size="sm">
-                <Shield className="h-4 w-4 text-primary" />
-                <span>{dict.errors.openAdmin}</span>
-              </Button>
+            <Link href="/dashboard" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+              <Shield className="h-4 w-4 text-primary" />
+              <span>{dict.errors.openAdmin}</span>
             </Link>
 
             {onRetry ? (

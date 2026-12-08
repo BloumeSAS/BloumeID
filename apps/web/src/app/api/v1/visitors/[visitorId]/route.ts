@@ -26,7 +26,7 @@ export async function GET(
   }
 
   const { visitorId } = await context.params;
-  const parsedId = VisitorIdParamSchema.safeParse(visitorId);
+  const parsedId = VisitorIdParamSchema.safeParse(visitorId.trim());
   if (!parsedId.success) {
     return NextResponse.json(
       { error: "Invalid visitorId format" },

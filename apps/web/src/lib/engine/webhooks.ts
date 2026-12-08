@@ -173,8 +173,12 @@ export async function dispatchSignedWebhook(params: {
     }
   }
 
-  const maxRetries = params.maxRetries ?? 3;
-  const baseDelayMs = params.baseDelayMs ?? 250;
+  const rawRetries = params.maxRetries ?? 3;
+  const maxRetries = Number.isFinite(rawRetries) ? Math.max(1, Math.min(5, Math.trunc(rawRetries))) : 3;
+  const rawBaseDelay = params.baseDelayMs ?? 250;
+  const baseDelayMs = Number.isFinite(rawBaseDelay)
+    ? Math.max(25, Math.min(5000, Math.trunc(rawBaseDelay)))
+    : 250;
   const fetchFn = params.fetchImpl ?? fetch;
   const targetEndpoint = new URL(check.url.pathname + check.url.search, check.url.origin);
   if (targetEndpoint.protocol !== "https:" && targetEndpoint.protocol !== "http:") {

@@ -32,7 +32,7 @@ export async function GET(
   }
 
   const { requestId } = await context.params;
-  const parsedId = RequestIdParamSchema.safeParse(requestId);
+  const parsedId = RequestIdParamSchema.safeParse(requestId.trim());
   if (!parsedId.success) {
     return NextResponse.json(
       { error: "Invalid requestId format" },

@@ -48,6 +48,9 @@ export async function reconcileVisitorIdentity(
     windowDays?: number;
   }
 ): Promise<ReconcileCandidate> {
+  const safeDangerLevel = Number.isFinite(params.dangerLevel)
+    ? Math.max(0, Math.min(5, Math.round(params.dangerLevel)))
+    : 0;
   const windowDays = Number.isFinite(params.windowDays)
     ? Math.max(1, Math.min(365, Math.floor(params.windowDays!)))
     : 30;
@@ -65,7 +68,7 @@ export async function reconcileVisitorIdentity(
       newVisitorPublicId: level1.publicId,
       siteInternalId: params.siteInternalId,
       hardwareHash: params.hardwareHash,
-      dangerLevel: params.dangerLevel,
+      dangerLevel: safeDangerLevel,
     });
     return {
       visitorInternalId: updated.id,
@@ -90,7 +93,7 @@ export async function reconcileVisitorIdentity(
       newVisitorPublicId: level2.publicId,
       siteInternalId: params.siteInternalId,
       hardwareHash: params.hardwareHash,
-      dangerLevel: params.dangerLevel,
+      dangerLevel: safeDangerLevel,
     });
     return {
       visitorInternalId: updated.id,
@@ -108,7 +111,7 @@ export async function reconcileVisitorIdentity(
     newVisitorPublicId: newPublicId,
     siteInternalId: params.siteInternalId,
     hardwareHash: params.hardwareHash,
-    dangerLevel: params.dangerLevel,
+    dangerLevel: safeDangerLevel,
   });
 
   return {

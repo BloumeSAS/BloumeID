@@ -16,11 +16,13 @@ function loadUmdBundle(): { content: string; etag: string; found: boolean } {
   ];
 
   for (const p of candidatePaths) {
-    if (fs.existsSync(/*turbopackIgnore: true*/ p)) {
+    try {
       const content = fs.readFileSync(/*turbopackIgnore: true*/ p, "utf8");
       const etag = `"${crypto.createHash("sha256").update(content).digest("hex").slice(0, 32)}"`;
       cachedBundle = { content, etag, found: true };
       return cachedBundle;
+    } catch {
+      // Candidate not built or unreadable yet; try next candidate
     }
   }
 
@@ -89,4 +91,9 @@ export async function GET(request: Request): Promise<NextResponse> {
       "X-Content-Type-Options": "nosniff",
     },
   });
+}
+
+export async function HEAD(request: Request): Promise<NextResponse> {
+  const res = await GET(request);
+  return new NextResponse(null, { status: res.status, headers: res.headers });
 }

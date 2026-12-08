@@ -1032,6 +1032,69 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
       });
     const syncRes = await syncAllThreatFeeds(feedMock, 128);
     expect(syncRes.feeds.every((f) => f.status === "fallback")).toBe(true);
+
+    const { readBoundedBinaryBuffer } = await import("../src/lib/security");
+    const overStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(64));
+        controller.enqueue(new Uint8Array(128));
+        controller.close();
+      },
+    });
+    const overBin = await readBoundedBinaryBuffer(
+      new Response(overStream, { status: 200 }),
+      100
+    );
+    expect(overBin.ok).toBe(false);
+
+    const { downloadAndUpdateGeoLite2 } = await import("../src/lib/engine/geoip");
+    const fsMod = await import("node:fs");
+    const osMod = await import("node:os");
+    const pathMod = await import("node:path");
+    const tmpGeo = fsMod.mkdtempSync(pathMod.join(osMod.tmpdir(), "bloumeid-geobound-"));
+    try {
+      const geoRes = await downloadAndUpdateGeoLite2({
+        customDir: tmpGeo,
+        fetchImpl: async () =>
+          new Response(new Uint8Array(2048), {
+            status: 200,
+            headers: { "Content-Length": "2048" },
+          }),
+        minBytes: 128,
+        maxBytes: 256,
+      });
+      expect(geoRes.cityUpdated).toBe(false);
+      expect(geoRes.asnUpdated).toBe(false);
+    } finally {
+      fsMod.rmSync(tmpGeo, { recursive: true, force: true });
+    }
+
+    const { HEAD: sdkHEAD } = await import("../src/app/sdk/v1/bloumeid.js/route");
+    const headRes = await sdkHEAD(new Request("http://localhost:3000/sdk/v1/bloumeid.js"));
+    expect(headRes.status).toBe(200);
+    expect(headRes.headers.get("X-Content-Type-Options")).toBe("nosniff");
+
+    const { reconcileVisitorIdentity } = await import("../src/lib/engine/reconcile");
+    let capturedDanger = -1;
+    await reconcileVisitorIdentity(
+      {
+        findVisitorByExactFullHash: async () => null,
+        findVisitorByHardwareAndSubnet: async () => null,
+        createOrUpdateVisitor: async (p) => {
+          capturedDanger = p.dangerLevel;
+          return { id: 1, publicId: p.newVisitorPublicId };
+        },
+      },
+      {
+        siteInternalId: 1,
+        fullHash: "aa".repeat(32),
+        hardwareHash: "bb".repeat(32),
+        ipSubnet: "198.51.100.0/24",
+        dangerLevel: Number.NaN,
+        isSpoofed: false,
+      }
+    );
+    expect(capturedDanger).toBe(0);
   });
 });
 
