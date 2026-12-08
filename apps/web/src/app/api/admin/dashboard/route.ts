@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticatedFromRequest } from "@/lib/auth";
-import { NO_STORE_HEADERS } from "@/lib/security";
+import { NO_STORE_HEADERS, safeParseRequestUrl } from "@/lib/security";
 import { DatabaseUnavailableError, getDashboardMetrics } from "@/lib/engine/repository";
 
 const PeriodSchema = z.enum(["1h", "24h", "7d", "30d", "90d"]).default("24h");
@@ -12,7 +12,13 @@ export async function GET(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
 
-  const url = new URL(request.url);
+  const url = safeParseRequestUrl(request.url);
+  if (!url) {
+    return NextResponse.json(
+      { error: "Invalid request URL" },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
   const parsed = PeriodSchema.safeParse(url.searchParams.get("period") ?? "24h");
   const period = parsed.success ? parsed.data : "24h";
   const rawSiteId = url.searchParams.get("siteId");

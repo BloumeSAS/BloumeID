@@ -10,6 +10,9 @@ import {
 import { lookupGeoIp } from "./geoip";
 import { generateSnowflakeId } from "./snowflake";
 import { prisma } from "@/lib/prisma";
+import { readBoundedPayloadText } from "@/lib/security";
+
+const DEFAULT_MAX_FEED_BYTES = 24 * 1024 * 1024;
 
 export type ThreatFeedFormat =
   | "cidr_text"
@@ -173,11 +176,14 @@ function extractCidrToken(rawLine: string): string {
   return withoutComment.split(/\s+/)[0]?.trim() ?? "";
 }
 
-export async function syncAllThreatFeeds(fetchImpl: typeof fetch = fetch): Promise<{
+export async function syncAllThreatFeeds(
+  fetchImpl: typeof fetch = fetch,
+  maxFeedBytes = DEFAULT_MAX_FEED_BYTES
+): Promise<{
   totalCidrs: number;
   feeds: Array<{ feedName: string; recordCount: number; status: string }>;
 }> {
-  if (fetchImpl === fetch && syncInFlight) {
+  if (fetchImpl === fetch && maxFeedBytes === DEFAULT_MAX_FEED_BYTES && syncInFlight) {
     return syncInFlight;
   }
 
@@ -209,8 +215,13 @@ export async function syncAllThreatFeeds(fetchImpl: typeof fetch = fetch): Promi
             throw new Error(`HTTP ${res.status}`);
           }
 
+          const feedPayload = await readBoundedPayloadText(res, maxFeedBytes);
+          if (!feedPayload.ok) {
+            throw new Error(feedPayload.error);
+          }
+
           if (feed.format === "onionoo_ipv6_json") {
-            const json = (await res.json()) as {
+            const json = JSON.parse(feedPayload.text) as {
               relays?: Array<{ a?: string[]; r?: boolean }>;
             };
             const relays = Array.isArray(json.relays) ? json.relays : [];
@@ -235,7 +246,7 @@ export async function syncAllThreatFeeds(fetchImpl: typeof fetch = fetch): Promi
               }
             }
           } else if (feed.format === "aws_ip_json") {
-            const json = (await res.json()) as {
+            const json = JSON.parse(feedPayload.text) as {
               prefixes?: Array<{ ip_prefix?: string }>;
               ipv6_prefixes?: Array<{ ipv6_prefix?: string }>;
             };
@@ -250,7 +261,7 @@ export async function syncAllThreatFeeds(fetchImpl: typeof fetch = fetch): Promi
               }
             }
           } else if (feed.format === "gcp_ip_json") {
-            const json = (await res.json()) as {
+            const json = JSON.parse(feedPayload.text) as {
               prefixes?: Array<{ ipv4Prefix?: string; ipv6Prefix?: string }>;
             };
             for (const item of json.prefixes ?? []) {
@@ -260,8 +271,7 @@ export async function syncAllThreatFeeds(fetchImpl: typeof fetch = fetch): Promi
               }
             }
           } else if (feed.format === "bad_asn_csv") {
-            const text = await res.text();
-            const lines = text.split(/\r?\n/);
+            const lines = feedPayload.text.split(/\r?\n/);
             for (const line of lines) {
               const trimmed = line.trim();
               if (!trimmed || trimmed.startsWith("#") || trimmed.toUpperCase().startsWith("ASN")) {
@@ -276,8 +286,7 @@ export async function syncAllThreatFeeds(fetchImpl: typeof fetch = fetch): Promi
               }
             }
           } else {
-            const text = await res.text();
-            const lines = text.split(/\r?\n/);
+            const lines = feedPayload.text.split(/\r?\n/);
             for (const line of lines) {
               const token = extractCidrToken(line);
               if (token && stagingTrie.insert(token, feed.category)) {
