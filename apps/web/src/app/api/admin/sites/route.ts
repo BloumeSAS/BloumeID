@@ -25,6 +25,17 @@ const CollectorsSchema = z
 
 const DomainEntrySchema = z.string().trim().min(1).max(253);
 
+function normalizeDomainList(domains: string[]): string[] {
+  const unique = new Set<string>();
+  for (const raw of domains) {
+    const normalized = raw.trim().toLowerCase();
+    if (normalized.length > 0 && normalized.length <= 253) {
+      unique.add(normalized);
+    }
+  }
+  return Array.from(unique);
+}
+
 const CreateSiteSchema = z.object({
   name: z.string().trim().min(1).max(120),
   domains: z.array(DomainEntrySchema).min(1).max(100),
@@ -115,8 +126,16 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
   }
+  const normalizedDomains = normalizeDomainList(parsed.data.domains);
+  if (normalizedDomains.length === 0) {
+    return NextResponse.json(
+      { error: "At least one valid domain is required" },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
   const created = await createSiteRecord({
     ...parsed.data,
+    domains: normalizedDomains,
     webhookUrl: normalizedWebhook,
   });
   return NextResponse.json({ site: created }, { status: 201, headers: NO_STORE_HEADERS });
@@ -157,8 +176,18 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     }
   }
 
+  const normalizedDomains =
+    parsed.data.domains !== undefined ? normalizeDomainList(parsed.data.domains) : undefined;
+  if (normalizedDomains && normalizedDomains.length === 0) {
+    return NextResponse.json(
+      { error: "At least one valid domain is required" },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
+
   const updated = await updateSiteRecord(parsed.data.publicId, {
     ...parsed.data,
+    domains: normalizedDomains,
     webhookUrl: normalizedWebhook,
   });
   if (!updated) {
@@ -166,7 +195,12 @@ export async function PATCH(request: Request): Promise<NextResponse> {
   }
 
   let webhookTestResult: { delivered: boolean; attempts: number } | undefined;
-  if (parsed.data.testWebhook && updated.webhookUrl && updated.webhookSecret) {
+  if (
+    parsed.data.testWebhook &&
+    updated.webhookUrl &&
+    updated.webhookSecret &&
+    validateWebhookUrl(updated.webhookUrl).valid
+  ) {
     const startMs = Date.now();
     const testPayload = {
       event: "webhook.test" as const,

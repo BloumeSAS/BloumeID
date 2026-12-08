@@ -49,13 +49,18 @@ export function GuideCallout({ variant, title, body, className }: GuideCalloutPr
 
   return (
     <div
+      role="note"
+      aria-label={title}
       className={cn(
         "flex items-start gap-3 rounded-xl border p-4 text-xs leading-relaxed",
         style.container,
         className
       )}
     >
-      <div className={cn("mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", style.iconWrap)}>
+      <div
+        aria-hidden="true"
+        className={cn("mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", style.iconWrap)}
+      >
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0 space-y-1">

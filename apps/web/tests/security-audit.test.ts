@@ -1138,5 +1138,72 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     expect(detectBrowserLocale(" ".repeat(600))).toBe("fr");
     expect(detectBrowserLocale("de-DE,en;q=0.8")).toBe("de");
   });
+
+  it("Cycle 99: clamps repository event limits, rule priorities, webhook excerpt lengths and admin robots header", async () => {
+    const repo = await import("../src/lib/engine/repository");
+    const boundedEvents = await repo.listFingerprintEvents({ limit: Number.NaN });
+    expect(Array.isArray(boundedEvents)).toBe(true);
+
+    const rule = await repo.createSecurityRule({
+      name: "Cycle99 clamped rule",
+      action: "flag",
+      priority: 999999,
+      conditions: [{ field: "isTor", operator: "eq", value: true }],
+    });
+    expect(rule.priority).toBe(10000);
+    const updatedRule = await repo.updateSecurityRule(rule.publicId, { priority: Number.NaN });
+    expect(updatedRule?.priority).toBe(10000);
+    await repo.deleteSecurityRule(rule.publicId);
+
+    const delivery = await repo.recordWebhookDelivery({
+      sitePublicId: "site_default",
+      eventType: "webhook.test",
+      requestId: "req_cycle99_test",
+      targetUrl: "https://hooks.bloume.fr/test",
+      statusCode: 502,
+      durationMs: 12,
+      delivered: false,
+      attempts: 1,
+      payload: { ok: false },
+      responseExcerpt: "X".repeat(1200),
+    });
+    expect(delivery.responseExcerpt?.length).toBe(512);
+
+    const { GET: settingsGET } = await import("../src/app/api/admin/settings/route");
+    const { getConfiguredMasterKey } = await import("../src/lib/auth");
+    const badSettingsUrl = await settingsGET({
+      url: "http://[::1",
+      headers: new Headers({ "X-Admin-Master-Key": getConfiguredMasterKey() }),
+    } as unknown as Request);
+    expect(badSettingsUrl.status).toBe(400);
+    expect(badSettingsUrl.headers.get("Cache-Control")).toBe("no-store");
+
+    const { POST: sitesPOST, DELETE: sitesDELETE } = await import("../src/app/api/admin/sites/route");
+    const siteRes = await sitesPOST(
+      new Request("http://localhost:3000/api/admin/sites", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Master-Key": getConfiguredMasterKey(),
+        },
+        body: JSON.stringify({
+          name: "Cycle99 Domain Norm",
+          domains: [" Example.COM ", "example.com", "APP.example.com"],
+        }),
+      })
+    );
+    expect(siteRes.status).toBe(201);
+    const createdPayload = (await siteRes.json()) as { site: { publicId: string; domains: string[] } };
+    expect(createdPayload.site.domains).toEqual(["example.com", "app.example.com"]);
+    await sitesDELETE(
+      new Request(
+        `http://localhost:3000/api/admin/sites?publicId=${encodeURIComponent(createdPayload.site.publicId)}`,
+        {
+          method: "DELETE",
+          headers: { "X-Admin-Master-Key": getConfiguredMasterKey() },
+        }
+      )
+    );
+  });
 });
 

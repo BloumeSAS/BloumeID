@@ -172,6 +172,8 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
                 <Input
                   id="shared-site-domains"
                   data-testid="new-site-domains"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={domainsInput}
                   onChange={(e) => setDomainsInput(e.target.value)}
                   placeholder={dict.sites.allowedDomainsPlaceholder}
@@ -199,6 +201,9 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
                 <Label htmlFor="shared-site-webhook">{dict.sites.webhookUrl}</Label>
                 <Input
                   id="shared-site-webhook"
+                  type="url"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={webhookUrl}
                   onChange={(e) => setWebhookUrl(e.target.value)}
                   placeholder={dict.sites.webhookUrlPlaceholder}
@@ -234,12 +239,12 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
           </Tabs>
 
           {errorMsg ? (
-            <p className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">
+            <p className="break-words rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">
               {errorMsg}
             </p>
           ) : null}
 
-          <div className="flex flex-wrap justify-end gap-2 pt-2">
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:flex-wrap sm:justify-end">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               {dict.common.cancel}
             </Button>
