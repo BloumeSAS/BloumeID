@@ -196,13 +196,20 @@ export default function WebhooksPage() {
       </div>
 
       {toast ? (
-        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-500">
+        <div
+          role="status"
+          aria-live="polite"
+          className="break-words rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-500"
+        >
           {toast}
         </div>
       ) : null}
 
       {errorMsg ? (
-        <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-xs text-destructive">
+        <div
+          role="alert"
+          className="break-words rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-xs text-destructive"
+        >
           {errorMsg}
         </div>
       ) : null}
@@ -254,6 +261,9 @@ export default function WebhooksPage() {
                         <Label htmlFor="single-wh-url">{dict.sites.webhookUrl}</Label>
                         <Input
                           id="single-wh-url"
+                          type="url"
+                          autoComplete="off"
+                          spellCheck={false}
                           value={urlDrafts[site.publicId] ?? ""}
                           onChange={(e) =>
                             setUrlDrafts((prev) => ({
@@ -262,7 +272,7 @@ export default function WebhooksPage() {
                             }))
                           }
                           placeholder={dict.sites.webhookUrlPlaceholder}
-                          className="font-mono text-xs"
+                          className="font-mono text-base sm:text-xs"
                         />
                       </div>
                       <div className="space-y-1.5 sm:col-span-4">
@@ -354,7 +364,7 @@ export default function WebhooksPage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {hasWebhook ? (
                       <Button
                         type="button"
@@ -391,7 +401,7 @@ export default function WebhooksPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <pre className="overflow-x-auto rounded-xl border border-border bg-secondary/30 p-4 font-mono text-xs text-foreground">
+            <pre className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-border bg-secondary/30 p-4 font-mono text-xs text-foreground">
 {`// Header: X-BloumeID-Signature: sha256=<hmac>
 {
   "event": "threat.detected",

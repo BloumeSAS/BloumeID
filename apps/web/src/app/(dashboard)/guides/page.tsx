@@ -444,11 +444,15 @@ export default function GuidesPage() {
 
         <div className="w-full space-y-1.5 lg:w-96">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={g.searchPlaceholder}
+              aria-label={g.searchPlaceholder}
               className="pl-9 pr-9"
             />
             {search && (
@@ -456,14 +460,14 @@ export default function GuidesPage() {
                 type="button"
                 onClick={() => setSearch("")}
                 aria-label={g.clearSearch}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
           {isSearching && (
-            <p className="text-[11px] text-muted-foreground">
+            <p role="status" aria-live="polite" className="text-[11px] tabular-nums text-muted-foreground">
               {g.matchingCount.replace("{count}", String(totalMatchCount))}
             </p>
           )}
@@ -491,7 +495,7 @@ export default function GuidesPage() {
                     aria-current={isSelected ? "location" : undefined}
                     onClick={() => navigateToSection(item.chapter, item.id)}
                     className={cn(
-                      "flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors",
+                      "flex w-full cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       item.isChapter ? "mt-1.5 font-semibold" : "pl-5 text-[11px]",
                       isSelected
                         ? "bg-primary/12 text-primary"
