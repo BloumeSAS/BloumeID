@@ -46,16 +46,19 @@ export function ErrorPageShell({
       <div className="pointer-events-none fixed inset-0 bg-[linear-gradient(to_right,rgba(128,128,128,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(128,128,128,0.07)_1px,transparent_1px)] bg-[size:32px_32px]" />
 
       <Card className="relative z-10 w-full max-w-lg border-border/80 bg-card/95 shadow-2xl backdrop-blur-xl">
-        <CardContent className="space-y-6 p-8 text-center">
+        <CardContent className="space-y-6 p-5 text-center sm:p-8">
           <div className="flex justify-center">
             <BrandLogo variant="full" size="sm" />
           </div>
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary ring-1 ring-primary/30">
+          <div
+            aria-hidden="true"
+            className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary ring-1 ring-primary/30"
+          >
             <ShieldAlert className="h-7 w-7" />
           </div>
 
           <div className="min-w-0 space-y-2">
-            <Badge variant="outline" className="border-primary/40 font-mono text-xs text-primary">
+            <Badge variant="outline" className="border-primary/40 font-mono text-xs tabular-nums text-primary">
               HTTP {code}
             </Badge>
             <h1 className="break-words text-2xl font-bold tracking-tight">{meta.title}</h1>
@@ -63,19 +66,25 @@ export function ErrorPageShell({
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Link href="/" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              <ArrowLeft className="h-4 w-4" />
+            <Link
+              href="/"
+              className={buttonVariants({ variant: "outline", size: "sm", className: "w-full sm:w-auto" })}
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>{dict.errors.backHome}</span>
             </Link>
 
-            <Link href="/dashboard" className={buttonVariants({ variant: "secondary", size: "sm" })}>
-              <Shield className="h-4 w-4 text-primary" />
+            <Link
+              href="/dashboard"
+              className={buttonVariants({ variant: "secondary", size: "sm", className: "w-full sm:w-auto" })}
+            >
+              <Shield className="h-4 w-4 text-primary" aria-hidden="true" />
               <span>{dict.errors.openAdmin}</span>
             </Link>
 
             {onRetry ? (
-              <Button type="button" size="sm" onClick={onRetry}>
-                <RefreshCw className="h-4 w-4" />
+              <Button type="button" size="sm" className="w-full sm:w-auto" onClick={onRetry}>
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 <span>{dict.errors.retry}</span>
               </Button>
             ) : null}

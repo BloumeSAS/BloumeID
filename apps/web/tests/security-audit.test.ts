@@ -1315,5 +1315,29 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     );
     expect(r2.status).toBe(401);
   });
+
+  it("Cycle 103: rejects oversized secret keys and malformed IDs on v1 events & visits Server APIs", async () => {
+    const { GET: fpEventGET } = await import("../src/app/api/v1/events/[requestId]/route");
+    const { GET: fpVisitsGET } = await import("../src/app/api/v1/visitors/[visitorId]/visits/route");
+    const longSecKey = `bid_sec_${"b".repeat(300)}`;
+
+    const e1 = await fpEventGET(
+      new Request("http://localhost:3000/api/v1/events/req_1", {
+        headers: { "Auth-API-Key": longSecKey },
+      }),
+      { params: Promise.resolve({ requestId: "req_1" }) }
+    );
+    expect(e1.status).toBe(401);
+    expect(e1.headers.get("Cache-Control")).toBe("no-store");
+
+    const v1 = await fpVisitsGET(
+      new Request("http://localhost:3000/api/v1/visitors/vis_1/visits", {
+        headers: { "Auth-API-Key": longSecKey },
+      }),
+      { params: Promise.resolve({ visitorId: "vis_1" }) }
+    );
+    expect(v1.status).toBe(401);
+    expect(v1.headers.get("Cache-Control")).toBe("no-store");
+  });
 });
 
