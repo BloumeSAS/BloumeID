@@ -68,7 +68,11 @@ export function InteractiveWorldMap({
     <div className="relative flex h-[230px] w-full flex-col items-center justify-center overflow-hidden rounded-xl bg-background/40 p-2 sm:h-[320px] lg:h-[370px]">
       {/* Floating Hover Tooltip */}
       {hovered ? (
-        <div className="pointer-events-none absolute left-3 top-3 z-20 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 rounded-lg border border-border bg-card/95 px-3 py-1.5 text-xs shadow-lg backdrop-blur-md">
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none absolute left-3 top-3 z-20 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 rounded-lg border border-border bg-card/95 px-3 py-1.5 text-xs shadow-lg backdrop-blur-md"
+        >
           <CountryFlag code={hovered.id} />
           <span className="font-semibold text-foreground">{hovered.name}</span>
           <span className="font-mono font-bold tabular-nums text-primary">
@@ -103,7 +107,9 @@ export function InteractiveWorldMap({
                 fill={getCountryFill(country.id, isHovered)}
                 stroke="#0f172a"
                 strokeWidth={hasTraffic ? "0.8" : "0.5"}
+                role="button"
                 tabIndex={0}
+                aria-pressed={hovered?.id === country.id}
                 aria-label={`${countryLabel}: ${nextPoint.count}`}
                 className="cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary focus:outline-none"
                 onMouseEnter={() => setHovered(nextPoint)}

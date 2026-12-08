@@ -46,7 +46,7 @@ export function Sheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end overscroll-contain bg-black/70 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -59,7 +59,7 @@ export function Sheet({
     >
       <div
         className={cn(
-          "flex h-full w-full min-w-0 max-w-[95vw] flex-col overflow-y-auto border-l border-border bg-card p-4 text-card-foreground shadow-2xl sm:max-w-xl sm:p-6",
+          "flex h-full w-full min-w-0 max-w-[95vw] flex-col overflow-y-auto overscroll-contain border-l border-border bg-card p-4 text-card-foreground shadow-2xl sm:max-w-xl sm:p-6",
           className
         )}
       >
@@ -74,9 +74,9 @@ export function Sheet({
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label={closeLabel}
-            className="shrink-0 cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="shrink-0 cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         <div className="min-w-0 flex-1">{children}</div>

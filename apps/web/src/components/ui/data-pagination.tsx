@@ -88,7 +88,12 @@ export function DataPagination({
         ) : null}
       </div>
 
-      <nav aria-label={dict.pagination.pageOf.replace("{page}", String(safePage)).replace("{totalPages}", String(safeTotalPages))} className="flex flex-wrap items-center gap-1">
+      <nav
+        aria-label={dict.pagination.pageOf
+          .replace("{page}", String(safePage))
+          .replace("{totalPages}", String(safeTotalPages))}
+        className="flex flex-wrap items-center gap-1 overscroll-x-contain"
+      >
         {!compact ? (
           <Button
             type="button"
@@ -100,7 +105,7 @@ export function DataPagination({
             title={dict.pagination.firstPage}
             aria-label={dict.pagination.firstPage}
           >
-            <ChevronsLeft className="h-3.5 w-3.5" />
+            <ChevronsLeft className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
         ) : null}
 
@@ -114,13 +119,13 @@ export function DataPagination({
           title={dict.pagination.previousPage}
           aria-label={dict.pagination.previousPage}
         >
-          <ChevronLeft className="h-3.5 w-3.5" />
+          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>
 
         {!compact ? (
           pageNumbers.map((item, idx) =>
             item === "ellipsis" ? (
-              <span key={`e-${idx}`} className="px-1.5 font-mono text-muted-foreground">
+              <span key={`e-${idx}`} aria-hidden="true" className="px-1.5 font-mono text-muted-foreground">
                 ...
               </span>
             ) : (
@@ -156,7 +161,7 @@ export function DataPagination({
           title={dict.pagination.nextPage}
           aria-label={dict.pagination.nextPage}
         >
-          <ChevronRight className="h-3.5 w-3.5" />
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>
 
         {!compact ? (
@@ -170,7 +175,7 @@ export function DataPagination({
             title={dict.pagination.lastPage}
             aria-label={dict.pagination.lastPage}
           >
-            <ChevronsRight className="h-3.5 w-3.5" />
+            <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
         ) : null}
       </nav>

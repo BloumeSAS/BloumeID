@@ -46,7 +46,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -59,7 +59,7 @@ export function Dialog({
     >
       <div
         className={cn(
-          "relative max-h-[90vh] w-full min-w-0 max-w-[95vw] overflow-y-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl sm:max-w-2xl sm:p-6",
+          "relative max-h-[90vh] w-full min-w-0 max-w-[95vw] overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl sm:max-w-2xl sm:p-6",
           className
         )}
       >
@@ -76,9 +76,9 @@ export function Dialog({
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label={closeLabel}
-            className="shrink-0 cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="shrink-0 cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         {children}

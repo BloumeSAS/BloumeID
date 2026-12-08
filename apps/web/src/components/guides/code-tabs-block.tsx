@@ -81,7 +81,7 @@ export function CodeTabsBlock({
         >
           {title && (
             <span className="mr-2 inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-slate-300">
-              <Terminal className="h-3.5 w-3.5 text-indigo-400" />
+              <Terminal className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
               {title}
             </span>
           )}
@@ -116,19 +116,19 @@ export function CodeTabsBlock({
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
+              <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
               <span className="text-emerald-300">{copiedLabel}</span>
             </>
           ) : (
             <>
-              <Copy className="h-3.5 w-3.5 text-slate-400" />
+              <Copy className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
               <span>{copyLabel}</span>
             </>
           )}
         </button>
       </div>
 
-      <div className="overflow-x-auto p-3 font-mono text-[12px] leading-relaxed">
+      <div className="overflow-x-auto overscroll-x-contain p-3 font-mono text-[12px] leading-relaxed">
         <table className="w-full border-collapse">
           <tbody>
             {lines.map((line, idx) => (

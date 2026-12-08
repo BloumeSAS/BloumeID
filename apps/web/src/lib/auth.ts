@@ -11,7 +11,7 @@ export function getConfiguredMasterKey(): string {
 
 export function verifyMasterKey(candidateKey: string): boolean {
   const masterKey = getConfiguredMasterKey();
-  if (!candidateKey || !masterKey) return false;
+  if (!candidateKey || candidateKey.length > 512 || !masterKey) return false;
   return constantTimeEqual(candidateKey.trim(), masterKey);
 }
 
@@ -28,7 +28,7 @@ export function verifySignedAdminSessionToken(token: string | undefined | null, 
   if (parts.length !== 3) return false;
 
   const [role, expiresStr, signature] = parts;
-  if (role !== "admin" || !expiresStr || !signature) return false;
+  if (role !== "admin" || !expiresStr || !/^\d{10,16}$/.test(expiresStr) || !signature) return false;
 
   const expiresAt = Number(expiresStr);
   if (
@@ -68,7 +68,7 @@ export function isAdminAuthenticatedFromRequest(request: Request): boolean {
 
   // Also support X-Admin-Master-Key header for automated CLI / API admin operations
   const headerKey = request.headers.get("x-admin-master-key");
-  if (headerKey && verifyMasterKey(headerKey)) return true;
+  if (headerKey && headerKey.length <= 512 && verifyMasterKey(headerKey)) return true;
 
   return false;
 }
