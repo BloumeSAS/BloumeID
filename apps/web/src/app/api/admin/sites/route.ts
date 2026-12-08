@@ -41,7 +41,7 @@ function normalizeDomainList(domains: string[]): string[] {
 const CreateSiteSchema = z.object({
   name: z.string().trim().min(1).max(120),
   domains: z.array(DomainEntrySchema).min(1).max(100),
-  webhookUrl: z.string().nullable().optional(),
+  webhookUrl: z.string().max(2048).nullable().optional(),
   riskThreshold: z.number().int().min(0).max(5).optional(),
   config: CollectorsSchema,
 });
@@ -50,7 +50,7 @@ const UpdateSiteSchema = z.object({
   publicId: z.string().regex(/^site_[0-9a-zA-Z_]+$/),
   name: z.string().trim().min(1).max(120).optional(),
   domains: z.array(DomainEntrySchema).min(1).max(100).optional(),
-  webhookUrl: z.string().nullable().optional(),
+  webhookUrl: z.string().max(2048).nullable().optional(),
   riskThreshold: z.number().int().min(0).max(5).optional(),
   config: CollectorsSchema,
   isActive: z.boolean().optional(),
@@ -211,7 +211,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
       return NextResponse.json({ error: "Site not found" }, { status: 404, headers: NO_STORE_HEADERS });
     }
 
-    let webhookTestResult: { delivered: boolean; attempts: number } | undefined;
+    let webhookTestResult: { delivered: boolean; attempts: number; statusCode?: number } | undefined;
     if (
       parsed.data.testWebhook &&
       updated.webhookUrl &&

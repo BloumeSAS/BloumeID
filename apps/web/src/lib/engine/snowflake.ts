@@ -121,7 +121,7 @@ export function unwrapSiteSecretKey(
   wrapped: string | null | undefined,
   masterKey?: string
 ): string | null {
-  if (!wrapped || typeof wrapped !== "string") return null;
+  if (!wrapped || typeof wrapped !== "string" || wrapped.length > 2048) return null;
   const parts = wrapped.split(".");
   if (parts.length !== 4 || parts[0] !== "enc") return null;
   const [, ivB64, cipherB64, tagB64] = parts;
@@ -164,9 +164,14 @@ export function decryptTransportEnvelopeV2(params: {
 }): unknown | null {
   if (
     !params.publicKey ||
+    params.publicKey.length > 256 ||
     !params.nonce ||
+    params.nonce.length > 128 ||
+    params.origin.length > 1024 ||
     !params.ivB64u ||
+    params.ivB64u.length > 64 ||
     !params.ciphertextB64u ||
+    params.ciphertextB64u.length > 132 * 1024 ||
     !Number.isSafeInteger(params.ts)
   ) {
     return null;

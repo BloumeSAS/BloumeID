@@ -50,12 +50,22 @@ export async function GET(
 
   let site: Awaited<ReturnType<typeof verifySiteSecretKey>>;
   let data: Awaited<ReturnType<typeof getVisitorByPublicId>>;
+  let parsedQueryData: z.infer<typeof VisitsQuerySchema>;
+  let url: URL | null;
   try {
     site = await verifySiteSecretKey(secretKey);
     if (!site) {
       return NextResponse.json(
         { error: "Unauthorized secret key" },
         { status: 401, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    url = safeParseRequestUrl(request.url);
+    if (!url) {
+      return NextResponse.json(
+        { error: "Invalid request URL" },
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -67,6 +77,19 @@ export async function GET(
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
+
+    const parsedQuery = VisitsQuerySchema.safeParse({
+      request_id: url.searchParams.get("request_id") ?? undefined,
+      linked_id: url.searchParams.get("linked_id") ?? undefined,
+      limit: url.searchParams.get("limit") ?? undefined,
+    });
+    if (!parsedQuery.success) {
+      return NextResponse.json(
+        { error: "Invalid query parameters" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+    parsedQueryData = parsedQuery.data;
 
     data = await getVisitorByPublicId(parsedId.data, { includeEventComponents: false });
   } catch (err) {
@@ -85,25 +108,9 @@ export async function GET(
     );
   }
 
-  const url = safeParseRequestUrl(request.url);
-  if (!url) {
-    return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
-  }
-  const parsedQuery = VisitsQuerySchema.safeParse({
-    request_id: url.searchParams.get("request_id") ?? undefined,
-    linked_id: url.searchParams.get("linked_id") ?? undefined,
-    limit: url.searchParams.get("limit") ?? undefined,
-  });
-  if (!parsedQuery.success) {
-    return NextResponse.json(
-      { error: "Invalid query parameters" },
-      { status: 400, headers: NO_STORE_HEADERS }
-    );
-  }
-
-  const requestIdFilter = parsedQuery.data.request_id;
-  const linkedIdFilter = parsedQuery.data.linked_id;
-  const limit = parsedQuery.data.limit ?? 50;
+  const requestIdFilter = parsedQueryData.request_id;
+  const linkedIdFilter = parsedQueryData.linked_id;
+  const limit = parsedQueryData.limit ?? 50;
   const { page, pageSize, hasExplicitPage } = parsePaginationParams(url.searchParams, limit);
 
   const filteredVisits = data.events

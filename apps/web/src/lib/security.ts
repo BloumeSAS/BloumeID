@@ -46,11 +46,15 @@ async function readBoundedPayloadBytes(
   const limitLabel = `Payload exceeds ${Math.round(maxBytes / 1024)} KB limit`;
   const contentLenHeader = source.headers.get("content-length");
   if (contentLenHeader !== null) {
-    const contentLen = Number(contentLenHeader);
-    if (Number.isFinite(contentLen) && contentLen < 0) {
+    const trimmedLen = contentLenHeader.trim();
+    if (!/^\d+$/.test(trimmedLen)) {
       return { ok: false, status: 400, error: "Invalid Content-Length header" };
     }
-    if (Number.isFinite(contentLen) && contentLen > maxBytes) {
+    const contentLen = Number(trimmedLen);
+    if (!Number.isSafeInteger(contentLen)) {
+      return { ok: false, status: 413, error: limitLabel };
+    }
+    if (contentLen > maxBytes) {
       return { ok: false, status: 413, error: limitLabel };
     }
   }
