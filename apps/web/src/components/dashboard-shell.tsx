@@ -221,6 +221,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 onClick={() => isMobile && setMobileMenuOpen(false)}
                 className={cn(
                   "group relative flex items-center justify-between gap-2.5 overflow-hidden rounded-xl px-3.5 py-2 text-[13.5px] font-medium transition-all duration-150",
@@ -280,7 +281,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           type="button"
           onClick={() => setCollapsed((c) => !c)}
           aria-label={dict.common.collapseSidebar}
-          className="absolute -right-3 top-6 z-40 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:border-primary hover:text-foreground"
+          aria-expanded={!collapsed}
+          className="absolute -right-3 top-6 z-40 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:border-primary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {collapsed ? (
             <ChevronRight className="h-3.5 w-3.5" />
@@ -391,14 +393,20 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </span>
             </div>
 
-            <div className="inline-flex max-w-full overflow-x-auto rounded-xl border border-border bg-background p-0.5">
+            <div
+              role="tablist"
+              aria-label={dict.common.brandName}
+              className="inline-flex max-w-full overflow-x-auto rounded-xl border border-border bg-background p-0.5"
+            >
               {TIME_RANGES.map((r) => (
                 <button
                   key={r}
                   type="button"
+                  role="tab"
+                  aria-selected={timeRange === r}
                   onClick={() => setTimeRange(r)}
                   className={cn(
-                    "shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium transition-all",
+                    "shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     timeRange === r
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
@@ -548,7 +556,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   aria-label={dict.common.allSites}
                   value={selectedSiteId}
                   onChange={(e) => setSelectedSiteId(e.target.value)}
-                  className="min-w-0 flex-1 truncate bg-transparent text-xs font-semibold text-foreground focus:outline-none"
+                  className="min-w-0 flex-1 cursor-pointer truncate bg-transparent text-base font-semibold text-foreground focus:outline-none sm:text-xs"
                 >
                   <option value="all" className="bg-card text-foreground">
                     {dict.common.allSites}

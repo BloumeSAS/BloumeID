@@ -272,7 +272,7 @@ export default function VisitorsPage() {
                             : dict.visitors.statusNeutral}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-mono">{v.visitCount}</TableCell>
+                    <TableCell className="font-mono tabular-nums">{v.visitCount.toLocaleString()}</TableCell>
                     <TableCell>
                       <Badge
                         variant={
@@ -282,6 +282,7 @@ export default function VisitorsPage() {
                               ? "warning"
                               : "success"
                         }
+                        className="tabular-nums"
                       >
                         {v.maxDangerLevel} / 5
                       </Badge>
@@ -295,7 +296,7 @@ export default function VisitorsPage() {
                         ))}
                       </div>
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground">
+                    <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
                       {new Date(v.lastSeenAt).toLocaleString()}
                     </TableCell>
                     <TableCell>

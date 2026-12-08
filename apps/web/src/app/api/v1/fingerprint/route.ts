@@ -186,7 +186,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
 
     const innerParsed = InnerFingerprintPayloadSchema.safeParse(decrypted);
-    if (!innerParsed.success || !isJsonPayloadSafe(innerParsed.data.components)) {
+    if (
+      !innerParsed.success ||
+      !isJsonPayloadSafe(innerParsed.data.components) ||
+      !isJsonPayloadSafe(innerParsed.data.tag)
+    ) {
       return NextResponse.json(
         { error: "Decrypted payload validation failed" },
         { status: 400, headers: corsHeaders }
@@ -203,7 +207,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     payload = innerParsed.data;
   } else {
     const parsed = LegacyFingerprintPayloadSchema.safeParse(bodyResult.data);
-    if (!parsed.success || !isJsonPayloadSafe(parsed.data.components)) {
+    if (
+      !parsed.success ||
+      !isJsonPayloadSafe(parsed.data.components) ||
+      !isJsonPayloadSafe(parsed.data.tag)
+    ) {
       return NextResponse.json(
         { error: "Payload validation failed" },
         { status: 400, headers: corsHeaders }
@@ -395,7 +403,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     durationMs: payload.durationMs,
     ruleAction: ruleVerdict.action,
     matchedRuleId: ruleVerdict.matchedRuleId,
-    linkedId: payload.linkedId ?? null,
+    linkedId: payload.linkedId?.trim() || null,
     tag: payload.tag ?? null,
     browser: uaSummary.browser,
     os: uaSummary.os,
