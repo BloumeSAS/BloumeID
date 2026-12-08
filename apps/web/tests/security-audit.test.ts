@@ -1095,6 +1095,28 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
       }
     );
     expect(capturedDanger).toBe(0);
+
+    const { CidrRadixTrie, classifyAsnOrganization } = await import("../src/lib/engine/cidr-trie");
+    const v6Trie = new CidrRadixTrie();
+    expect(v6Trie.insert("2001:db8::/32", "datacenter")).toBe(true);
+    expect(v6Trie.insert("2a0b:f4c2::/48", "tor")).toBe(true);
+    expect(v6Trie.lookup("2001:db8::1").has("datacenter")).toBe(true);
+    expect(v6Trie.lookup("2a0b:f4c2::99").has("tor")).toBe(true);
+    expect(v6Trie.lookup("2606:4700::1").size).toBe(0);
+    expect(classifyAsnOrganization("OVH SAS").isDatacenter).toBe(true);
+    expect(classifyAsnOrganization("Mullvad VPN AB").isVpn).toBe(true);
+
+    const { parsePaginationParams, computePaginationMeta } = await import("../src/lib/pagination");
+    const pParams = parsePaginationParams(
+      new URLSearchParams({ page: "99999999", pageSize: "-5" }),
+      25,
+      100
+    );
+    expect(pParams.page).toBe(100_000);
+    expect(pParams.pageSize).toBe(25);
+    const meta = computePaginationMeta(999, 10, 0);
+    expect(meta.page).toBe(1);
+    expect(meta.totalPages).toBe(1);
   });
 });
 

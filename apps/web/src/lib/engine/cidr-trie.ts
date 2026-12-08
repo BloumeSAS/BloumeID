@@ -8,6 +8,11 @@ interface TrieNode {
   categories: Set<ThreatCategory> | null;
 }
 
+const IPV6_BIT_MASKS: readonly bigint[] = Array.from(
+  { length: 128 },
+  (_, idx) => 1n << BigInt(127 - idx)
+);
+
 function createNode(): TrieNode {
   return { left: null, right: null, categories: null };
 }
@@ -111,9 +116,9 @@ export class CidrRadixTrie {
       }
 
       let node = this.rootV6;
-      for (let i = 127; i >= 128 - prefixLen; i--) {
-        const bit = Number((ipNumV6 >> BigInt(i)) & 1n);
-        if (bit === 0) {
+      for (let b = 0; b < prefixLen; b++) {
+        const isOne = (ipNumV6 & IPV6_BIT_MASKS[b]!) !== 0n;
+        if (!isOne) {
           if (!node.left) node.left = createNode();
           node = node.left;
         } else {
@@ -158,9 +163,9 @@ export class CidrRadixTrie {
         for (const c of node.categories) matched.add(c);
       }
 
-      for (let i = 127; i >= 0 && node !== null; i--) {
-        const bit = Number((ipNumV6 >> BigInt(i)) & 1n);
-        node = bit === 0 ? node.left : node.right;
+      for (let b = 0; b < 128 && node !== null; b++) {
+        const isOne = (ipNumV6 & IPV6_BIT_MASKS[b]!) !== 0n;
+        node = !isOne ? node.left : node.right;
         if (node?.categories) {
           for (const c of node.categories) matched.add(c);
         }
@@ -258,10 +263,8 @@ export function classifyAsnOrganization(asnOrg: string | null | undefined): {
     return { isDatacenter: false, isVpn: false };
   }
   const normalized = asnOrg.toLowerCase();
-  const isDatacenter = DATACENTER_ASN_KEYWORDS.some((kw) =>
-    normalized.includes(kw.toLowerCase())
-  );
-  const isVpn = VPN_ASN_KEYWORDS.some((kw) => normalized.includes(kw.toLowerCase()));
+  const isDatacenter = DATACENTER_ASN_KEYWORDS.some((kw) => normalized.includes(kw));
+  const isVpn = VPN_ASN_KEYWORDS.some((kw) => normalized.includes(kw));
   return { isDatacenter, isVpn };
 }
 

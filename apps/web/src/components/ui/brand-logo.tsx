@@ -30,10 +30,10 @@ export function BrandLogo({
   className,
 }: BrandLogoProps) {
   const { dict } = useI18n();
-  const px = SIZE_PX[size];
+  const px = SIZE_PX[size] ?? 32;
 
   return (
-    <span className={cn("inline-flex min-w-0 items-center gap-2.5 select-none", className)}>
+    <span className={cn("inline-flex min-w-0 max-w-full items-center gap-2.5 select-none", className)}>
       <img
         src="/brand/logo.png"
         alt={dict.common.brandName}
