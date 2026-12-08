@@ -34,7 +34,8 @@ class MemoryFallbackCache {
     if (existing && existing.expiresAt > now) {
       return false;
     }
-    this.kv.set(key, { value, expiresAt: now + ttlSeconds * 1000 });
+    const safeTtlMs = Math.max(1, Math.floor(Number.isFinite(ttlSeconds) ? ttlSeconds : 1)) * 1000;
+    this.kv.set(key, { value, expiresAt: now + safeTtlMs });
     return true;
   }
 
@@ -87,8 +88,9 @@ class MemoryFallbackCache {
       }
     }
     let entry = this.sets.get(key);
+    const safeTtlMs = Math.max(1, Math.floor(Number.isFinite(ttlSeconds) ? ttlSeconds : 1)) * 1000;
     if (!entry || entry.expiresAt <= now) {
-      entry = { members: new Set<string>(), expiresAt: now + ttlSeconds * 1000 };
+      entry = { members: new Set<string>(), expiresAt: now + safeTtlMs };
       this.sets.set(key, entry);
     }
     if (entry.members.size < 5_000) {
@@ -153,7 +155,13 @@ export async function checkSlidingWindowRateLimit(params: {
   windowSeconds: number;
   maxRequests: number;
 }): Promise<{ allowed: boolean; currentCount: number; remaining: number }> {
-  const windowMs = params.windowSeconds * 1000;
+  const safeWindowSeconds = Number.isFinite(params.windowSeconds)
+    ? Math.max(1, Math.min(86_400, Math.floor(params.windowSeconds)))
+    : 60;
+  const safeMaxRequests = Number.isFinite(params.maxRequests)
+    ? Math.max(1, Math.floor(params.maxRequests))
+    : 1;
+  const windowMs = safeWindowSeconds * 1000;
   const client = getRedisClient();
 
   if (client && redisHealthy && client.status === "ready") {
@@ -165,7 +173,7 @@ export async function checkSlidingWindowRateLimit(params: {
       multi.zremrangebyscore(redisKey, 0, minScore);
       multi.zadd(redisKey, now, `${now}-${crypto.randomUUID()}`);
       multi.zcard(redisKey);
-      multi.expire(redisKey, params.windowSeconds + 5);
+      multi.expire(redisKey, safeWindowSeconds + 5);
       const res = await multi.exec();
       const cardTuple = res?.[2];
       if (!res || !cardTuple || cardTuple[0] || typeof cardTuple[1] !== "number") {
@@ -173,20 +181,20 @@ export async function checkSlidingWindowRateLimit(params: {
       }
       const count = cardTuple[1];
       return {
-        allowed: count <= params.maxRequests,
+        allowed: count <= safeMaxRequests,
         currentCount: count,
-        remaining: Math.max(0, params.maxRequests - count),
+        remaining: Math.max(0, safeMaxRequests - count),
       };
     } catch {
       // Fallback to memory cache
     }
   }
 
-  const mem = memoryCache.slidingWindowCount(params.key, windowMs, params.maxRequests);
+  const mem = memoryCache.slidingWindowCount(params.key, windowMs, safeMaxRequests);
   return {
     allowed: mem.allowed,
     currentCount: mem.count,
-    remaining: Math.max(0, params.maxRequests - mem.count),
+    remaining: Math.max(0, safeMaxRequests - mem.count),
   };
 }
 
@@ -199,19 +207,22 @@ export async function consumeAntiReplayNonce(
   nonce: string,
   ttlSeconds = 600
 ): Promise<boolean> {
+  const safeTtlSeconds = Number.isFinite(ttlSeconds)
+    ? Math.max(1, Math.min(86_400, Math.floor(ttlSeconds)))
+    : 600;
   const key = `bloumeid:nonce:${sitePublicId}:${nonce}`;
   const client = getRedisClient();
 
   if (client && redisHealthy && client.status === "ready") {
     try {
-      const res = await client.set(key, "1", "EX", ttlSeconds, "NX");
+      const res = await client.set(key, "1", "EX", safeTtlSeconds, "NX");
       return res === "OK";
     } catch {
       // Fallback to memory cache
     }
   }
 
-  return memoryCache.setNxEx(key, "1", ttlSeconds);
+  return memoryCache.setNxEx(key, "1", safeTtlSeconds);
 }
 
 /**

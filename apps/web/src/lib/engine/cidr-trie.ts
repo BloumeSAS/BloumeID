@@ -63,8 +63,17 @@ export class CidrRadixTrie {
     }
     if (trimmed.startsWith("[")) {
       const closing = trimmed.indexOf("]");
-      if (closing !== -1) {
-        trimmed = trimmed.slice(1, closing);
+      if (closing === -1) {
+        return false;
+      }
+      const inside = trimmed.slice(1, closing);
+      const rest = trimmed.slice(closing + 1).trim();
+      if (!rest || rest.startsWith(":")) {
+        trimmed = inside;
+      } else if (rest.startsWith("/")) {
+        trimmed = `${inside}${rest}`;
+      } else {
+        return false;
       }
     }
 

@@ -311,6 +311,15 @@ function normalizeBrowserVer(raw: string): string {
   return `${parts[0]}.${parts[1]}`;
 }
 
+function sanitizePlatformVersion(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const cleaned = raw.replace(/"/g, "").trim().slice(0, 32);
+  if (!cleaned || !/^\d+(?:\.\d+){0,4}$/.test(cleaned) || /^0(?:\.0)*$/.test(cleaned)) {
+    return "";
+  }
+  return cleaned;
+}
+
 export function parseDetailedUserAgent(
   userAgent: string,
   headers?: Headers,
@@ -385,9 +394,8 @@ export function parseDetailedUserAgent(
 
   let os = base.os;
   let osVersion = "";
-  const headerPv = headers?.get("sec-ch-ua-platform-version")?.replace(/"/g, "").trim() ?? "";
-  const rawUaPlatformVersion =
-    typeof uaData?.platformVersion === "string" ? uaData.platformVersion : "";
+  const headerPv = sanitizePlatformVersion(headers?.get("sec-ch-ua-platform-version"));
+  const rawUaPlatformVersion = sanitizePlatformVersion(uaData?.platformVersion);
   const rawUaPlatform = typeof uaData?.platform === "string" ? uaData.platform : "";
   const platformVersion = rawUaPlatformVersion || headerPv;
 
@@ -447,7 +455,7 @@ const STABLE_JA4_HEADER_SET = new Set([
  */
 export function resolveOrSynthesizeJa4(headers: Headers): string {
   const upstreamJa4 = headers.get("x-ja4-fingerprint")?.trim();
-  if (upstreamJa4 && upstreamJa4.length >= 8 && upstreamJa4.length <= 128) {
+  if (upstreamJa4 && /^[A-Za-z0-9_.-]{8,128}$/.test(upstreamJa4)) {
     return upstreamJa4;
   }
 

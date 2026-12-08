@@ -57,7 +57,7 @@ export function TabsList({
       role="tablist"
       aria-orientation="horizontal"
       className={cn(
-        "inline-flex min-h-9 max-w-full flex-wrap items-center justify-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground",
+        "inline-flex min-h-9 max-w-full flex-wrap items-center justify-center gap-1 overscroll-x-contain rounded-lg bg-muted p-1 text-muted-foreground",
         className
       )}
       {...props}
@@ -79,7 +79,7 @@ export function TabsTrigger({ value, className, children, ...props }: TabsTrigge
       aria-selected={active}
       onClick={() => ctx?.onValueChange(value)}
       className={cn(
-        "inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active
           ? "bg-background text-foreground shadow"
           : "text-muted-foreground hover:text-foreground",

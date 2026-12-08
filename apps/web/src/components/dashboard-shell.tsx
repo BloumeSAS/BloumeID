@@ -319,12 +319,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         {!collapsed ? (
           <div className="space-y-2 border-b border-border p-3.5">
             <div className="flex items-center gap-2 rounded-xl border border-border bg-background px-2.5 py-1.5">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
               <select
                 aria-label={dict.common.allSites}
                 value={selectedSiteId}
                 onChange={(e) => setSelectedSiteId(e.target.value)}
-                className="min-w-0 flex-1 truncate bg-transparent text-xs font-semibold text-foreground focus:outline-none"
+                className="min-w-0 flex-1 cursor-pointer truncate bg-transparent text-xs font-semibold text-foreground focus:outline-none"
               >
                 <option value="all" className="bg-card text-foreground">
                   {dict.common.allSites}
@@ -359,7 +359,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           {!collapsed ? (
             <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/30 px-3 py-1.5 text-[11px] text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
                 <span className="font-medium text-foreground">{dict.common.engineOnline}</span>
               </span>
               <span className="font-mono text-primary">@bloume/id</span>
@@ -373,7 +373,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         {/* Top Navbar — Strict Top-Right Order: Theme + Lang | Username Pill | Logout */}
         <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card/85 px-4 py-2.5 backdrop-blur-xl lg:px-8">
           {/* Left: Mobile Menu + Breadcrumb + Time Range + Ctrl+K */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2.5">
             <Button
               type="button"
               variant="outline"
@@ -382,12 +382,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileMenuOpen(true)}
               aria-label={dict.common.openMenu}
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-4 w-4" aria-hidden="true" />
             </Button>
 
             <div className="hidden min-w-0 items-center gap-1.5 text-xs text-muted-foreground sm:flex">
               <span className="shrink-0 font-semibold text-foreground">{dict.common.brandName}</span>
-              <span>/</span>
+              <span aria-hidden="true">/</span>
               <span className="max-w-[140px] truncate font-medium text-primary sm:max-w-[200px]">
                 {activeNav?.label ?? dict.nav.dashboard}
               </span>
@@ -396,7 +396,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <div
               role="tablist"
               aria-label={dict.common.brandName}
-              className="inline-flex max-w-full overflow-x-auto rounded-xl border border-border bg-background p-0.5"
+              className="inline-flex max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-border bg-background p-0.5"
             >
               {TIME_RANGES.map((r) => (
                 <button
@@ -429,7 +429,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Strict Top-Right Order: 1. Theme + Lang | 2. Username Pill | 3. Logout */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2">
             <Button
               type="button"
               variant="outline"
@@ -440,9 +440,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               aria-label={theme === "dark" ? dict.common.themeLight : dict.common.themeDark}
             >
               {theme === "dark" ? (
-                <Sun className="h-3.5 w-3.5" />
+                <Sun className="h-3.5 w-3.5" aria-hidden="true" />
               ) : (
-                <Moon className="h-3.5 w-3.5" />
+                <Moon className="h-3.5 w-3.5" aria-hidden="true" />
               )}
             </Button>
 
@@ -469,7 +469,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               title={dict.common.logout}
               aria-label={dict.common.logout}
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
         </header>
@@ -506,8 +506,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       >
         <div className="space-y-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search
+              className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Input
+              aria-label={dict.common.commandPlaceholder}
               value={commandQuery}
               onChange={(e) => setCommandQuery(e.target.value)}
               placeholder={dict.common.commandPlaceholder}
@@ -552,7 +556,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <div className="space-y-3">
             <div className="space-y-2 rounded-xl border border-border/80 bg-card/60 p-3">
               <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
                 <select
                   aria-label={dict.common.allSites}
                   value={selectedSiteId}

@@ -188,6 +188,7 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
                   <Input
                     id="shared-site-threshold"
                     type="number"
+                    inputMode="numeric"
                     min={0}
                     max={5}
                     value={riskThreshold}
@@ -249,7 +250,7 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
               {dict.common.cancel}
             </Button>
             <Button type="submit" data-testid="create-site-btn" disabled={submitting}>
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" aria-hidden="true" />
               <span>{dict.common.create}</span>
             </Button>
           </div>

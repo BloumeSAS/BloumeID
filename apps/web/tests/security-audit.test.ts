@@ -1399,5 +1399,53 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     const syncRes = await syncAllThreatFeeds(async () => new Response("null", { status: 200 }));
     expect(syncRes.totalCidrs).toBeGreaterThan(0);
   });
+
+  it("Cycle 106: preserves bracketed IPv6 CIDR prefixes, hardens CSV/JA4/ClientHints/rate-limit bounds and malformed tar sizes", async () => {
+    const { CidrRadixTrie } = await import("../src/lib/engine/cidr-trie");
+    const trie = new CidrRadixTrie();
+    expect(trie.insert("[2001:db8::]/32", "datacenter")).toBe(true);
+    expect(trie.lookup("2001:db8::abcd").has("datacenter")).toBe(true);
+    expect(trie.insert("[2001:4860:4860::8888]:443", "vpn")).toBe(true);
+    expect(trie.lookup("2001:4860:4860::8888").has("vpn")).toBe(true);
+    expect(trie.insert("[2001:db8::", "proxy")).toBe(false);
+
+    const { sanitizeCsvCell } = await import("../src/lib/security");
+    expect(sanitizeCsvCell(" =1+1")).toBe("' =1+1");
+    expect(sanitizeCsvCell(" =SUM(1,2)")).toBe(`"' =SUM(1,2)"`);
+
+    const { resolveOrSynthesizeJa4, parseDetailedUserAgent } = await import(
+      "../src/lib/engine/network"
+    );
+    const badJa4Headers = new Headers({
+      "x-ja4-fingerprint": "invalid ja4 <script>",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0",
+    });
+    const ja4 = resolveOrSynthesizeJa4(badJa4Headers);
+    expect(ja4.startsWith("t13d1516")).toBe(true);
+
+    const parsedUa = parseDetailedUserAgent(
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+      new Headers({ "sec-ch-ua-platform-version": '"0.0.0"' })
+    );
+    expect(parsedUa.os).toBe("Windows");
+    expect(parsedUa.osVersion).toBe("10");
+
+    const { checkSlidingWindowRateLimit } = await import("../src/lib/engine/redis");
+    const rl = await checkSlidingWindowRateLimit({
+      key: `cycle106:${Date.now()}`,
+      windowSeconds: -10,
+      maxRequests: 0,
+    });
+    expect(rl.allowed).toBe(true);
+    expect(rl.remaining).toBe(0);
+
+    const zlib = await import("node:zlib");
+    const { extractMmdbFromTarGzBuffer } = await import("../src/lib/engine/geoip");
+    const badHeader = Buffer.alloc(1024, 0);
+    badHeader.write("GeoLite2-City.mmdb", 0, "utf8");
+    badHeader.write("999zzzz", 124, "utf8");
+    const gz = zlib.gzipSync(badHeader);
+    expect(extractMmdbFromTarGzBuffer(gz)).toBeNull();
+  });
 });
 

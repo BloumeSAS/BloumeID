@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -100,8 +101,12 @@ export function extractMmdbFromTarGzBuffer(tarGzBuffer: Buffer): Buffer | null {
         .toString("utf8")
         .replace(/\0.*$/, "")
         .trim();
-      const parsedSize = parseInt(sizeOctal, 8);
-      const fileSize = Number.isFinite(parsedSize) && parsedSize >= 0 ? parsedSize : 0;
+      const parsedSize =
+        sizeOctal === "" ? 0 : /^[0-7]+$/.test(sizeOctal) ? parseInt(sizeOctal, 8) : -1;
+      if (!Number.isSafeInteger(parsedSize) || parsedSize < 0) {
+        break;
+      }
+      const fileSize = parsedSize;
       const dataStart = offset + 512;
       const blocks = Math.ceil(fileSize / 512);
       const nextOffset = dataStart + blocks * 512;
@@ -180,7 +185,10 @@ async function runDownloadAndUpdateGeoLite2(options?: {
     mirrorUrls: string[]
   ): Promise<boolean> => {
     const targetPath = path.join(dir, `${edition}.mmdb`);
-    const tempPath = path.join(dir, `${edition}.mmdb.tmp.${process.pid}.${Date.now()}`);
+    const tempPath = path.join(
+      dir,
+      `${edition}.mmdb.tmp.${process.pid}.${crypto.randomUUID().slice(0, 8)}`
+    );
 
     if (mode === "official_maxmind") {
       const controller = new AbortController();
