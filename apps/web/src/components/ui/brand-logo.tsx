@@ -39,6 +39,7 @@ export function BrandLogo({
         alt={dict.common.brandName}
         width={px}
         height={px}
+        decoding="async"
         draggable={false}
         className="shrink-0 rounded-lg object-contain select-none shadow-sm"
         style={{ width: px, height: px }}
@@ -49,7 +50,7 @@ export function BrandLogo({
             {dict.common.brandName}
           </span>
           {showVersion ? (
-            <Badge variant="outline" className="shrink-0 font-mono text-[10px]">
+            <Badge variant="outline" className="shrink-0 font-mono text-[10px] tabular-nums">
               {APP_VERSION_TAG}
             </Badge>
           ) : null}

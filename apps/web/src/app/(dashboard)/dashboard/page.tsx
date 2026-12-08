@@ -890,8 +890,16 @@ export default function DashboardPage() {
                 {(metrics?.recentHighRiskEvents ?? []).map((evt) => (
                   <TableRow
                     key={evt.publicId}
+                    tabIndex={0}
+                    aria-selected={selectedEvent?.publicId === evt.publicId}
                     onClick={() => setSelectedEvent(evt)}
-                    className="cursor-pointer"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedEvent(evt);
+                      }
+                    }}
+                    className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   >
                     <TableCell>
                       <CopyableMono

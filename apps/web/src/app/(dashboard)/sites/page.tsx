@@ -737,7 +737,13 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
 
             <div className="space-y-1">
               <Label>{dict.sites.allowedDomains}</Label>
-              <Input value={editDomains} onChange={(e) => setEditDomains(e.target.value)} required />
+              <Input
+                autoComplete="off"
+                spellCheck={false}
+                value={editDomains}
+                onChange={(e) => setEditDomains(e.target.value)}
+                required
+              />
             </div>
 
             <div className="space-y-1">
@@ -746,6 +752,9 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
               </Label>
               <div className="flex flex-wrap gap-2">
                 <Input
+                  type="url"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={editWebhook}
                   onChange={(e) => setEditWebhook(e.target.value)}
                   placeholder={dict.sites.webhookUrlPlaceholder}
@@ -796,7 +805,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
               ))}
             </div>
 
-            <div className="flex flex-wrap justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:flex-wrap sm:justify-end">
               <Button type="button" variant="ghost" onClick={closeConfigModal}>
                 {dict.common.cancel}
               </Button>
@@ -814,7 +823,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
         description={deleteModalSite?.name ?? ""}
         closeLabel={dict.common.close}
       >
-        <div className="flex flex-wrap justify-end gap-2 pt-2">
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:flex-wrap sm:justify-end">
           <Button type="button" variant="ghost" onClick={() => setDeleteModalSite(null)}>
             {dict.common.cancel}
           </Button>

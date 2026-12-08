@@ -71,10 +71,10 @@ export function InteractiveWorldMap({
         <div className="pointer-events-none absolute left-3 top-3 z-20 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 rounded-lg border border-border bg-card/95 px-3 py-1.5 text-xs shadow-lg backdrop-blur-md">
           <CountryFlag code={hovered.id} />
           <span className="font-semibold text-foreground">{hovered.name}</span>
-          <span className="font-mono font-bold text-primary">
+          <span className="font-mono font-bold tabular-nums text-primary">
             {hovered.count.toLocaleString()}
           </span>
-          <span className="font-mono text-muted-foreground">({hovered.share}%)</span>
+          <span className="font-mono tabular-nums text-muted-foreground">({hovered.share}%)</span>
         </div>
       ) : null}
 
@@ -105,7 +105,7 @@ export function InteractiveWorldMap({
                 strokeWidth={hasTraffic ? "0.8" : "0.5"}
                 tabIndex={0}
                 aria-label={`${countryLabel}: ${nextPoint.count}`}
-                className="cursor-pointer transition-colors duration-150 focus:outline-none"
+                className="cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary focus:outline-none"
                 onMouseEnter={() => setHovered(nextPoint)}
                 onMouseLeave={() => setHovered(null)}
                 onFocus={() => setHovered(nextPoint)}

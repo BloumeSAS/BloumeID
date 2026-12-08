@@ -292,7 +292,7 @@ const res = await client.get({ tag: "checkout" });`;
             </Badge>
           </div>
 
-          <nav className="hidden items-center gap-6 text-xs font-medium text-muted-foreground lg:flex">
+          <nav aria-label={dict.common.brandName} className="hidden items-center gap-6 text-xs font-medium text-muted-foreground lg:flex">
             <a href="#preview" className="transition-colors hover:text-foreground">
               {dict.landing.navPreview}
             </a>
@@ -381,8 +381,9 @@ const res = await client.get({ tag: "checkout" });`;
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
+                aria-pressed={cmdCopied}
                 onClick={() => void copySnippet("pnpm add @bloume/id", "cmd")}
-                className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-border bg-card/80 px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+                className="inline-flex max-w-full cursor-pointer flex-wrap items-center gap-2 rounded-lg border border-border bg-card/80 px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="text-primary">$</span>
                 <span>pnpm add @bloume/id</span>
@@ -1017,6 +1018,7 @@ const res = await client.get({ tag: "checkout" });`;
               src={SPONSORS_SVG_URL}
               alt={dict.landing.sponsorsImageAlt}
               loading="lazy"
+              decoding="async"
               className="mx-auto w-full max-w-[800px] rounded-xl border border-border/60 bg-card/60 p-2"
             />
           </a>

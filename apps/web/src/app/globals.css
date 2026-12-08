@@ -131,6 +131,13 @@
     @apply bg-background text-foreground antialiased selection:bg-primary/30 selection:text-primary-foreground;
     letter-spacing: var(--tracking-normal);
   }
+  button,
+  a,
+  select,
+  [role="tab"],
+  [role="button"] {
+    touch-action: manipulation;
+  }
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

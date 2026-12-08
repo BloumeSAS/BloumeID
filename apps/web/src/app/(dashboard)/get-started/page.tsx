@@ -224,13 +224,20 @@ if (verified.dangerLevel >= 3 || verified.flags.isBot) {
             </Button>
 
             {testError ? (
-              <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
+              <div
+                role="alert"
+                className="break-words rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
+              >
                 {testError}
               </div>
             ) : null}
 
             {testResult ? (
-              <div className="space-y-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+              <div
+                role="status"
+                aria-live="polite"
+                className="space-y-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4"
+              >
                 <div className="flex items-center gap-2 text-xs font-semibold text-emerald-500">
                   <CheckCircle2 className="h-4 w-4" />
                   <span>{dict.getStarted.testSuccess}</span>
@@ -258,11 +265,11 @@ if (verified.dangerLevel >= 3 || verified.flags.isBot) {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <Badge variant="success">{testResult.info.collectorCount} signals</Badge>
-                  <Badge variant="outline" className="font-mono">
+                  <Badge variant="success" className="tabular-nums">{testResult.info.collectorCount} signals</Badge>
+                  <Badge variant="outline" className="font-mono tabular-nums">
                     {testResult.info.durationMs} ms
                   </Badge>
-                  <Badge variant="outline" className="font-mono">
+                  <Badge variant="outline" className="font-mono tabular-nums">
                     Danger: {testResult.info.dangerLevel}/5
                   </Badge>
                 </div>
