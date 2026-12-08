@@ -5,6 +5,7 @@ import { paginateArray, parsePaginationParams } from "@/lib/pagination";
 import { NO_STORE_HEADERS, parseSafeJsonBody, safeParseRequestUrl } from "@/lib/security";
 import {
   createSecurityRule,
+  DatabaseUnavailableError,
   deleteSecurityRule,
   listSecurityRules,
   listSites,
@@ -64,22 +65,29 @@ export async function GET(request: Request): Promise<NextResponse> {
   if (!url) {
     return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
   }
-  const parsedSite = SiteIdFilterSchema.safeParse(url.searchParams.get("siteId") ?? "all");
+  const parsedSite = SiteIdFilterSchema.safeParse((url.searchParams.get("siteId") ?? "all").trim());
   if (!parsedSite.success) {
     return NextResponse.json(
       { error: "Invalid siteId parameter" },
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
-  const allRules = await listSecurityRules(parsedSite.data);
-  const { page, pageSize, hasExplicitPage } = parsePaginationParams(url.searchParams, 15);
-  const paginated = hasExplicitPage
-    ? paginateArray(allRules, page, pageSize)
-    : { items: allRules, pagination: paginateArray(allRules, 1, Math.max(15, allRules.length)).pagination };
-  return NextResponse.json(
-    { items: paginated.items, rules: paginated.items, pagination: paginated.pagination },
-    { status: 200, headers: NO_STORE_HEADERS }
-  );
+  try {
+    const allRules = await listSecurityRules(parsedSite.data);
+    const { page, pageSize, hasExplicitPage } = parsePaginationParams(url.searchParams, 15);
+    const paginated = hasExplicitPage
+      ? paginateArray(allRules, page, pageSize)
+      : { items: allRules, pagination: paginateArray(allRules, 1, Math.max(15, allRules.length)).pagination };
+    return NextResponse.json(
+      { items: paginated.items, rules: paginated.items, pagination: paginated.pagination },
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({ error: "Unable to load rules" }, { status: 500, headers: NO_STORE_HEADERS });
+  }
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -100,17 +108,24 @@ export async function POST(request: Request): Promise<NextResponse> {
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
-  if (parsed.data.sitePublicId) {
-    const sites = await listSites();
-    if (!sites.some((s) => s.publicId === parsed.data.sitePublicId)) {
-      return NextResponse.json(
-        { error: "Target site not found" },
-        { status: 404, headers: NO_STORE_HEADERS }
-      );
+  try {
+    if (parsed.data.sitePublicId) {
+      const sites = await listSites();
+      if (!sites.some((s) => s.publicId === parsed.data.sitePublicId)) {
+        return NextResponse.json(
+          { error: "Target site not found" },
+          { status: 404, headers: NO_STORE_HEADERS }
+        );
+      }
     }
+    const rule = await createSecurityRule(parsed.data);
+    return NextResponse.json({ rule }, { status: 201, headers: NO_STORE_HEADERS });
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({ error: "Unable to create rule" }, { status: 500, headers: NO_STORE_HEADERS });
   }
-  const rule = await createSecurityRule(parsed.data);
-  return NextResponse.json({ rule }, { status: 201, headers: NO_STORE_HEADERS });
 }
 
 export async function PATCH(request: Request): Promise<NextResponse> {
@@ -131,14 +146,21 @@ export async function PATCH(request: Request): Promise<NextResponse> {
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
-  const updated = await updateSecurityRule(parsed.data.publicId, parsed.data);
-  if (!updated) {
-    return NextResponse.json(
-      { error: "Rule not found" },
-      { status: 404, headers: NO_STORE_HEADERS }
-    );
+  try {
+    const updated = await updateSecurityRule(parsed.data.publicId, parsed.data);
+    if (!updated) {
+      return NextResponse.json(
+        { error: "Rule not found" },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
+    }
+    return NextResponse.json({ rule: updated }, { status: 200, headers: NO_STORE_HEADERS });
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({ error: "Unable to update rule" }, { status: 500, headers: NO_STORE_HEADERS });
   }
-  return NextResponse.json({ rule: updated }, { status: 200, headers: NO_STORE_HEADERS });
 }
 
 export async function DELETE(request: Request): Promise<NextResponse> {
@@ -149,14 +171,21 @@ export async function DELETE(request: Request): Promise<NextResponse> {
   if (!url) {
     return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
   }
-  const parsedId = RuleIdSchema.safeParse(url.searchParams.get("publicId") ?? "");
+  const parsedId = RuleIdSchema.safeParse((url.searchParams.get("publicId") ?? "").trim());
   if (!parsedId.success) {
     return NextResponse.json(
       { error: "Invalid rule publicId" },
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
-  const deleted = await deleteSecurityRule(parsedId.data);
-  return NextResponse.json({ deleted }, { status: deleted ? 200 : 404, headers: NO_STORE_HEADERS });
+  try {
+    const deleted = await deleteSecurityRule(parsedId.data);
+    return NextResponse.json({ deleted }, { status: deleted ? 200 : 404, headers: NO_STORE_HEADERS });
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({ error: "Unable to delete rule" }, { status: 500, headers: NO_STORE_HEADERS });
+  }
 }
 

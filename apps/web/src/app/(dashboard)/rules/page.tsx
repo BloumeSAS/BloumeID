@@ -221,7 +221,7 @@ export default function SecurityRulesPage() {
           <p className="text-xs text-muted-foreground sm:text-sm">{dict.rules.subtitle}</p>
         </div>
         <Button onClick={() => setCreateOpen(true)} data-testid="open-create-rule-btn">
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4" aria-hidden="true" />
           <span>{dict.rules.createRule}</span>
         </Button>
       </div>
@@ -230,7 +230,7 @@ export default function SecurityRulesPage() {
       <Card className="border-primary/25 bg-primary/5">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-primary" />
+            <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
             <CardTitle className="text-sm">{dict.rules.templatesTitle}</CardTitle>
           </div>
         </CardHeader>
@@ -387,6 +387,7 @@ export default function SecurityRulesPage() {
             <Input
               id="rule-priority"
               type="number"
+              inputMode="numeric"
               min={1}
               max={1000}
               value={priority}
@@ -410,7 +411,7 @@ export default function SecurityRulesPage() {
               </select>
             </div>
             <Button type="submit" data-testid="create-rule-btn" disabled={savingRule}>
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" aria-hidden="true" />
               <span>{dict.common.create}</span>
             </Button>
           </div>
@@ -422,7 +423,7 @@ export default function SecurityRulesPage() {
         <Card className="min-w-0 border-border bg-card lg:col-span-5">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
-              <Play className="h-4 w-4 text-emerald-500" />
+              <Play className="h-4 w-4 text-emerald-500" aria-hidden="true" />
               <CardTitle className="text-base">{dict.rules.sandboxTitle}</CardTitle>
             </div>
             <CardDescription className="text-xs">{dict.rules.sandboxSubtitle}</CardDescription>
@@ -436,6 +437,7 @@ export default function SecurityRulesPage() {
                 <Input
                   id="sim-danger"
                   type="number"
+                  inputMode="numeric"
                   min={0}
                   max={5}
                   value={simDanger}
@@ -454,7 +456,7 @@ export default function SecurityRulesPage() {
                   id="sim-country"
                   value={simCountry}
                   onChange={(e) => setSimCountry(e.target.value.toUpperCase())}
-                  className="h-8 font-mono text-xs"
+                  className="h-8 font-mono text-base sm:text-xs"
                 />
               </div>
               <div className="space-y-1">
@@ -464,9 +466,10 @@ export default function SecurityRulesPage() {
                 <Input
                   id="sim-asn"
                   type="number"
+                  inputMode="numeric"
                   value={simAsn}
                   onChange={(e) => setSimAsn(Number(e.target.value))}
-                  className="h-8 font-mono text-xs"
+                  className="h-8 font-mono text-base sm:text-xs"
                 />
               </div>
             </div>
@@ -491,7 +494,11 @@ export default function SecurityRulesPage() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/35 bg-primary/10 px-4 py-3">
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/35 bg-primary/10 px-4 py-3"
+            >
               <div>
                 <p className="text-[11px] font-medium text-muted-foreground">
                   {dict.rules.sandboxVerdict}
@@ -529,7 +536,7 @@ export default function SecurityRulesPage() {
             <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
               <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                   <span className="truncate font-semibold">{rule.name}</span>
                   <CopyableMono
                     value={rule.publicId}
@@ -583,7 +590,7 @@ export default function SecurityRulesPage() {
                   title={dict.common.delete}
                   onClick={() => handleDelete(rule.publicId)}
                 >
-                  <Trash2 className="h-4 w-4 text-destructive" />
+                  <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                 </Button>
               </div>
             </CardContent>

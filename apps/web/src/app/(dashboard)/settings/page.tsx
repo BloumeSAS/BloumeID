@@ -190,7 +190,7 @@ export default function SettingsPage() {
             onClick={handleDownloadGeoLite2}
             disabled={downloadingGeo}
           >
-            <Globe className="h-4 w-4" />
+            <Globe className="h-4 w-4" aria-hidden="true" />
             <span>
               {downloadingGeo ? dict.settings.geoipDownloading : dict.settings.geoipDownloadNow}
             </span>
@@ -203,7 +203,7 @@ export default function SettingsPage() {
             onClick={handleSyncFeeds}
             disabled={syncing}
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
             <span>{syncing ? dict.settings.syncing : dict.settings.syncNow}</span>
           </Button>
         </div>
@@ -215,7 +215,7 @@ export default function SettingsPage() {
             <CardTitle className="text-base">{dict.settings.trieMemoryTitle}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center gap-3">
-            <Database className="h-6 w-6 shrink-0 text-primary" />
+            <Database className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
             <span className="font-mono text-2xl font-bold tabular-nums sm:text-3xl">
               {(state?.trieTotalCidrs ?? 0).toLocaleString()}
             </span>
@@ -271,6 +271,7 @@ export default function SettingsPage() {
         <CardContent className="space-y-4">
           <form onSubmit={handleLookupIp} className="flex flex-wrap items-center gap-3">
             <Input
+              aria-label={dict.settings.ipTesterPlaceholder}
               value={testIp}
               onChange={(e) => setTestIp(e.target.value)}
               placeholder={dict.settings.ipTesterPlaceholder}
@@ -278,7 +279,7 @@ export default function SettingsPage() {
               required
             />
             <Button type="submit" size="sm" data-testid="ip-tester-btn" disabled={ipLooking}>
-              <Search className="h-4 w-4" />
+              <Search className="h-4 w-4" aria-hidden="true" />
               <span>{dict.settings.ipTesterButton}</span>
             </Button>
           </form>
@@ -346,7 +347,7 @@ export default function SettingsPage() {
           <CardTitle className="text-base">{dict.settings.feedName}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -395,6 +396,7 @@ export default function SettingsPage() {
               <Input
                 id="retention-days"
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={3650}
                 className="w-28 font-mono"
@@ -406,7 +408,7 @@ export default function SettingsPage() {
               />
             </div>
             <Button type="button" variant="destructive" onClick={handlePurge} disabled={purging}>
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
               <span>{dict.settings.purgeButton}</span>
             </Button>
             {lastPurgedCount !== null ? (
@@ -428,7 +430,7 @@ export default function SettingsPage() {
               download
               className={buttonVariants({ variant: "outline" })}
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4" aria-hidden="true" />
               <span>{dict.settings.exportJson}</span>
             </a>
             <a
@@ -436,7 +438,7 @@ export default function SettingsPage() {
               download
               className={buttonVariants({ variant: "outline" })}
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4" aria-hidden="true" />
               <span>{dict.settings.exportCsv}</span>
             </a>
           </CardContent>
