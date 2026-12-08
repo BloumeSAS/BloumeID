@@ -12,6 +12,7 @@ import { downloadAndUpdateGeoLite2, getGeoIpStatus } from "@/lib/engine/geoip";
 import { extractRealClientIp } from "@/lib/engine/network";
 import { checkSlidingWindowRateLimit } from "@/lib/engine/redis";
 import {
+  DatabaseUnavailableError,
   listFingerprintEvents,
   listThreatFeedStatuses,
   listVisitors,
@@ -44,92 +45,102 @@ export async function GET(request: Request): Promise<NextResponse> {
   }
   const exportFormat = parsedUrl.searchParams.get("export");
 
-  if (exportFormat === "json") {
-    const { since } = resolvePeriodRange("30d");
-    const [recentEvents, visitors] = await Promise.all([
-      listFingerprintEvents({ since, limit: 50, includeComponents: true }),
-      listVisitors(),
-    ]);
-    return new NextResponse(
-      JSON.stringify(
+  try {
+    if (exportFormat === "json") {
+      const { since } = resolvePeriodRange("30d");
+      const [recentEvents, visitors] = await Promise.all([
+        listFingerprintEvents({ since, limit: 50, includeComponents: true }),
+        listVisitors(),
+      ]);
+      return new NextResponse(
+        JSON.stringify(
+          {
+            exportedAt: new Date().toISOString(),
+            visitors,
+            recentEvents,
+          },
+          null,
+          2
+        ),
         {
-          exportedAt: new Date().toISOString(),
-          visitors,
-          recentEvents,
-        },
-        null,
-        2
-      ),
-      {
+          status: 200,
+          headers: {
+            ...NO_STORE_HEADERS,
+            "Content-Type": "application/json",
+            "Content-Disposition": 'attachment; filename="bloumeid-export.json"',
+          },
+        }
+      );
+    }
+
+    if (exportFormat === "csv") {
+      const { since } = resolvePeriodRange("30d");
+      const recentEvents = await listFingerprintEvents({
+        since,
+        limit: 100,
+        includeComponents: false,
+      });
+
+      const csvHeader =
+        "requestId,visitorId,siteId,fullHash,hardwareHash,ipAddress,country,asnNumber,dangerLevel,ruleAction,isBot,isSpoofed,isVpn,isTor,createdAt";
+      const csvRows = recentEvents.map((e) =>
+        [
+          e.publicId,
+          e.visitorPublicId,
+          e.sitePublicId,
+          e.fullHash,
+          e.hardwareHash,
+          e.ipAddress,
+          e.country ?? "",
+          e.asnNumber ?? "",
+          e.dangerLevel,
+          e.ruleAction,
+          e.isBot,
+          e.isSpoofed,
+          e.isVpn,
+          e.isTor,
+          e.createdAt,
+        ]
+          .map(sanitizeCsvCell)
+          .join(",")
+      );
+
+      return new NextResponse([csvHeader, ...csvRows].join("\n"), {
         status: 200,
         headers: {
           ...NO_STORE_HEADERS,
-          "Content-Type": "application/json",
-          "Content-Disposition": 'attachment; filename="bloumeid-export.json"',
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": 'attachment; filename="bloumeid-export.csv"',
         },
-      }
-    );
-  }
+      });
+    }
 
-  if (exportFormat === "csv") {
-    const { since } = resolvePeriodRange("30d");
-    const recentEvents = await listFingerprintEvents({
-      since,
-      limit: 100,
-      includeComponents: false,
-    });
+    const feeds = await listThreatFeedStatuses();
+    const geoip = getGeoIpStatus();
+    const rawRetention = Number(process.env.RETENTION_DAYS ?? 90);
+    const retentionDaysDefault =
+      Number.isFinite(rawRetention) && rawRetention >= 1
+        ? Math.min(3650, Math.round(rawRetention))
+        : 90;
 
-    const csvHeader =
-      "requestId,visitorId,siteId,fullHash,hardwareHash,ipAddress,country,asnNumber,dangerLevel,ruleAction,isBot,isSpoofed,isVpn,isTor,createdAt";
-    const csvRows = recentEvents.map((e) =>
-      [
-        e.publicId,
-        e.visitorPublicId,
-        e.sitePublicId,
-        e.fullHash,
-        e.hardwareHash,
-        e.ipAddress,
-        e.country ?? "",
-        e.asnNumber ?? "",
-        e.dangerLevel,
-        e.ruleAction,
-        e.isBot,
-        e.isSpoofed,
-        e.isVpn,
-        e.isTor,
-        e.createdAt,
-      ]
-        .map(sanitizeCsvCell)
-        .join(",")
-    );
-
-    return new NextResponse([csvHeader, ...csvRows].join("\n"), {
-      status: 200,
-      headers: {
-        ...NO_STORE_HEADERS,
-        "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="bloumeid-export.csv"',
+    return NextResponse.json(
+      {
+        trieTotalCidrs: globalThreatTrie.size(),
+        feeds,
+        geoip,
+        retentionDaysDefault,
       },
-    });
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json(
+      { error: "Unable to load settings" },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
-
-  const feeds = await listThreatFeedStatuses();
-  const geoip = getGeoIpStatus();
-  const rawRetention = Number(process.env.RETENTION_DAYS ?? 90);
-  const retentionDaysDefault =
-    Number.isFinite(rawRetention) && rawRetention >= 1
-      ? Math.min(3650, Math.round(rawRetention))
-      : 90;
-
-  return NextResponse.json(
-    {
-      trieTotalCidrs: globalThreatTrie.size(),
-      feeds,
-      geoip,
-      retentionDaysDefault,
-    },
-    { status: 200, headers: NO_STORE_HEADERS }
-  );
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -166,30 +177,40 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  if (parsed.data.action === "sync_feeds") {
-    const syncResult = await syncAllThreatFeeds();
-    return NextResponse.json(syncResult, { status: 200, headers: NO_STORE_HEADERS });
-  }
+  try {
+    if (parsed.data.action === "sync_feeds") {
+      const syncResult = await syncAllThreatFeeds();
+      return NextResponse.json(syncResult, { status: 200, headers: NO_STORE_HEADERS });
+    }
 
-  if (parsed.data.action === "update_geolite2") {
-    const geoResult = await downloadAndUpdateGeoLite2({
-      licenseKey: parsed.data.licenseKey || undefined,
-    });
-    return NextResponse.json(geoResult, { status: 200, headers: NO_STORE_HEADERS });
-  }
+    if (parsed.data.action === "update_geolite2") {
+      const geoResult = await downloadAndUpdateGeoLite2({
+        licenseKey: parsed.data.licenseKey || undefined,
+      });
+      return NextResponse.json(geoResult, { status: 200, headers: NO_STORE_HEADERS });
+    }
 
-  if (parsed.data.action === "lookup_ip") {
-    const normalizedIp = parsed.data.ipAddress.replace(/^::ffff:/i, "");
-    const intel = await evaluateIpThreatIntel(normalizedIp);
+    if (parsed.data.action === "lookup_ip") {
+      const normalizedIp = parsed.data.ipAddress.replace(/^::ffff:/i, "");
+      const intel = await evaluateIpThreatIntel(normalizedIp);
+      return NextResponse.json(
+        {
+          ipAddress: normalizedIp,
+          ...intel,
+        },
+        { status: 200, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const purgedCount = await purgeOldFingerprintEvents(parsed.data.retentionDays);
+    return NextResponse.json({ purgedCount }, { status: 200, headers: NO_STORE_HEADERS });
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
     return NextResponse.json(
-      {
-        ipAddress: normalizedIp,
-        ...intel,
-      },
-      { status: 200, headers: NO_STORE_HEADERS }
+      { error: "Unable to process settings action" },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
-
-  const purgedCount = await purgeOldFingerprintEvents(parsed.data.retentionDays);
-  return NextResponse.json({ purgedCount }, { status: 200, headers: NO_STORE_HEADERS });
 }

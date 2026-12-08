@@ -184,7 +184,7 @@ export default function WebhooksPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <Webhook className="h-5 w-5 text-primary" />
+            <Webhook className="h-5 w-5 text-primary" aria-hidden="true" />
             <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
               {dict.webhooksPage.title}
             </h1>
@@ -373,7 +373,7 @@ export default function WebhooksPage() {
                         disabled={testingSiteId === site.publicId}
                         onClick={() => handleTestWebhook(site.publicId)}
                       >
-                        <Send className="h-3.5 w-3.5 text-primary" />
+                        <Send className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                         <span>{dict.webhooksPage.triggerTest}</span>
                       </Button>
                     ) : null}
@@ -383,7 +383,7 @@ export default function WebhooksPage() {
                       variant="outline"
                       onClick={() => setEditingSite(site)}
                     >
-                      <Settings2 className="h-3.5 w-3.5" />
+                      <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{dict.webhooksPage.title}</span>
                     </Button>
                   </div>
@@ -396,7 +396,7 @@ export default function WebhooksPage() {
         <Card className="min-w-0 lg:col-span-5">
           <CardHeader>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-emerald-500" />
+              <ShieldCheck className="h-4 w-4 text-emerald-500" aria-hidden="true" />
               <CardTitle className="text-base">{dict.webhooksPage.eventPayloadTitle}</CardTitle>
             </div>
           </CardHeader>
@@ -435,7 +435,7 @@ export default function WebhooksPage() {
         <CardHeader>
           <CardTitle className="text-base">{dict.webhooksPage.deliveriesTitle}</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto overscroll-x-contain">
           <Table>
             <TableHeader>
               <TableRow>
@@ -466,7 +466,7 @@ export default function WebhooksPage() {
                     <TableCell>
                       <Badge
                         variant={wh.delivered ? "success" : "destructive"}
-                        className="font-mono"
+                        className="font-mono tabular-nums"
                       >
                         {wh.statusCode ?? "ERR"}
                       </Badge>
@@ -511,6 +511,9 @@ export default function WebhooksPage() {
               </Label>
               <Input
                 id="modal-wh-url"
+                type="url"
+                autoComplete="off"
+                spellCheck={false}
                 value={urlDrafts[editingSite.publicId] ?? ""}
                 onChange={(e) =>
                   setUrlDrafts((prev) => ({
@@ -519,7 +522,7 @@ export default function WebhooksPage() {
                   }))
                 }
                 placeholder={dict.sites.webhookUrlPlaceholder}
-                className="font-mono text-xs"
+                className="font-mono text-base sm:text-xs"
               />
             </div>
 
@@ -528,6 +531,7 @@ export default function WebhooksPage() {
               <Input
                 id="modal-wh-th"
                 type="number"
+                inputMode="numeric"
                 min={0}
                 max={5}
                 value={thresholdDrafts[editingSite.publicId] ?? editingSite.riskThreshold}
@@ -539,7 +543,7 @@ export default function WebhooksPage() {
                     [editingSite.publicId]: safeVal,
                   }));
                 }}
-                className="font-mono text-xs"
+                className="font-mono text-base sm:text-xs"
               />
             </div>
 
@@ -554,7 +558,7 @@ export default function WebhooksPage() {
                   copiedLabel={dict.common.copied}
                 />
               ) : (
-                <code className="block rounded-md border border-border bg-secondary/40 px-2.5 py-1.5 font-mono text-xs text-muted-foreground">
+                <code className="block break-all rounded-md border border-border bg-secondary/40 px-2.5 py-1.5 font-mono text-xs text-muted-foreground">
                   {dict.common.none}
                 </code>
               )}
@@ -569,7 +573,7 @@ export default function WebhooksPage() {
                   disabled={savingSiteId === editingSite.publicId}
                   onClick={() => handleSaveWebhook(editingSite.publicId, true)}
                 >
-                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  <Trash2 className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />
                   <span>{dict.webhooksPage.disableWebhook}</span>
                 </Button>
               ) : null}
@@ -579,7 +583,7 @@ export default function WebhooksPage() {
                 disabled={savingSiteId === editingSite.publicId}
                 onClick={() => handleSaveWebhook(editingSite.publicId, false)}
               >
-                <Save className="h-3.5 w-3.5" />
+                <Save className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{dict.webhooksPage.saveWebhook}</span>
               </Button>
             </div>

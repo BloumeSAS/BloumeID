@@ -4,7 +4,7 @@ import { NO_STORE_HEADERS, extractServerApiSecretKey } from "@/lib/security";
 import { z } from "zod";
 import { extractRealClientIp } from "@/lib/engine/network";
 import { checkSlidingWindowRateLimit } from "@/lib/engine/redis";
-import { getEventByPublicId, verifySiteSecretKey } from "@/lib/engine/repository";
+import { DatabaseUnavailableError, getEventByPublicId, verifySiteSecretKey } from "@/lib/engine/repository";
 
 const RequestIdParamSchema = z.string().regex(/^req_[0-9a-zA-Z_]+$/);
 
@@ -38,24 +38,36 @@ export async function GET(
     );
   }
 
-  const site = await verifySiteSecretKey(secretKey);
-  if (!site) {
+  let site: Awaited<ReturnType<typeof verifySiteSecretKey>>;
+  let event: Awaited<ReturnType<typeof getEventByPublicId>>;
+  try {
+    site = await verifySiteSecretKey(secretKey);
+    if (!site) {
+      return NextResponse.json(
+        { error: "Unauthorized secret key" },
+        { status: 401, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const { requestId } = await context.params;
+    const parsedId = RequestIdParamSchema.safeParse(requestId.trim());
+    if (!parsedId.success) {
+      return NextResponse.json(
+        { error: "Invalid requestId format" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    event = await getEventByPublicId(parsedId.data);
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
     return NextResponse.json(
-      { error: "Unauthorized secret key" },
-      { status: 401, headers: NO_STORE_HEADERS }
+      { error: "Unable to load fingerprint event" },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
-
-  const { requestId } = await context.params;
-  const parsedId = RequestIdParamSchema.safeParse(requestId.trim());
-  if (!parsedId.success) {
-    return NextResponse.json(
-      { error: "Invalid requestId format" },
-      { status: 400, headers: NO_STORE_HEADERS }
-    );
-  }
-
-  const event = await getEventByPublicId(parsedId.data);
   if (!event || event.sitePublicId !== site.publicId) {
     return NextResponse.json(
       { error: "Fingerprint event not found" },

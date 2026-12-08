@@ -186,7 +186,11 @@ export default function VisitorsPage() {
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Policy Status Filter Pills */}
-            <div className="inline-flex max-w-full flex-wrap rounded-lg border border-border bg-secondary/30 p-0.5 text-xs">
+            <div
+              role="group"
+              aria-label={dict.visitors.trustStatus}
+              className="inline-flex max-w-full flex-wrap rounded-lg border border-border bg-secondary/30 p-0.5 text-xs"
+            >
               {(
                 [
                   ["all", dict.common.allSites],
@@ -223,7 +227,7 @@ export default function VisitorsPage() {
           </div>
         </CardHeader>
 
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto overscroll-x-contain">
           {viewMode === "table" ? (
             <Table>
               <TableHeader>
@@ -322,7 +326,7 @@ export default function VisitorsPage() {
                           aria-label={dict.visitors.trustVisitor}
                           onClick={() => handleQuickTrust(v.publicId, "trusted")}
                         >
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
                         </Button>
                         <Button
                           type="button"
@@ -332,7 +336,7 @@ export default function VisitorsPage() {
                           aria-label={dict.visitors.blockVisitor}
                           onClick={() => handleQuickTrust(v.publicId, "blocked")}
                         >
-                          <Ban className="h-3.5 w-3.5 text-rose-500" />
+                          <Ban className="h-3.5 w-3.5 text-rose-500" aria-hidden="true" />
                         </Button>
                         <Button
                           type="button"
@@ -342,7 +346,7 @@ export default function VisitorsPage() {
                           aria-label={dict.visitors.resetStatus}
                           onClick={() => handleQuickTrust(v.publicId, "neutral")}
                         >
-                          <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />
+                          <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                         </Button>
                       </div>
                     </TableCell>
@@ -381,7 +385,7 @@ export default function VisitorsPage() {
                               ? "warning"
                               : "success"
                         }
-                        className="shrink-0"
+                        className="shrink-0 tabular-nums"
                       >
                         {v.maxDangerLevel} / 5
                       </Badge>
@@ -433,7 +437,7 @@ export default function VisitorsPage() {
                         aria-label={dict.visitors.trustVisitor}
                         onClick={() => handleQuickTrust(v.publicId, "trusted")}
                       >
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
                       </Button>
                       <Button
                         type="button"
@@ -443,7 +447,7 @@ export default function VisitorsPage() {
                         aria-label={dict.visitors.blockVisitor}
                         onClick={() => handleQuickTrust(v.publicId, "blocked")}
                       >
-                        <Ban className="h-3.5 w-3.5 text-rose-500" />
+                        <Ban className="h-3.5 w-3.5 text-rose-500" aria-hidden="true" />
                       </Button>
                       <Button
                         type="button"
@@ -453,7 +457,7 @@ export default function VisitorsPage() {
                         aria-label={dict.visitors.resetStatus}
                         onClick={() => handleQuickTrust(v.publicId, "neutral")}
                       >
-                        <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />
+                        <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                       </Button>
                     </div>
                   </div>

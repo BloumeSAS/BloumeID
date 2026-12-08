@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { NO_STORE_HEADERS, extractServerApiSecretKey } from "@/lib/security";
 import { checkSlidingWindowRateLimit } from "@/lib/engine/redis";
-import { getVisitorByPublicId, verifySiteSecretKey } from "@/lib/engine/repository";
+import {
+  DatabaseUnavailableError,
+  getVisitorByPublicId,
+  verifySiteSecretKey,
+} from "@/lib/engine/repository";
 
 const VisitorIdParamSchema = z.string().regex(/^vis_[0-9a-zA-Z_]+$/);
 
@@ -18,36 +22,48 @@ export async function GET(
     );
   }
 
-  const site = await verifySiteSecretKey(secretKey);
-  if (!site) {
+  let site: Awaited<ReturnType<typeof verifySiteSecretKey>>;
+  let data: Awaited<ReturnType<typeof getVisitorByPublicId>>;
+  try {
+    site = await verifySiteSecretKey(secretKey);
+    if (!site) {
+      return NextResponse.json(
+        { error: "Unauthorized secret key" },
+        { status: 401, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const rl = await checkSlidingWindowRateLimit({
+      key: `server_api:visitor:${site.publicId}`,
+      windowSeconds: 60,
+      maxRequests: 240,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Rate limit exceeded" },
+        { status: 429, headers: { ...NO_STORE_HEADERS, "Retry-After": "60" } }
+      );
+    }
+
+    const { visitorId } = await context.params;
+    const parsedId = VisitorIdParamSchema.safeParse(visitorId.trim());
+    if (!parsedId.success) {
+      return NextResponse.json(
+        { error: "Invalid visitorId format" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    data = await getVisitorByPublicId(parsedId.data, { includeEventComponents: false });
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
     return NextResponse.json(
-      { error: "Unauthorized secret key" },
-      { status: 401, headers: NO_STORE_HEADERS }
+      { error: "Unable to load visitor" },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
-
-  const rl = await checkSlidingWindowRateLimit({
-    key: `server_api:visitor:${site.publicId}`,
-    windowSeconds: 60,
-    maxRequests: 240,
-  });
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Rate limit exceeded" },
-      { status: 429, headers: NO_STORE_HEADERS }
-    );
-  }
-
-  const { visitorId } = await context.params;
-  const parsedId = VisitorIdParamSchema.safeParse(visitorId.trim());
-  if (!parsedId.success) {
-    return NextResponse.json(
-      { error: "Invalid visitorId format" },
-      { status: 400, headers: NO_STORE_HEADERS }
-    );
-  }
-
-  const data = await getVisitorByPublicId(parsedId.data, { includeEventComponents: false });
   if (!data || data.visitor.sitePublicId !== site.publicId) {
     return NextResponse.json(
       { error: "Visitor not found" },

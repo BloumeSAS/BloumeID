@@ -1515,5 +1515,34 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     expect(eventsRes.status).toBe(200);
     expect(eventsRes.headers.get("Cache-Control")).toBe("no-store");
   });
+
+  it("Cycle 109: rejects >256-char public API keys cleanly before DB lookup and enforces no-origin preflight rules", async () => {
+    const { OPTIONS: fpOPTIONS, POST: fpPOST } = await import("../src/app/api/v1/fingerprint/route");
+
+    const hugePubKey = `bid_pub_${"a".repeat(300)}`;
+    const res = await fpPOST(
+      new Request("http://localhost:3000/api/v1/fingerprint", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-BloumeID-Key": hugePubKey,
+          Origin: "https://example.com",
+        },
+        body: "{}",
+      })
+    );
+    expect(res.status).toBe(401);
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBeNull();
+    expect(res.headers.get("Vary")).toBe("Origin");
+
+    const optNull = await fpOPTIONS(
+      new Request("http://localhost:3000/api/v1/fingerprint", {
+        method: "OPTIONS",
+        headers: { Origin: "null" },
+      })
+    );
+    expect(optNull.status).toBe(204);
+    expect(optNull.headers.get("Access-Control-Allow-Origin")).toBeNull();
+  });
 });
 
