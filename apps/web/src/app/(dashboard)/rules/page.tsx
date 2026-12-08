@@ -33,6 +33,7 @@ export default function SecurityRulesPage() {
   const [operator, setOperator] = React.useState<RuleConditionOperator>("eq");
   const [valueStr, setValueStr] = React.useState("true");
   const [priority, setPriority] = React.useState(25);
+  const [savingRule, setSavingRule] = React.useState(false);
 
   // Live Rule Simulator Sandbox State
   const [simDanger, setSimDanger] = React.useState(4);
@@ -71,6 +72,7 @@ export default function SecurityRulesPage() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingRule) return;
     const trimmedName = name.trim();
     if (!trimmedName) return;
     const parsedVal: string | number | boolean =
@@ -83,6 +85,7 @@ export default function SecurityRulesPage() {
             : valueStr;
 
     const safePriority = Number.isFinite(priority) ? Math.max(1, Math.min(1000, Math.round(priority))) : 25;
+    setSavingRule(true);
     try {
       const res = await fetch("/api/admin/rules", {
         method: "POST",
@@ -103,6 +106,8 @@ export default function SecurityRulesPage() {
       }
     } catch {
       // Ignore transient network errors on rule creation
+    } finally {
+      setSavingRule(false);
     }
   };
 
@@ -114,6 +119,8 @@ export default function SecurityRulesPage() {
     operator: RuleConditionOperator;
     value: string | number | boolean;
   }) => {
+    if (savingRule) return;
+    setSavingRule(true);
     try {
       const res = await fetch("/api/admin/rules", {
         method: "POST",
@@ -131,6 +138,8 @@ export default function SecurityRulesPage() {
       }
     } catch {
       // Ignore transient network errors on template creation
+    } finally {
+      setSavingRule(false);
     }
   };
 

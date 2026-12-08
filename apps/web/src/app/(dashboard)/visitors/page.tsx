@@ -26,6 +26,7 @@ export default function VisitorsPage() {
   const { dict, refreshTick, selectedSiteId, timeRange } = useI18n();
   const [visitors, setVisitors] = React.useState<PublicVisitorDTO[]>([]);
   const [query, setQuery] = React.useState("");
+  const [debouncedQuery, setDebouncedQuery] = React.useState("");
   const [onlyHighRisk, setOnlyHighRisk] = React.useState(false);
   const [policyFilter, setPolicyFilter] = React.useState<"all" | VisitorTrustStatus>("all");
   const [viewMode, setViewMode] = React.useState<"table" | "grid">("table");
@@ -56,7 +57,7 @@ export default function VisitorsPage() {
         page: String(page),
         pageSize: String(pageSize),
       });
-      if (query) params.set("q", query);
+      if (debouncedQuery) params.set("q", debouncedQuery);
       if (onlyHighRisk) params.set("highRisk", "true");
       const res = await fetch(`/api/admin/visitors?${params.toString()}`, {
         signal: controller.signal,
@@ -76,9 +77,14 @@ export default function VisitorsPage() {
         setIsLoading(false);
       }
     }
-  }, [selectedSiteId, timeRange, policyFilter, query, onlyHighRisk, page, pageSize]);
+  }, [selectedSiteId, timeRange, policyFilter, debouncedQuery, onlyHighRisk, page, pageSize]);
 
-  const visitorsFilterKey = `${selectedSiteId}|${timeRange}|${policyFilter}|${query}|${onlyHighRisk}`;
+  React.useEffect(() => {
+    const id = setTimeout(() => setDebouncedQuery(query), 250);
+    return () => clearTimeout(id);
+  }, [query]);
+
+  const visitorsFilterKey = `${selectedSiteId}|${timeRange}|${policyFilter}|${debouncedQuery}|${onlyHighRisk}`;
   const prevVisitorsFilterKeyRef = React.useRef(visitorsFilterKey);
 
   React.useEffect(() => {
@@ -299,6 +305,7 @@ export default function VisitorsPage() {
                           variant="ghost"
                           size="sm"
                           title={dict.visitors.trustVisitor}
+                          aria-label={dict.visitors.trustVisitor}
                           onClick={() => handleQuickTrust(v.publicId, "trusted")}
                         >
                           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
@@ -308,6 +315,7 @@ export default function VisitorsPage() {
                           variant="ghost"
                           size="sm"
                           title={dict.visitors.blockVisitor}
+                          aria-label={dict.visitors.blockVisitor}
                           onClick={() => handleQuickTrust(v.publicId, "blocked")}
                         >
                           <Ban className="h-3.5 w-3.5 text-rose-500" />
@@ -317,6 +325,7 @@ export default function VisitorsPage() {
                           variant="ghost"
                           size="sm"
                           title={dict.visitors.resetStatus}
+                          aria-label={dict.visitors.resetStatus}
                           onClick={() => handleQuickTrust(v.publicId, "neutral")}
                         >
                           <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />
@@ -342,7 +351,7 @@ export default function VisitorsPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Link
                         href={`/visitors/${v.publicId}`}
-                        className="text-primary hover:underline"
+                        className="min-w-0 text-primary hover:underline"
                       >
                         <CopyableMono
                           value={v.publicId}
@@ -358,12 +367,13 @@ export default function VisitorsPage() {
                               ? "warning"
                               : "success"
                         }
+                        className="shrink-0"
                       >
                         {v.maxDangerLevel} / 5
                       </Badge>
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] text-muted-foreground">
                         {dict.visitors.hardwareHash}
                       </p>
@@ -406,6 +416,7 @@ export default function VisitorsPage() {
                         variant="outline"
                         size="sm"
                         title={dict.visitors.trustVisitor}
+                        aria-label={dict.visitors.trustVisitor}
                         onClick={() => handleQuickTrust(v.publicId, "trusted")}
                       >
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
@@ -415,6 +426,7 @@ export default function VisitorsPage() {
                         variant="outline"
                         size="sm"
                         title={dict.visitors.blockVisitor}
+                        aria-label={dict.visitors.blockVisitor}
                         onClick={() => handleQuickTrust(v.publicId, "blocked")}
                       >
                         <Ban className="h-3.5 w-3.5 text-rose-500" />
@@ -424,6 +436,7 @@ export default function VisitorsPage() {
                         variant="outline"
                         size="sm"
                         title={dict.visitors.resetStatus}
+                        aria-label={dict.visitors.resetStatus}
                         onClick={() => handleQuickTrust(v.publicId, "neutral")}
                       >
                         <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />

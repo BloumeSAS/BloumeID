@@ -36,8 +36,14 @@ export async function GET(request: Request): Promise<NextResponse> {
   }
 
   ensureDefaultTrieSeeded();
-  const url = new URL(request.url);
-  const exportFormat = url.searchParams.get("export");
+  let exportFormat: string | null = null;
+  if (request.url.includes("?")) {
+    try {
+      exportFormat = new URL(request.url).searchParams.get("export");
+    } catch {
+      return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
+    }
+  }
 
   if (exportFormat === "json") {
     const { since } = resolvePeriodRange("30d");

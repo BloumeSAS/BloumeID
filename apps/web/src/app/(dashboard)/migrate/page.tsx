@@ -152,7 +152,7 @@ ${webhookSection}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-5">
+        <Card className="min-w-0 lg:col-span-5">
           <CardHeader>
             <CardTitle className="text-base">{dict.common.viewConfig}</CardTitle>
             <CardDescription>{dict.migratePage.subtitle}</CardDescription>
@@ -274,7 +274,7 @@ ${webhookSection}
           </CardContent>
         </Card>
 
-        <Card className="border-primary/30 lg:col-span-7">
+        <Card className="min-w-0 border-primary/30 lg:col-span-7">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <CardTitle className="text-base">{dict.migratePage.promptTitle}</CardTitle>
@@ -288,7 +288,7 @@ ${webhookSection}
             </Button>
           </CardHeader>
           <CardContent>
-            <pre className="max-h-[540px] overflow-auto whitespace-pre-wrap rounded-xl border border-border bg-secondary/30 p-4 font-mono text-xs leading-relaxed text-foreground">
+            <pre className="max-h-[540px] max-w-full overflow-auto whitespace-pre-wrap break-all rounded-xl border border-border bg-secondary/30 p-3 font-mono text-[11px] leading-relaxed text-foreground sm:break-normal sm:p-4 sm:text-xs">
               {generatedPrompt}
             </pre>
           </CardContent>

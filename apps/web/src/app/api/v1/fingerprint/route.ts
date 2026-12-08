@@ -103,10 +103,15 @@ export async function OPTIONS(request: Request): Promise<NextResponse> {
 export async function POST(request: Request): Promise<NextResponse> {
   const origin = request.headers.get("origin");
 
-  const apiKey =
-    request.headers.get("x-bloumeid-key") ??
-    new URL(request.url).searchParams.get("apiKey") ??
-    "";
+  let queryApiKey: string | null = null;
+  if (request.url.includes("?")) {
+    try {
+      queryApiKey = new URL(request.url).searchParams.get("apiKey");
+    } catch {
+      queryApiKey = null;
+    }
+  }
+  const apiKey = request.headers.get("x-bloumeid-key") ?? queryApiKey ?? "";
 
   if (!apiKey || !apiKey.startsWith("bid_pub_")) {
     return NextResponse.json(

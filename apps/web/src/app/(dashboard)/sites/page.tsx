@@ -35,6 +35,9 @@ export default function SitesPage() {
   const { dict, refreshTick, selectedSiteId, triggerManualRefresh } = useI18n();
   const [sites, setSites] = React.useState<PublicSiteDTO[]>([]);
   const [query, setQuery] = React.useState("");
+  const [debouncedQuery, setDebouncedQuery] = React.useState("");
+  const [savingSite, setSavingSite] = React.useState(false);
+  const [deletingSite, setDeletingSite] = React.useState(false);
   const [statusFilter, setStatusFilter] = React.useState<"all" | "active" | "paused">("all");
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(9);
@@ -96,20 +99,25 @@ export default function SitesPage() {
     return () => controller.abort();
   }, [loadSites, refreshTick]);
 
+  React.useEffect(() => {
+    const id = setTimeout(() => setDebouncedQuery(query), 200);
+    return () => clearTimeout(id);
+  }, [query]);
+
   const filteredSites = React.useMemo(() => {
     return sites.filter((s) => {
       if (selectedSiteId !== "all" && s.publicId !== selectedSiteId) return false;
       if (statusFilter === "active" && !s.isActive) return false;
       if (statusFilter === "paused" && s.isActive) return false;
-      if (!query.trim()) return true;
-      const q = query.toLowerCase();
+      if (!debouncedQuery.trim()) return true;
+      const q = debouncedQuery.toLowerCase();
       return (
         s.name.toLowerCase().includes(q) ||
         s.publicKey.toLowerCase().includes(q) ||
         s.domains.some((d) => d.toLowerCase().includes(q))
       );
     });
-  }, [sites, query, statusFilter, selectedSiteId]);
+  }, [sites, debouncedQuery, statusFilter, selectedSiteId]);
 
   const scopedSites = React.useMemo(
     () => (selectedSiteId === "all" ? sites : sites.filter((s) => s.publicId === selectedSiteId)),
@@ -123,6 +131,8 @@ export default function SitesPage() {
     publicId: string,
     payload: Record<string, unknown>
   ): Promise<PublicSiteDTO | null> => {
+    if (savingSite) return null;
+    setSavingSite(true);
     try {
       const res = await fetch("/api/admin/sites", {
         method: "PATCH",
@@ -142,6 +152,8 @@ export default function SitesPage() {
       }
     } catch {
       // Ignore transient network errors on site patch
+    } finally {
+      setSavingSite(false);
     }
     return null;
   };
@@ -210,7 +222,8 @@ export default function SitesPage() {
   };
 
   const handleConfirmDelete = async () => {
-    if (!deleteModalSite) return;
+    if (!deleteModalSite || deletingSite) return;
+    setDeletingSite(true);
     try {
       const res = await fetch(
         `/api/admin/sites?publicId=${encodeURIComponent(deleteModalSite.publicId)}`,
@@ -223,6 +236,8 @@ export default function SitesPage() {
       }
     } catch {
       // Ignore transient network errors on site delete
+    } finally {
+      setDeletingSite(false);
     }
   };
 
@@ -292,7 +307,7 @@ export default function SitesPage() {
           const site = scopedSites[0];
           return (
             <div className="grid gap-6 lg:grid-cols-12">
-              <Card className="lg:col-span-7">
+              <Card className="min-w-0 lg:col-span-7">
                 <CardHeader>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
@@ -347,7 +362,7 @@ export default function SitesPage() {
                 </CardContent>
               </Card>
 
-              <Card className="lg:col-span-5">
+              <Card className="min-w-0 lg:col-span-5">
                 <CardHeader>
                   <CardTitle className="text-base">{dict.sites.publicKey}</CardTitle>
                 </CardHeader>

@@ -19,6 +19,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setErrorKey(null);
 
@@ -43,9 +44,9 @@ export default function LoginPage() {
       } else {
         setErrorKey("invalidKey");
       }
+      setLoading(false);
     } catch {
       setErrorKey("invalidKey");
-    } finally {
       setLoading(false);
     }
   };
@@ -74,6 +75,7 @@ export default function LoginPage() {
                   id="master-key-input"
                   data-testid="master-key-input"
                   type="password"
+                  autoComplete="current-password"
                   value={masterKey}
                   onChange={(e) => setMasterKey(e.target.value)}
                   placeholder={dict.auth.masterKeyPlaceholder}
