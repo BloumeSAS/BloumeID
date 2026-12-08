@@ -120,15 +120,15 @@ export default function SecurityCenterPage() {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="min-w-0">
+      <div className="grid gap-6 lg:grid-cols-2" aria-busy={isLoading}>
+        <Card className="min-w-0 overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle className="min-w-0 truncate text-base">{dict.securityPage.blockedVisitors}</CardTitle>
             <Ban className="h-4 w-4 shrink-0 text-rose-500" aria-hidden="true" />
           </CardHeader>
           <CardContent className="space-y-2">
             {blocked.length === 0 ? (
-              <p className="text-xs text-muted-foreground">{dict.common.none}</p>
+              <p role="status" className="text-xs text-muted-foreground">{dict.common.none}</p>
             ) : (
               blocked.map((v) => (
                 <div

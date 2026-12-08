@@ -96,7 +96,7 @@ export default function UsagePage() {
         </a>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3" aria-busy={isLoading}>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
             <CardTitle className="min-w-0 truncate text-sm">{dict.usagePage.totalRequests30d}</CardTitle>
@@ -135,7 +135,7 @@ export default function UsagePage() {
           </Card>
         ) : null}
         {paginatedSites.items.map((s) => (
-          <Card key={s.publicId} className="min-w-0">
+          <Card key={s.publicId} className="min-w-0 overflow-hidden">
             <CardContent className="flex min-w-0 flex-wrap items-center justify-between gap-4 pt-6">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">

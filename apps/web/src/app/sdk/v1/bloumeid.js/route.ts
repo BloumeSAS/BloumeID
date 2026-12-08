@@ -32,10 +32,11 @@ function loadUmdBundle(): { content: string; etag: string; found: boolean } {
 }
 
 function matchesEtag(ifNoneMatch: string | null, etag: string): boolean {
-  if (!ifNoneMatch) return false;
+  if (!ifNoneMatch || ifNoneMatch.length > 1024) return false;
   if (ifNoneMatch.trim() === "*") return true;
   return ifNoneMatch
     .split(",")
+    .slice(0, 32)
     .some((part) => part.trim().replace(/^W\//i, "") === etag);
 }
 
@@ -60,6 +61,7 @@ export async function GET(request: Request): Promise<NextResponse> {
         "Content-Type": "application/javascript; charset=utf-8",
         "Cache-Control": "no-store",
         "Access-Control-Allow-Origin": "*",
+        "Cross-Origin-Resource-Policy": "cross-origin",
         "X-Content-Type-Options": "nosniff",
       },
     });

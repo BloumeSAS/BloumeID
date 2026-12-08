@@ -1544,5 +1544,51 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     expect(optNull.status).toBe(204);
     expect(optNull.headers.get("Access-Control-Allow-Origin")).toBeNull();
   });
+
+  it("Cycle 110: bounds bloumeid.js ETag headers, rejects whitespace login keys at 400 and guards non-object preview components", async () => {
+    const { GET: sdkGET } = await import("../src/app/sdk/v1/bloumeid.js/route");
+    const etagRes = await sdkGET(
+      new Request("http://localhost:3000/sdk/v1/bloumeid.js", {
+        headers: { "If-None-Match": "x".repeat(1200) },
+      })
+    );
+    expect(etagRes.status).not.toBe(304);
+    expect(etagRes.headers.get("Cross-Origin-Resource-Policy")).toBe("cross-origin");
+
+    const { POST: loginPOST } = await import("../src/app/api/admin/auth/login/route");
+    const blankLoginRes = await loginPOST(
+      new Request("http://localhost:3000/api/admin/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 200) + 20}`,
+        },
+        body: JSON.stringify({ masterKey: "     " }),
+      })
+    );
+    expect(blankLoginRes.status).toBe(400);
+
+    const { POST: previewPOST } = await import("../src/app/api/v1/preview/route");
+    const previewRes = await previewPOST(
+      new Request("http://localhost:3000/api/v1/preview", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 200) + 20}`,
+        },
+        body: JSON.stringify({
+          fullHash: "a".repeat(64),
+          hardwareHash: "b".repeat(64),
+          components: {
+            hardware: ["not-an-object"],
+            userAgentData: ["not-an-object"],
+            antiSpoof: ["not-an-object"],
+          },
+        }),
+      })
+    );
+    expect(previewRes.status).toBe(200);
+    expect(previewRes.headers.get("Cache-Control")).toBe("no-store");
+  });
 });
 

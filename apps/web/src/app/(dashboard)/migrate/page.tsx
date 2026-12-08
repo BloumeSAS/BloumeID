@@ -148,7 +148,7 @@ ${webhookSection}
     <div className="space-y-6">
       <div>
         <div className="flex items-center gap-2.5">
-          <Wand2 className="h-5 w-5 text-primary" />
+          <Wand2 className="h-5 w-5 text-primary" aria-hidden="true" />
           <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
             {dict.migratePage.title}
           </h1>
@@ -221,7 +221,7 @@ ${webhookSection}
               <p className="text-xs font-semibold text-foreground">
                 {dict.migratePage.webhookQuestion}
               </p>
-              <div className="grid gap-2">
+              <div role="group" aria-label={dict.migratePage.webhookQuestion} className="grid gap-2">
                 <button
                   type="button"
                   aria-pressed={includeWebhook}
@@ -270,7 +270,11 @@ ${webhookSection}
                     onClick={() => setShowSecret((v) => !v)}
                     className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                   >
-                    {showSecret ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                    {showSecret ? (
+                      <EyeOff className="h-3 w-3" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-3 w-3" aria-hidden="true" />
+                    )}
                     <span>
                       {showSecret ? dict.migratePage.hideSecret : dict.migratePage.revealSecret}
                     </span>
@@ -288,17 +292,27 @@ ${webhookSection}
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <CardTitle className="text-base">{dict.migratePage.promptTitle}</CardTitle>
-              <Badge variant="outline" className="mt-1 font-mono text-[10px] text-primary">
+              <Badge variant="outline" className="mt-1 font-mono text-[10px] tabular-nums text-primary">
                 @bloume/id {APP_VERSION_TAG}
               </Badge>
             </div>
-            <Button type="button" size="sm" onClick={handleCopyPrompt} className="shrink-0">
-              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            <Button
+              type="button"
+              size="sm"
+              aria-pressed={copied}
+              onClick={handleCopyPrompt}
+              className="shrink-0"
+            >
+              {copied ? (
+                <Check className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Copy className="h-4 w-4" aria-hidden="true" />
+              )}
               <span>{copied ? dict.common.copied : dict.migratePage.copyPrompt}</span>
             </Button>
           </CardHeader>
           <CardContent>
-            <pre className="max-h-[540px] max-w-full overflow-auto whitespace-pre-wrap break-all rounded-xl border border-border bg-secondary/30 p-3 font-mono text-[11px] leading-relaxed text-foreground sm:break-normal sm:p-4 sm:text-xs">
+            <pre className="max-h-[540px] max-w-full overflow-auto overscroll-x-contain whitespace-pre-wrap break-all rounded-xl border border-border bg-secondary/30 p-3 font-mono text-[11px] leading-relaxed text-foreground sm:break-normal sm:p-4 sm:text-xs">
               {generatedPrompt}
             </pre>
           </CardContent>

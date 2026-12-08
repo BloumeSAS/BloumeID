@@ -10,7 +10,7 @@ import { extractRealClientIp } from "@/lib/engine/network";
 import { checkSlidingWindowRateLimit } from "@/lib/engine/redis";
 
 const LoginSchema = z.object({
-  masterKey: z.string().min(1).max(512),
+  masterKey: z.string().trim().min(1).max(512),
 });
 
 export async function POST(request: Request): Promise<NextResponse> {
