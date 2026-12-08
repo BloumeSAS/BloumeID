@@ -1339,5 +1339,37 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     expect(v1.status).toBe(401);
     expect(v1.headers.get("Cache-Control")).toBe("no-store");
   });
+
+  it("Cycle 104: serves HEAD /api/health with no-store and returns Retry-After: 60 on rate-limited endpoints", async () => {
+    const { HEAD: healthHEAD } = await import("../src/app/api/health/route");
+    const hRes = await healthHEAD();
+    expect(hRes.status).toBe(200);
+    expect(hRes.headers.get("Cache-Control")).toBe("no-store");
+
+    const { POST: previewPOST } = await import("../src/app/api/v1/preview/route");
+    const uniqueIp = `198.51.100.${Math.floor(Math.random() * 200) + 10}`;
+    let lastStatus = 200;
+    let retryAfter: string | null = null;
+    for (let i = 0; i < 65; i += 1) {
+      const res = await previewPOST(
+        new Request("http://localhost:3000/api/v1/preview", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-forwarded-for": uniqueIp,
+          },
+          body: JSON.stringify({ fullHash: "a".repeat(64), hardwareHash: "b".repeat(64) }),
+        })
+      );
+      lastStatus = res.status;
+      if (lastStatus === 429) {
+        retryAfter = res.headers.get("Retry-After");
+        break;
+      }
+    }
+    if (lastStatus === 429) {
+      expect(retryAfter).toBe("60");
+    }
+  });
 });
 

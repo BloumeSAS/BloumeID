@@ -146,7 +146,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Rate limit exceeded" },
-      { status: 429, headers: NO_STORE_HEADERS }
+      { status: 429, headers: { ...NO_STORE_HEADERS, "Retry-After": "60" } }
     );
   }
 

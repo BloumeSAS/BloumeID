@@ -130,31 +130,39 @@ export default function VisitorsPage() {
         </div>
 
         {/* Table vs Cards Grid View Mode Switcher */}
-        <div className="inline-flex rounded-xl border border-border bg-card p-1">
+        <div
+          role="tablist"
+          aria-label={dict.common.viewConfig}
+          className="inline-flex rounded-xl border border-border bg-card p-1"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={viewMode === "table"}
             onClick={() => setViewMode("table")}
             className={cn(
-              "flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+              "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               viewMode === "table"
                 ? "bg-primary text-primary-foreground shadow-2xs"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <List className="h-3.5 w-3.5" />
+            <List className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{dict.common.tableView}</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={viewMode === "grid"}
             onClick={() => setViewMode("grid")}
             className={cn(
-              "flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+              "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               viewMode === "grid"
                 ? "bg-primary text-primary-foreground shadow-2xs"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <LayoutGrid className="h-3.5 w-3.5" />
+            <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{dict.common.gridView}</span>
           </button>
         </div>
@@ -163,11 +171,15 @@ export default function VisitorsPage() {
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
           <div className="relative w-full max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search
+              className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={dict.visitors.filterPlaceholder}
+              aria-label={dict.visitors.filterPlaceholder}
               className="pl-9"
             />
           </div>
@@ -186,9 +198,10 @@ export default function VisitorsPage() {
                 <button
                   key={st}
                   type="button"
+                  aria-pressed={policyFilter === st}
                   onClick={() => setPolicyFilter(st)}
                   className={cn(
-                    "rounded-md px-2.5 py-1 font-medium transition-colors",
+                    "cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     policyFilter === st
                       ? "bg-card text-foreground shadow-2xs"
                       : "text-muted-foreground hover:text-foreground"

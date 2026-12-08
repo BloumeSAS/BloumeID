@@ -144,7 +144,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!rateLimit.allowed) {
     return NextResponse.json(
       { error: "Rate limit exceeded" },
-      { status: 429, headers: corsHeaders }
+      { status: 429, headers: { ...corsHeaders, "Retry-After": "60" } }
     );
   }
 

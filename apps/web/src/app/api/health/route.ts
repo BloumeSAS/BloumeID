@@ -55,3 +55,7 @@ export async function GET(): Promise<NextResponse> {
     { status: 200, headers: NO_STORE_HEADERS }
   );
 }
+
+export async function HEAD(): Promise<NextResponse> {
+  return new NextResponse(null, { status: 200, headers: NO_STORE_HEADERS });
+}
