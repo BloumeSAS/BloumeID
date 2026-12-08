@@ -65,6 +65,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const payload = parsed.data;
+  const cleanIp = ipAddress.trim().replace(/^::ffff:/i, "");
   const comp = payload.components as unknown as FingerprintComponents;
   const userAgent = request.headers.get("user-agent") ?? "";
   const uaSummary = parseDetailedUserAgent(userAgent, request.headers, comp.userAgentData);
@@ -122,7 +123,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       os: payload.os ?? uaSummary.os,
       osVersion: payload.osVersion ?? uaSummary.osVersion,
       device: payload.device ?? uaSummary.device,
-      ip: ipAddress,
+      ip: cleanIp,
       ipLocation: {
         city: { name: netIntel.city },
         country: { code: netIntel.country, name: netIntel.countryName },
@@ -156,7 +157,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         datacenter: netIntel.isDatacenter,
         bot: isBotClient,
         spoofed: isSpoofedClient,
-        ipAddress,
+        ipAddress: cleanIp,
         asnNumber: netIntel.asnNumber,
         asnOrg: netIntel.asnOrg,
         country: netIntel.country,

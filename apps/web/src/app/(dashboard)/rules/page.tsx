@@ -34,6 +34,7 @@ export default function SecurityRulesPage() {
   const [valueStr, setValueStr] = React.useState("true");
   const [priority, setPriority] = React.useState(25);
   const [savingRule, setSavingRule] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(false);
 
   // Live Rule Simulator Sandbox State
   const [simDanger, setSimDanger] = React.useState(4);
@@ -46,6 +47,7 @@ export default function SecurityRulesPage() {
   const [simIsDatacenter, setSimIsDatacenter] = React.useState(true);
 
   const loadRules = React.useCallback(async (signal?: AbortSignal) => {
+    setIsLoading(true);
     try {
       const res = await fetch(
         `/api/admin/rules?siteId=${encodeURIComponent(selectedSiteId)}`,
@@ -57,6 +59,10 @@ export default function SecurityRulesPage() {
       }
     } catch {
       // Ignore abort or transient fetch errors
+    } finally {
+      if (!signal?.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [selectedSiteId]);
 
@@ -336,7 +342,7 @@ export default function SecurityRulesPage() {
               id="rule-field"
               value={field}
               onChange={(e) => setField(e.target.value as RuleConditionField)}
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-xs font-medium"
+              className="flex h-9 w-full cursor-pointer rounded-md border border-input bg-background px-3 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-xs"
             >
               <option value="isTor">isTor</option>
               <option value="isVpn">isVpn</option>
@@ -356,7 +362,7 @@ export default function SecurityRulesPage() {
               id="rule-op"
               value={operator}
               onChange={(e) => setOperator(e.target.value as RuleConditionOperator)}
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-xs font-medium"
+              className="flex h-9 w-full cursor-pointer rounded-md border border-input bg-background px-3 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-xs"
             >
               <option value="eq">eq (=)</option>
               <option value="neq">neq (!=)</option>
@@ -395,7 +401,7 @@ export default function SecurityRulesPage() {
                 id="rule-action"
                 value={action}
                 onChange={(e) => setAction(e.target.value as SecurityRuleAction)}
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-xs font-semibold"
+                className="flex h-9 w-full cursor-pointer rounded-md border border-input bg-background px-3 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-xs"
               >
                 <option value="block">{dict.rules.actionBlock}</option>
                 <option value="challenge">{dict.rules.actionChallenge}</option>
@@ -433,8 +439,11 @@ export default function SecurityRulesPage() {
                   min={0}
                   max={5}
                   value={simDanger}
-                  onChange={(e) => setSimDanger(Number(e.target.value))}
-                  className="h-8 font-mono text-xs"
+                  onChange={(e) => {
+                    const parsed = Number(e.target.value);
+                    setSimDanger(Number.isFinite(parsed) ? Math.max(0, Math.min(5, Math.trunc(parsed))) : 0);
+                  }}
+                  className="h-8 font-mono text-base sm:text-xs"
                 />
               </div>
               <div className="space-y-1">
@@ -527,7 +536,7 @@ export default function SecurityRulesPage() {
                     copyLabel={dict.common.copy}
                     copiedLabel={dict.common.copied}
                   />
-                  <Badge variant="outline" className="font-mono text-[10px]">
+                  <Badge variant="outline" className="font-mono text-[10px] tabular-nums">
                     {dict.rules.priority}: #{rule.priority}
                   </Badge>
                   <Badge
@@ -555,7 +564,7 @@ export default function SecurityRulesPage() {
               <div className="flex flex-wrap items-center gap-4">
                 <div className="text-right font-mono text-xs">
                   <p className="text-muted-foreground">{dict.rules.hitCount}</p>
-                  <p className="font-bold text-foreground">{rule.hitCount}</p>
+                  <p className="font-bold tabular-nums text-foreground">{rule.hitCount.toLocaleString()}</p>
                 </div>
 
                 <Switch
@@ -587,6 +596,7 @@ export default function SecurityRulesPage() {
         totalItems={rules.length}
         totalPages={Math.max(1, Math.ceil(rules.length / pageSize))}
         pageSizeOptions={[10, 15, 25, 50]}
+        isLoading={isLoading}
         onPageChange={setPage}
         onPageSizeChange={(size) => {
           setPageSize(size);

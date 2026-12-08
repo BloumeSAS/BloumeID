@@ -1233,5 +1233,65 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     expect(safePagination.page).toBe(2);
     expect(safePagination.pageSize).toBe(100);
   });
+
+  it("Cycle 101: rejects __proto__ in fingerprint tag and normalizes ::ffff: preview IP", async () => {
+    const { POST: fpPOST } = await import("../src/app/api/v1/fingerprint/route");
+    const { POST: previewPOST } = await import("../src/app/api/v1/preview/route");
+    const { createSiteRecord, deleteSiteRecord } = await import("../src/lib/engine/repository");
+    const { computeAntiReplaySignature } = await import("@bloume/id");
+
+    const site = await createSiteRecord({
+      name: "Cycle101 Tag Guard",
+      domains: ["localhost"],
+    });
+    try {
+      const ts = Date.now();
+      const fullHash = "c".repeat(64);
+      const hardwareHash = "d".repeat(64);
+      const nonce = `c101_${ts}`;
+      const sig = computeAntiReplaySignature(site.publicKey, ts, nonce, fullHash, hardwareHash);
+      const maliciousBody = JSON.stringify({
+        timestamp: ts,
+        nonce,
+        signature: sig,
+        fullHash,
+        hardwareHash,
+        tag: JSON.parse('{"__proto__":{"polluted":true}}'),
+        components: {},
+      });
+      const protoTagRes = await fpPOST(
+        new Request("http://localhost:3000/api/v1/fingerprint", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-BloumeID-Key": site.publicKey,
+            Origin: "http://localhost:3000",
+          },
+          body: maliciousBody,
+        })
+      );
+      expect(protoTagRes.status).toBe(400);
+
+      const prevRes = await previewPOST(
+        new Request("http://localhost:3000/api/v1/preview", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-forwarded-for": "::ffff:90.63.241.14",
+          },
+          body: JSON.stringify({
+            fullHash,
+            hardwareHash,
+            components: {},
+          }),
+        })
+      );
+      expect(prevRes.status).toBe(200);
+      const prevJson = (await prevRes.json()) as { ip: string };
+      expect(prevJson.ip).not.toContain("::ffff:");
+    } finally {
+      await deleteSiteRecord(site.publicId);
+    }
+  });
 });
 

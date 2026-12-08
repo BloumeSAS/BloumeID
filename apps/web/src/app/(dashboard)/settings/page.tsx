@@ -181,11 +181,12 @@ export default function SettingsPage() {
           <p className="text-xs text-muted-foreground sm:text-sm">{dict.settings.subtitle}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Button
             type="button"
             variant="secondary"
             data-testid="download-geolite2-btn"
+            className="w-full sm:w-auto"
             onClick={handleDownloadGeoLite2}
             disabled={downloadingGeo}
           >
@@ -198,6 +199,7 @@ export default function SettingsPage() {
           <Button
             type="button"
             data-testid="sync-feeds-btn"
+            className="w-full sm:w-auto"
             onClick={handleSyncFeeds}
             disabled={syncing}
           >
@@ -214,7 +216,7 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="flex flex-wrap items-center gap-3">
             <Database className="h-6 w-6 shrink-0 text-primary" />
-            <span className="font-mono text-2xl font-bold sm:text-3xl">
+            <span className="font-mono text-2xl font-bold tabular-nums sm:text-3xl">
               {(state?.trieTotalCidrs ?? 0).toLocaleString()}
             </span>
             <span className="text-xs text-muted-foreground">{dict.settings.recordCount}</span>
@@ -249,7 +251,10 @@ export default function SettingsPage() {
             {(geoDiagnostic ?? state?.geoip.lastSyncStatus)?.startsWith("failed:") ||
             (geoDiagnostic ?? state?.geoip.lastSyncStatus)?.startsWith("error:") ||
             geoDiagnostic ? (
-              <p className="break-all rounded-md border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 font-mono text-xs text-destructive">
+              <p
+                role="alert"
+                className="break-words rounded-md border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 font-mono text-xs text-destructive"
+              >
                 {geoDiagnostic ?? state?.geoip.lastSyncStatus}
               </p>
             ) : null}
@@ -279,7 +284,10 @@ export default function SettingsPage() {
           </form>
 
           {ipLookupError ? (
-            <p className="break-words rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            <p
+              role="alert"
+              className="break-words rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+            >
               {ipLookupError}
             </p>
           ) : null}
@@ -358,13 +366,13 @@ export default function SettingsPage() {
                         copiedLabel={dict.common.copied}
                       />
                     </TableCell>
-                    <TableCell className="font-mono">{feed.recordCount}</TableCell>
+                    <TableCell className="font-mono tabular-nums">{feed.recordCount.toLocaleString()}</TableCell>
                     <TableCell>
                       <Badge variant={feed.status === "ok" ? "success" : "warning"}>
                         {feed.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground">
+                    <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
                       {feed.lastSyncedAt ? new Date(feed.lastSyncedAt).toLocaleString() : "-"}
                     </TableCell>
                   </TableRow>
@@ -402,8 +410,8 @@ export default function SettingsPage() {
               <span>{dict.settings.purgeButton}</span>
             </Button>
             {lastPurgedCount !== null ? (
-              <Badge variant="outline" className="font-mono">
-                -{lastPurgedCount} {dict.settings.recordCount}
+              <Badge variant="outline" role="status" aria-live="polite" className="font-mono tabular-nums">
+                -{lastPurgedCount.toLocaleString()} {dict.settings.recordCount}
               </Badge>
             ) : null}
           </CardContent>

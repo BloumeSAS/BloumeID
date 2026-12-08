@@ -42,6 +42,9 @@ export default function EventsAuditPage() {
   );
   const [actionFilter, setActionFilter] = React.useState<"all" | "block" | "challenge">("all");
   const [livePolling, setLivePolling] = React.useState(false);
+  const [activePreset, setActivePreset] = React.useState<
+    "all" | "blocked" | "challenged" | "tor" | "spoof" | null
+  >("all");
   const [selectedEvent, setSelectedEvent] = React.useState<PublicFingerprintEventDTO | null>(null);
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(25);
@@ -149,6 +152,7 @@ export default function EventsAuditPage() {
   }, [events, actionFilter]);
 
   const applyQuickPreset = (preset: "all" | "blocked" | "challenged" | "tor" | "spoof") => {
+    setActivePreset(preset);
     if (preset === "all") {
       setMinDanger(0);
       setVector("all");
@@ -183,12 +187,18 @@ export default function EventsAuditPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Split View vs Drawer View Toggle */}
-          <div className="hidden items-center rounded-xl border border-border bg-card p-1 lg:inline-flex">
+          <div
+            role="tablist"
+            aria-label={dict.common.viewConfig}
+            className="hidden items-center rounded-xl border border-border bg-card p-1 lg:inline-flex"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={inspectorMode === "split"}
               onClick={() => setInspectorMode("split")}
               className={cn(
-                "flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+                "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 inspectorMode === "split"
                   ? "bg-primary text-primary-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -199,9 +209,11 @@ export default function EventsAuditPage() {
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={inspectorMode === "drawer"}
               onClick={() => setInspectorMode("drawer")}
               className={cn(
-                "flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+                "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 inspectorMode === "drawer"
                   ? "bg-primary text-primary-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -275,11 +287,12 @@ export default function EventsAuditPage() {
                 <button
                   key={cKey}
                   type="button"
+                  aria-pressed={visibleCols[cKey]}
                   onClick={() =>
                     setVisibleCols((prev) => ({ ...prev, [cKey]: !prev[cKey] }))
                   }
                   className={cn(
-                    "rounded-md border px-2 py-1 text-xs font-medium transition-colors",
+                    "cursor-pointer rounded-md border px-2 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     visibleCols[cKey]
                       ? "border-primary/40 bg-primary/15 text-foreground"
                       : "border-border bg-background/60 text-muted-foreground opacity-60"
@@ -311,8 +324,14 @@ export default function EventsAuditPage() {
           <button
             key={pKey}
             type="button"
+            aria-pressed={activePreset === pKey}
             onClick={() => applyQuickPreset(pKey)}
-            className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+            className={cn(
+              "cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              activePreset === pKey
+                ? "border-primary/50 bg-primary/15 text-foreground"
+                : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+            )}
           >
             {pLabel}
           </button>
@@ -341,9 +360,12 @@ export default function EventsAuditPage() {
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={minDanger}
-                onChange={(e) => setMinDanger(Number(e.target.value))}
+                onChange={(e) => {
+                  setActivePreset(null);
+                  setMinDanger(Number(e.target.value));
+                }}
                 aria-label={dict.events.filterAllDanger}
-                className="h-9 max-w-full rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground"
+                className="h-9 max-w-full cursor-pointer rounded-md border border-input bg-background px-3 text-base font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-xs"
               >
                 <option value={0}>{dict.events.filterAllDanger}</option>
                 <option value={3}>{dict.events.filterHighDanger}</option>
@@ -352,13 +374,14 @@ export default function EventsAuditPage() {
 
               <select
                 value={vector}
-                onChange={(e) =>
+                onChange={(e) => {
+                  setActivePreset(null);
                   setVector(
                     e.target.value as "all" | "bot" | "vpntor" | "spoofed" | "crossbrowser"
-                  )
-                }
+                  );
+                }}
                 aria-label={dict.events.filterAllFlags}
-                className="h-9 max-w-full rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground"
+                className="h-9 max-w-full cursor-pointer rounded-md border border-input bg-background px-3 text-base font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-xs"
               >
                 <option value="all">{dict.events.filterAllFlags}</option>
                 <option value="bot">{dict.events.filterBots}</option>
@@ -401,14 +424,22 @@ export default function EventsAuditPage() {
                     return (
                       <TableRow
                         key={evt.publicId}
+                        tabIndex={0}
+                        aria-selected={isSelected}
                         onClick={() => setSelectedEvent(evt)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setSelectedEvent(evt);
+                          }
+                        }}
                         className={cn(
-                          "cursor-pointer transition-colors",
+                          "cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                           isSelected ? "bg-primary/10" : ""
                         )}
                       >
                         {visibleCols.time ? (
-                          <TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+                          <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
                             {new Date(evt.createdAt).toLocaleTimeString()}
                           </TableCell>
                         ) : null}
