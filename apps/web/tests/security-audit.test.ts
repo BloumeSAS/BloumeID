@@ -1447,5 +1447,28 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     const gz = zlib.gzipSync(badHeader);
     expect(extractMmdbFromTarGzBuffer(gz)).toBeNull();
   });
+
+  it("Cycle 107: rejects non-decimal session expirations and oversized X-Admin-Master-Key headers in auth & proxy", async () => {
+    const { verifySignedAdminSessionToken, isAdminAuthenticatedFromRequest, verifyMasterKey } =
+      await import("../src/lib/auth");
+    const { proxy } = await import("../src/proxy");
+    const { NextRequest } = await import("next/server");
+
+    const futureHex = `0x${(Date.now() + 60_000).toString(16)}`;
+    expect(verifySignedAdminSessionToken(`admin.${futureHex}.${"0".repeat(64)}`)).toBe(false);
+    expect(verifyMasterKey("k".repeat(600))).toBe(false);
+
+    const oversizedReq = new Request("http://localhost:3000/api/admin/me", {
+      headers: { "x-admin-master-key": "k".repeat(600) },
+    });
+    expect(isAdminAuthenticatedFromRequest(oversizedReq)).toBe(false);
+
+    const proxyRes = await proxy(
+      new NextRequest("http://localhost:3000/api/admin/me", {
+        headers: { "x-admin-master-key": "k".repeat(600) },
+      })
+    );
+    expect(proxyRes.status).toBe(401);
+  });
 });
 

@@ -136,7 +136,8 @@ export function LocaleSwitcher({
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-1.5 max-h-[70vh] w-44 max-w-[calc(100vw-2rem)] overflow-y-auto overflow-x-hidden rounded-lg border border-border bg-card p-1 shadow-xl"
+          aria-label={dict.common.language}
+          className="absolute right-0 z-50 mt-1.5 max-h-[70vh] w-44 max-w-[calc(100vw-2rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-lg border border-border bg-card p-1 shadow-xl"
         >
           {SUPPORTED_LOCALES.map((item) => {
             const active = item.code === locale;
@@ -145,6 +146,7 @@ export function LocaleSwitcher({
                 key={item.code}
                 type="button"
                 role="menuitem"
+                aria-current={active ? "true" : undefined}
                 data-testid={`locale-option-${item.code}`}
                 onClick={() => {
                   setLocale(item.code);
@@ -162,7 +164,7 @@ export function LocaleSwitcher({
                 </span>
                 <span className="flex items-center gap-1 font-mono text-[10px] text-muted-foreground">
                   {item.iso}
-                  {active ? <Check className="h-3 w-3 text-primary" /> : null}
+                  {active ? <Check className="h-3 w-3 text-primary" aria-hidden="true" /> : null}
                 </span>
               </button>
             );

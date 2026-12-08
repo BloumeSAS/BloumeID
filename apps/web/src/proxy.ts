@@ -59,7 +59,7 @@ async function verifySessionTokenEdge(token: string | undefined): Promise<boolea
   if (parts.length !== 3) return false;
 
   const [role, expiresStr, sig] = parts;
-  if (role !== "admin" || !expiresStr || !sig) return false;
+  if (role !== "admin" || !expiresStr || !/^\d{10,16}$/.test(expiresStr) || !sig) return false;
 
   const nowMs = Date.now();
   const expiresAt = Number(expiresStr);
@@ -103,6 +103,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     const masterKey = getConfiguredMasterKey();
     const validHeader =
       Boolean(headerKey) &&
+      (headerKey?.length ?? 0) <= 512 &&
       Boolean(masterKey) &&
       (await constantTimeSecretEqual(headerKey ?? "", masterKey));
 
