@@ -47,6 +47,9 @@ async function readBoundedPayloadBytes(
   const contentLenHeader = source.headers.get("content-length");
   if (contentLenHeader !== null) {
     const contentLen = Number(contentLenHeader);
+    if (Number.isFinite(contentLen) && contentLen < 0) {
+      return { ok: false, status: 400, error: "Invalid Content-Length header" };
+    }
     if (Number.isFinite(contentLen) && contentLen > maxBytes) {
       return { ok: false, status: 413, error: limitLabel };
     }
@@ -179,6 +182,9 @@ export const NO_STORE_HEADERS = {
  * Safely parses a request URL without throwing on malformed or relative URL strings.
  */
 export function safeParseRequestUrl(requestUrl: string): URL | null {
+  if (!requestUrl || requestUrl.length > 8192) {
+    return null;
+  }
   try {
     return new URL(requestUrl);
   } catch {

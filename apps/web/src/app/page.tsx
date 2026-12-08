@@ -382,6 +382,7 @@ const res = await client.get({ tag: "checkout" });`;
               <button
                 type="button"
                 aria-pressed={cmdCopied}
+                aria-label={cmdCopied ? dict.common.copied : dict.common.copy}
                 onClick={() => void copySnippet("pnpm add @bloume/id", "cmd")}
                 className="inline-flex max-w-full cursor-pointer flex-wrap items-center gap-2 rounded-lg border border-border bg-card/80 px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
@@ -519,9 +520,10 @@ const res = await client.get({ tag: "checkout" });`;
                   </TabsContent>
 
                   <TabsContent value="api" className="space-y-2.5">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <Button
                         size="sm"
+                        aria-pressed={mockupApiFormat === "thumbmark"}
                         variant={mockupApiFormat === "thumbmark" ? "default" : "outline"}
                         className="h-7 text-xs"
                         onClick={() => setMockupApiFormat("thumbmark")}
@@ -530,6 +532,7 @@ const res = await client.get({ tag: "checkout" });`;
                       </Button>
                       <Button
                         size="sm"
+                        aria-pressed={mockupApiFormat === "fpjs"}
                         variant={mockupApiFormat === "fpjs" ? "default" : "outline"}
                         className="h-7 text-xs"
                         onClick={() => setMockupApiFormat("fpjs")}
@@ -537,7 +540,7 @@ const res = await client.get({ tag: "checkout" });`;
                         Fingerprint.com
                       </Button>
                     </div>
-                    <pre className="max-h-[220px] overflow-auto rounded-xl border border-border bg-background/90 p-3 font-mono text-[11px] leading-relaxed">
+                    <pre className="max-h-[220px] max-w-full overflow-auto overscroll-x-contain rounded-xl border border-border bg-background/90 p-3 font-mono text-[11px] leading-relaxed">
                       {mockupSampleJson}
                     </pre>
                   </TabsContent>
@@ -551,12 +554,12 @@ const res = await client.get({ tag: "checkout" });`;
         <section id="scanner" ref={scannerRef} className="scroll-mt-20 space-y-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-500" aria-hidden="true" />
                 <h2 className="text-2xl font-bold tracking-tight">
                   {dict.landing.scannerTitle}
                 </h2>
-                <Badge variant="secondary" className="font-mono text-[11px]">
+                <Badge variant="secondary" className="font-mono text-[11px] tabular-nums">
                   {loading ? "..." : `${elapsedMs} ms · 104 ${dict.landing.scannerSignalsUnit}`}
                 </Badge>
               </div>
@@ -565,7 +568,7 @@ const res = await client.get({ tag: "checkout" });`;
               </p>
             </div>
             <Button variant="outline" size="sm" onClick={() => void runLiveScan()} disabled={loading}>
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
               <span>{dict.landing.scannerRerun}</span>
             </Button>
           </div>
@@ -615,10 +618,11 @@ const res = await client.get({ tag: "checkout" });`;
                 <div className="min-w-0 rounded-xl border border-border bg-card p-3.5">
                   <p className="text-[11px] text-muted-foreground">{dict.landing.cardRiskConfidence}</p>
                   <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <span className="font-mono text-lg font-bold">
+                    <span className="font-mono text-lg font-bold tabular-nums">
                       {result?.info?.dangerLevel ?? 0} / 5
                     </span>
                     <Badge
+                      className="tabular-nums"
                       variant={
                         result?.info?.dangerLevel && result.info.dangerLevel >= 3
                           ? "destructive"
@@ -665,6 +669,7 @@ const res = await client.get({ tag: "checkout" });`;
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Button
                     size="sm"
+                    aria-pressed={jsonFormat === "thumbmark"}
                     variant={jsonFormat === "thumbmark" ? "default" : "outline"}
                     className="h-7 text-xs"
                     onClick={() => setJsonFormat("thumbmark")}
@@ -673,6 +678,7 @@ const res = await client.get({ tag: "checkout" });`;
                   </Button>
                   <Button
                     size="sm"
+                    aria-pressed={jsonFormat === "fpjs"}
                     variant={jsonFormat === "fpjs" ? "default" : "outline"}
                     className="h-7 text-xs"
                     onClick={() => setJsonFormat("fpjs")}
@@ -681,6 +687,7 @@ const res = await client.get({ tag: "checkout" });`;
                   </Button>
                   <Button
                     size="sm"
+                    aria-pressed={jsonFormat === "raw"}
                     variant={jsonFormat === "raw" ? "default" : "outline"}
                     className="h-7 text-xs"
                     onClick={() => setJsonFormat("raw")}
@@ -691,19 +698,20 @@ const res = await client.get({ tag: "checkout" });`;
                 <Button
                   size="sm"
                   variant="outline"
+                  aria-pressed={jsonCopied}
                   className="h-7 text-xs"
                   onClick={() => void copySnippet(formattedJson, "json")}
                 >
                   {jsonCopied ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
                   ) : (
-                    <Copy className="h-3.5 w-3.5" />
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
                   <span>{jsonCopied ? dict.common.copied : dict.common.copy}</span>
                 </Button>
               </CardHeader>
               <CardContent className="p-0">
-                <pre className="max-h-[360px] overflow-auto p-4 font-mono text-xs leading-relaxed">
+                <pre className="max-h-[360px] max-w-full overflow-auto overscroll-x-contain p-4 font-mono text-xs leading-relaxed">
                   {formattedJson}
                 </pre>
               </CardContent>
@@ -771,7 +779,7 @@ const res = await client.get({ tag: "checkout" });`;
             </p>
           </div>
           <Card>
-            <CardContent className="overflow-x-auto p-0">
+            <CardContent className="overflow-x-auto overscroll-x-contain p-0">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead className="border-b border-border bg-secondary/30 text-muted-foreground">
                   <tr>
@@ -915,6 +923,7 @@ const res = await client.get({ tag: "checkout" });`;
               <div className="flex flex-wrap items-center gap-1.5">
                 <Button
                   size="sm"
+                  aria-pressed={deployTab === "coolify"}
                   variant={deployTab === "coolify" ? "default" : "outline"}
                   className="h-7 text-xs"
                   onClick={() => setDeployTab("coolify")}
@@ -923,6 +932,7 @@ const res = await client.get({ tag: "checkout" });`;
                 </Button>
                 <Button
                   size="sm"
+                  aria-pressed={deployTab === "docker"}
                   variant={deployTab === "docker" ? "default" : "outline"}
                   className="h-7 text-xs"
                   onClick={() => setDeployTab("docker")}
@@ -931,6 +941,7 @@ const res = await client.get({ tag: "checkout" });`;
                 </Button>
                 <Button
                   size="sm"
+                  aria-pressed={deployTab === "sdk"}
                   variant={deployTab === "sdk" ? "default" : "outline"}
                   className="h-7 text-xs"
                   onClick={() => setDeployTab("sdk")}
@@ -940,20 +951,21 @@ const res = await client.get({ tag: "checkout" });`;
                 <Button
                   size="sm"
                   variant="outline"
+                  aria-pressed={deployCopied}
                   className="h-7 text-xs"
                   onClick={() => void copySnippet(deploySnippet, "deploy")}
                 >
                   {deployCopied ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
                   ) : (
-                    <Copy className="h-3.5 w-3.5" />
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
                   <span>{deployCopied ? dict.common.copied : dict.common.copy}</span>
                 </Button>
               </div>
             </CardHeader>
             <CardContent className="space-y-3 p-4">
-              <pre className="max-w-full overflow-x-auto rounded-xl border border-border bg-background p-4 font-mono text-xs leading-relaxed text-foreground">
+              <pre className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-border bg-background p-4 font-mono text-xs leading-relaxed text-foreground">
                 {deploySnippet}
               </pre>
               <p className="font-mono text-xs text-muted-foreground">

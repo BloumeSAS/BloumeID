@@ -1371,5 +1371,33 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
       expect(retryAfter).toBe("60");
     }
   });
+
+  it("Cycle 105: blocks trailing-dot FQDN SSRF, normalizes Origin FQDN dots, guards Content-Length < 0 and null feed JSON", async () => {
+    const { validateWebhookUrl } = await import("../src/lib/engine/webhooks");
+    expect(validateWebhookUrl("https://localhost./hook").valid).toBe(false);
+    expect(validateWebhookUrl("https://metadata.google.internal./latest").valid).toBe(false);
+    expect(validateWebhookUrl("https://127.0.0.1./hook").valid).toBe(false);
+
+    const { isOriginAllowedForSite } = await import("../src/lib/engine/network");
+    expect(isOriginAllowedForSite("https://app.example.com.", ["app.example.com"])).toBe(true);
+
+    const { parseSafeJsonBody, safeParseRequestUrl } = await import("../src/lib/security");
+    expect(safeParseRequestUrl(`https://example.com/${"a".repeat(8200)}`)).toBeNull();
+    const negLen = await parseSafeJsonBody(
+      {
+        headers: new Headers({ "content-length": "-5" }),
+        body: null,
+        text: async () => "{}",
+      } as unknown as Request
+    );
+    expect(negLen.ok).toBe(false);
+    if (!negLen.ok) {
+      expect(negLen.status).toBe(400);
+    }
+
+    const { syncAllThreatFeeds } = await import("../src/lib/engine/feeds");
+    const syncRes = await syncAllThreatFeeds(async () => new Response("null", { status: 200 }));
+    expect(syncRes.totalCidrs).toBeGreaterThan(0);
+  });
 });
 
