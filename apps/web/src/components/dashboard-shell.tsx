@@ -385,10 +385,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <Menu className="h-4 w-4" />
             </Button>
 
-            <div className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex">
-              <span className="font-semibold text-foreground">{dict.common.brandName}</span>
+            <div className="hidden min-w-0 items-center gap-1.5 text-xs text-muted-foreground sm:flex">
+              <span className="shrink-0 font-semibold text-foreground">{dict.common.brandName}</span>
               <span>/</span>
-              <span className="font-medium text-primary">
+              <span className="max-w-[140px] truncate font-medium text-primary sm:max-w-[200px]">
                 {activeNav?.label ?? dict.nav.dashboard}
               </span>
             </div>
@@ -420,9 +420,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
-              className="hidden h-8 items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground md:inline-flex"
+              aria-label={dict.common.commandPalette}
+              className="hidden h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
             >
-              <Command className="h-3.5 w-3.5 text-primary" />
+              <Command className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span>{dict.common.commandShortcut}</span>
             </button>
           </div>
@@ -452,8 +453,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
                 {adminUsername.slice(0, 2).toUpperCase()}
               </span>
-              <span className="hidden sm:inline">{adminUsername}</span>
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="hidden max-w-[120px] truncate sm:inline">{adminUsername}</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             </div>
 
             {/* Logout Button right next to Username */}

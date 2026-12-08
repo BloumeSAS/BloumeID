@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { NO_STORE_HEADERS, extractServerApiSecretKey } from "@/lib/security";
+import { checkSlidingWindowRateLimit } from "@/lib/engine/redis";
 import { getVisitorByPublicId, verifySiteSecretKey } from "@/lib/engine/repository";
 
 const VisitorIdParamSchema = z.string().regex(/^vis_[0-9a-zA-Z_]+$/);
@@ -10,7 +11,7 @@ export async function GET(
   context: { params: Promise<{ visitorId: string }> }
 ): Promise<NextResponse> {
   const secretKey = extractServerApiSecretKey(request);
-  if (!secretKey || !secretKey.startsWith("bid_sec_")) {
+  if (!secretKey || !secretKey.startsWith("bid_sec_") || secretKey.length > 256) {
     return NextResponse.json(
       { error: "Missing or invalid secret key (must start with bid_sec_)" },
       { status: 401, headers: NO_STORE_HEADERS }
@@ -22,6 +23,18 @@ export async function GET(
     return NextResponse.json(
       { error: "Unauthorized secret key" },
       { status: 401, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  const rl = await checkSlidingWindowRateLimit({
+    key: `server_api:visitor:${site.publicId}`,
+    windowSeconds: 60,
+    maxRequests: 240,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded" },
+      { status: 429, headers: NO_STORE_HEADERS }
     );
   }
 

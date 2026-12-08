@@ -1293,5 +1293,27 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
       await deleteSiteRecord(site.publicId);
     }
   });
+
+  it("Cycle 102: rejects oversized secret keys on Server APIs before hashing", async () => {
+    const { GET: requestGET } = await import("../src/app/api/v1/requests/[requestId]/route");
+    const { GET: visitorGET } = await import("../src/app/api/v1/visitors/[visitorId]/route");
+    const longSecKey = `bid_sec_${"a".repeat(300)}`;
+
+    const r1 = await requestGET(
+      new Request("http://localhost:3000/api/v1/requests/req_1", {
+        headers: { Authorization: `Bearer ${longSecKey}` },
+      }),
+      { params: Promise.resolve({ requestId: "req_1" }) }
+    );
+    expect(r1.status).toBe(401);
+
+    const r2 = await visitorGET(
+      new Request("http://localhost:3000/api/v1/visitors/vis_1", {
+        headers: { Authorization: `Bearer ${longSecKey}` },
+      }),
+      { params: Promise.resolve({ visitorId: "vis_1" }) }
+    );
+    expect(r2.status).toBe(401);
+  });
 });
 
