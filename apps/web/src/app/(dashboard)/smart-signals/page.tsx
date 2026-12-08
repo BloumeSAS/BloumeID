@@ -88,11 +88,11 @@ export default function SmartSignalsPage() {
         </p>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" aria-busy={!metrics}>
         {cards.map((c) => {
           const Icon = c.icon;
           return (
-            <Card key={c.key} className="flex flex-col justify-between">
+            <Card key={c.key} className="flex min-w-0 flex-col justify-between overflow-hidden">
               <CardHeader className="flex flex-row items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">

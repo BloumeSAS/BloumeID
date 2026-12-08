@@ -67,7 +67,7 @@ export default function GetStartedPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Rocket className="h-5 w-5 text-primary" />
+            <Rocket className="h-5 w-5 text-primary" aria-hidden="true" />
             <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
               {dict.getStarted.title}
             </h1>
@@ -79,11 +79,11 @@ export default function GetStartedPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/sites" className={buttonVariants({ variant: "outline", size: "sm" })}>
-            <KeyRound className="h-3.5 w-3.5 text-primary" />
+            <KeyRound className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             <span>{dict.getStarted.manageKeysBtn}</span>
           </Link>
           <Link href="/guides" className={buttonVariants({ size: "sm" })}>
-            <TerminalSquare className="h-3.5 w-3.5" />
+            <TerminalSquare className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{dict.getStarted.openPlaygroundBtn}</span>
           </Link>
         </div>
@@ -134,7 +134,7 @@ export default function GetStartedPage() {
             </TabsList>
 
             <TabsContent value="thumbmark">
-              <pre className="overflow-x-auto rounded-xl border border-border bg-secondary/30 p-4 font-mono text-xs text-foreground">
+              <pre className="overflow-x-auto overscroll-x-contain rounded-xl border border-border bg-secondary/30 p-4 font-mono text-xs text-foreground">
 {`pnpm add @bloume/id
 
 import { BloumeID } from "@bloume/id";
@@ -150,7 +150,7 @@ console.log(result.visitorId, result.thumbmark, result.info.dangerLevel);`}
             </TabsContent>
 
             <TabsContent value="fp">
-              <pre className="overflow-x-auto rounded-xl border border-border bg-secondary/30 p-4 font-mono text-xs text-foreground">
+              <pre className="overflow-x-auto overscroll-x-contain rounded-xl border border-border bg-secondary/30 p-4 font-mono text-xs text-foreground">
 {`import FingerprintJS from "@bloume/id";
 
 const fpPromise = FingerprintJS.load({
@@ -165,7 +165,7 @@ console.log(result.visitorId, result.requestId, result.ipLocation);`}
             </TabsContent>
 
             <TabsContent value="script">
-              <pre className="overflow-x-auto rounded-xl border border-border bg-secondary/30 p-4 font-mono text-xs text-foreground">
+              <pre className="overflow-x-auto overscroll-x-contain rounded-xl border border-border bg-secondary/30 p-4 font-mono text-xs text-foreground">
 {`<script src="${originUrl}/sdk/v1/bloumeid.js"></script>
 <script>
   const client = new window.BloumeID({
@@ -188,7 +188,7 @@ console.log(result.visitorId, result.requestId, result.ipLocation);`}
             <CardDescription>{dict.getStarted.step3Desc}</CardDescription>
           </CardHeader>
           <CardContent>
-            <pre className="overflow-x-auto rounded-xl border border-border bg-secondary/30 p-4 font-mono text-xs text-foreground">
+            <pre className="overflow-x-auto overscroll-x-contain rounded-xl border border-border bg-secondary/30 p-4 font-mono text-xs text-foreground">
 {`import { BloumeIDServer } from "@bloume/id/server";
 
 const server = new BloumeIDServer({
@@ -208,7 +208,7 @@ if (verified.dangerLevel >= 3 || verified.flags.isBot) {
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
               <CardTitle className="min-w-0 truncate text-base">{dict.getStarted.step4Title}</CardTitle>
-              <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-500" />
+              <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
             </div>
             <CardDescription>{dict.getStarted.step4Desc}</CardDescription>
           </CardHeader>
@@ -219,7 +219,7 @@ if (verified.dangerLevel >= 3 || verified.flags.isBot) {
               disabled={testing || !primarySite}
               className="w-full"
             >
-              <Play className="h-4 w-4" />
+              <Play className="h-4 w-4" aria-hidden="true" />
               <span>{testing ? dict.playground.running : dict.getStarted.sendTestBtn}</span>
             </Button>
 
@@ -239,7 +239,7 @@ if (verified.dangerLevel >= 3 || verified.flags.isBot) {
                 className="space-y-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4"
               >
                 <div className="flex items-center gap-2 text-xs font-semibold text-emerald-500">
-                  <CheckCircle2 className="h-4 w-4" />
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   <span>{dict.getStarted.testSuccess}</span>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">

@@ -24,7 +24,7 @@ export default function ReleaseNotesPage() {
         </p>
       </div>
 
-      <Card className="border-primary/35">
+      <Card className="overflow-hidden border-primary/35">
         <CardHeader className="border-b border-border pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">

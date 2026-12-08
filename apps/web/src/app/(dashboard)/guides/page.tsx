@@ -431,10 +431,10 @@ export default function GuidesPage() {
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="gap-1.5 font-mono text-[11px] uppercase tracking-wider">
-              <BookOpen className="h-3.5 w-3.5 text-primary" />
+              <BookOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               {g.badge}
             </Badge>
-            <Badge variant="secondary" className="font-mono text-[11px]">
+            <Badge variant="secondary" className="font-mono text-[11px] tabular-nums">
               {APP_VERSION_TAG}
             </Badge>
           </div>
