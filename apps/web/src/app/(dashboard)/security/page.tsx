@@ -16,6 +16,7 @@ export default function SecurityCenterPage() {
   const [trusted, setTrusted] = React.useState<PublicVisitorDTO[]>([]);
   const [blockedPage, setBlockedPage] = React.useState(1);
   const [trustedPage, setTrustedPage] = React.useState(1);
+  const [isLoading, setIsLoading] = React.useState(false);
   const [blockedMeta, setBlockedMeta] = React.useState<PaginationMeta>({
     page: 1,
     pageSize: 10,
@@ -59,6 +60,7 @@ export default function SecurityCenterPage() {
       page: String(trustedPage),
     });
 
+    setIsLoading(true);
     void Promise.all([
       fetch(`/api/admin/visitors?${blockedParams.toString()}`, { signal: controller.signal })
         .then((r) => (r.ok ? r.json() : null))
@@ -78,7 +80,9 @@ export default function SecurityCenterPage() {
           }
         })
         .catch(() => undefined),
-    ]);
+    ]).finally(() => {
+      if (!controller.signal.aborted) setIsLoading(false);
+    });
 
     return () => controller.abort();
   }, [securityFilterKey, timeRange, selectedSiteId, refreshTick, blockedPage, trustedPage]);
@@ -117,10 +121,10 @@ export default function SecurityCenterPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-base">{dict.securityPage.blockedVisitors}</CardTitle>
-            <Ban className="h-4 w-4 text-rose-500" />
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <CardTitle className="min-w-0 truncate text-base">{dict.securityPage.blockedVisitors}</CardTitle>
+            <Ban className="h-4 w-4 shrink-0 text-rose-500" />
           </CardHeader>
           <CardContent className="space-y-2">
             {blocked.length === 0 ? (
@@ -147,16 +151,17 @@ export default function SecurityCenterPage() {
               pageSize={blockedMeta.pageSize}
               totalItems={blockedMeta.totalItems}
               totalPages={blockedMeta.totalPages}
+              isLoading={isLoading}
               onPageChange={setBlockedPage}
               compact
             />
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-base">{dict.securityPage.trustedVisitors}</CardTitle>
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <CardTitle className="min-w-0 truncate text-base">{dict.securityPage.trustedVisitors}</CardTitle>
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
           </CardHeader>
           <CardContent className="space-y-2">
             {trusted.length === 0 ? (
@@ -183,6 +188,7 @@ export default function SecurityCenterPage() {
               pageSize={trustedMeta.pageSize}
               totalItems={trustedMeta.totalItems}
               totalPages={trustedMeta.totalPages}
+              isLoading={isLoading}
               onPageChange={setTrustedPage}
               compact
             />

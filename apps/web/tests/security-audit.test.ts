@@ -1117,6 +1117,26 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     const meta = computePaginationMeta(999, 10, 0);
     expect(meta.page).toBe(1);
     expect(meta.totalPages).toBe(1);
+
+    const { isOriginAllowedForSite } = await import("../src/lib/engine/network");
+    expect(isOriginAllowedForSite("https://[2001:db8::1]:8443", ["[2001:db8::1]"])).toBe(true);
+    expect(isOriginAllowedForSite(null, ["localhost:3000"])).toBe(true);
+
+    const { decryptTransportEnvelopeV2 } = await import("../src/lib/engine/snowflake");
+    expect(
+      decryptTransportEnvelopeV2({
+        publicKey: "bid_pub_test",
+        ts: Number.NaN,
+        nonce: "n12345678",
+        origin: "http://localhost:3000",
+        ivB64u: "AAAAAAAAAAAAAAAA",
+        ciphertextB64u: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      })
+    ).toBeNull();
+
+    const { detectBrowserLocale } = await import("../src/i18n");
+    expect(detectBrowserLocale(" ".repeat(600))).toBe("fr");
+    expect(detectBrowserLocale("de-DE,en;q=0.8")).toBe("de");
   });
 });
 
