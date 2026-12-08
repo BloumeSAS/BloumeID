@@ -4,7 +4,7 @@ import * as React from "react";
 import { Activity, BarChart3, Download } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyableMono } from "@/components/ui/copyable-mono";
 import { DataPagination } from "@/components/ui/data-pagination";
@@ -81,11 +81,13 @@ export default function UsagePage() {
           <p className="text-xs text-muted-foreground sm:text-sm">{dict.usagePage.subtitle}</p>
         </div>
 
-        <a href="/api/admin/settings?export=csv" download>
-          <Button type="button" variant="outline" size="sm">
-            <Download className="h-4 w-4" />
-            <span>{dict.settings.exportCsv}</span>
-          </Button>
+        <a
+          href="/api/admin/settings?export=csv"
+          download
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <Download className="h-4 w-4" />
+          <span>{dict.settings.exportCsv}</span>
         </a>
       </div>
 
@@ -128,8 +130,8 @@ export default function UsagePage() {
           </Card>
         ) : null}
         {paginatedSites.items.map((s) => (
-          <Card key={s.publicId}>
-            <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
+          <Card key={s.publicId} className="min-w-0">
+            <CardContent className="flex min-w-0 flex-wrap items-center justify-between gap-4 pt-6">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="truncate font-semibold">{s.name}</span>

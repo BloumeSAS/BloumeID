@@ -64,6 +64,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [createSiteOpen, setCreateSiteOpen] = React.useState(false);
   const [sites, setSites] = React.useState<PublicSiteDTO[]>([]);
   const [adminUsername, setAdminUsername] = React.useState("admin");
+  const [loggingOut, setLoggingOut] = React.useState(false);
 
   const loadSites = React.useCallback((signal?: AbortSignal) => {
     fetch("/api/admin/sites?all=true", { signal })
@@ -181,13 +182,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, [allNavItems, commandQuery, sites, router, setSelectedSiteId]);
 
   const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       await fetch("/api/admin/auth/logout", { method: "POST" });
     } catch {
       // Navigate back to login even if logout request fails transiently
     } finally {
-      router.push("/login");
-      router.refresh();
+      window.location.assign("/login");
     }
   };
 
@@ -396,7 +398,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => setTimeRange(r)}
                   className={cn(
-                    "rounded-lg px-2 py-1 text-xs font-medium transition-all",
+                    "shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium transition-all",
                     timeRange === r
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
@@ -426,6 +428,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               data-testid="theme-switcher"
               onClick={toggleTheme}
               title={theme === "dark" ? dict.common.themeLight : dict.common.themeDark}
+              aria-label={theme === "dark" ? dict.common.themeLight : dict.common.themeDark}
             >
               {theme === "dark" ? (
                 <Sun className="h-3.5 w-3.5" />
@@ -452,8 +455,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               size="sm"
               data-testid="logout-button"
               onClick={handleLogout}
+              disabled={loggingOut}
               className="text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
               title={dict.common.logout}
+              aria-label={dict.common.logout}
             >
               <LogOut className="h-4 w-4" />
             </Button>
@@ -510,13 +515,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   key={cmd.id}
                   type="button"
                   onClick={cmd.run}
-                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-secondary"
+                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-secondary"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <Icon className="h-4 w-4 text-primary" />
-                    <span className="font-medium text-foreground">{cmd.title}</span>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <Icon className="h-4 w-4 shrink-0 text-primary" />
+                    <span className="truncate font-medium text-foreground">{cmd.title}</span>
                   </div>
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="shrink-0 truncate font-mono text-[11px] text-muted-foreground max-w-[120px]">
                     {cmd.subtitle}
                   </span>
                 </button>
@@ -535,7 +540,46 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         closeLabel={dict.common.close}
       >
         <div className="flex h-full flex-col justify-between bg-sidebar text-sidebar-foreground">
-          {renderNavLinks(true)}
+          <div className="space-y-3">
+            <div className="space-y-2 rounded-xl border border-border/80 bg-card/60 p-3">
+              <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                <select
+                  aria-label={dict.common.allSites}
+                  value={selectedSiteId}
+                  onChange={(e) => setSelectedSiteId(e.target.value)}
+                  className="min-w-0 flex-1 truncate bg-transparent text-xs font-semibold text-foreground focus:outline-none"
+                >
+                  <option value="all" className="bg-card text-foreground">
+                    {dict.common.allSites}
+                  </option>
+                  {sites.map((s) => (
+                    <option
+                      key={s.publicId}
+                      value={s.publicId}
+                      className="bg-card text-foreground"
+                    >
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 w-full justify-center gap-1.5 text-xs"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setCreateSiteOpen(true);
+                }}
+              >
+                <Plus className="h-3.5 w-3.5 text-primary" />
+                <span>{dict.nav.createSite}</span>
+              </Button>
+            </div>
+            {renderNavLinks(true)}
+          </div>
           <div className="mt-4 space-y-2 border-t border-border pt-4">
             <Link
               href="/"

@@ -89,6 +89,13 @@ export function InteractiveWorldMap({
             const stat = byIso.get(country.id);
             const isHovered = hovered?.id === country.id;
             const hasTraffic = Boolean(stat && stat.count > 0);
+            const countryLabel = stat?.country ?? country.name;
+            const nextPoint = {
+              id: country.id,
+              name: countryLabel,
+              count: stat?.count ?? 0,
+              share: stat?.share ?? 0,
+            };
             return (
               <path
                 key={`${country.id}-${country.name}`}
@@ -96,16 +103,24 @@ export function InteractiveWorldMap({
                 fill={getCountryFill(country.id, isHovered)}
                 stroke="#0f172a"
                 strokeWidth={hasTraffic ? "0.8" : "0.5"}
-                className="cursor-pointer transition-colors duration-150"
-                onMouseEnter={() =>
-                  setHovered({
-                    id: country.id,
-                    name: stat?.country ?? country.name,
-                    count: stat?.count ?? 0,
-                    share: stat?.share ?? 0,
-                  })
-                }
+                tabIndex={0}
+                aria-label={`${countryLabel}: ${nextPoint.count}`}
+                className="cursor-pointer transition-colors duration-150 focus:outline-none"
+                onMouseEnter={() => setHovered(nextPoint)}
                 onMouseLeave={() => setHovered(null)}
+                onFocus={() => setHovered(nextPoint)}
+                onBlur={() => setHovered(null)}
+                onClick={() =>
+                  setHovered((prev) => (prev?.id === country.id ? null : nextPoint))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    setHovered(null);
+                  } else if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setHovered((prev) => (prev?.id === country.id ? null : nextPoint));
+                  }
+                }}
               />
             );
           })}

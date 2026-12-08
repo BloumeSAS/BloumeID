@@ -903,5 +903,55 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     expect(capped.count).toBe(7);
     memoryCache.clear();
   });
+
+  it("enforces streaming byte cap in parseSafeJsonBody even with forged Content-Length, handles malformed URLs safely, and isolates Snowflake workers", async () => {
+    const { parseSafeJsonBody, extractServerApiSecretKey } = await import("../src/lib/security");
+    const { SnowflakeGenerator } = await import("../src/lib/engine/snowflake");
+
+    const encoder = new TextEncoder();
+    const oversizedStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode('{"a":"' + "x".repeat(512)));
+        controller.enqueue(encoder.encode("y".repeat(2048) + '"}'));
+        controller.close();
+      },
+    });
+    const forgedReq = new Request("http://localhost:3000/api/v1/fingerprint", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Content-Length": "16",
+      },
+      body: oversizedStream,
+      // @ts-expect-error duplex required in undici/Node streams for Request with ReadableStream body
+      duplex: "half",
+    });
+    const parsedOversized = await parseSafeJsonBody(forgedReq, 1024);
+    expect(parsedOversized.ok).toBe(false);
+    if (!parsedOversized.ok) {
+      expect(parsedOversized.status).toBe(413);
+    }
+
+    const malformedReqLike = {
+      url: "/relative/path?api_key=bid_sec_ignored",
+      headers: new Headers(),
+    } as unknown as Request;
+    expect(extractServerApiSecretKey(malformedReqLike, true)).toBe("");
+
+    const origWorkerId = process.env.WORKER_ID;
+    try {
+      delete process.env.WORKER_ID;
+      process.env.VITEST_WORKER_ID = "1";
+      const genA = new SnowflakeGenerator();
+      process.env.VITEST_WORKER_ID = "2";
+      const genB = new SnowflakeGenerator();
+      const set = new Set([genA.nextId("site"), genB.nextId("site")]);
+      expect(set.size).toBe(2);
+    } finally {
+      delete process.env.VITEST_WORKER_ID;
+      if (origWorkerId === undefined) delete process.env.WORKER_ID;
+      else process.env.WORKER_ID = origWorkerId;
+    }
+  });
 });
 

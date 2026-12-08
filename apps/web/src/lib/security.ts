@@ -41,20 +41,47 @@ export async function parseSafeJsonBody(
   | { ok: true; data: unknown }
   | { ok: false; status: 400 | 413; error: string }
 > {
-  const contentLen = Number(request.headers.get("content-length") ?? "0");
-  if (Number.isFinite(contentLen) && contentLen > maxBytes) {
-    return { ok: false, status: 413, error: `Payload exceeds ${Math.round(maxBytes / 1024)} KB limit` };
+  const limitLabel = `Payload exceeds ${Math.round(maxBytes / 1024)} KB limit`;
+  const contentLenHeader = request.headers.get("content-length");
+  if (contentLenHeader !== null) {
+    const contentLen = Number(contentLenHeader);
+    if (Number.isFinite(contentLen) && contentLen > maxBytes) {
+      return { ok: false, status: 413, error: limitLabel };
+    }
   }
 
   let rawText = "";
-  try {
-    rawText = await request.text();
-  } catch {
-    return { ok: false, status: 400, error: "Unable to read request body" };
-  }
+  if (request.body && typeof request.body.getReader === "function") {
+    const reader = request.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          totalBytes += value.byteLength;
+          if (totalBytes > maxBytes) {
+            await reader.cancel().catch(() => undefined);
+            return { ok: false, status: 413, error: limitLabel };
+          }
+          chunks.push(value);
+        }
+      }
+      rawText = Buffer.concat(chunks, totalBytes).toString("utf8");
+    } catch {
+      return { ok: false, status: 400, error: "Unable to read request body" };
+    }
+  } else {
+    try {
+      rawText = await request.text();
+    } catch {
+      return { ok: false, status: 400, error: "Unable to read request body" };
+    }
 
-  if (Buffer.byteLength(rawText, "utf8") > maxBytes) {
-    return { ok: false, status: 413, error: `Payload exceeds ${Math.round(maxBytes / 1024)} KB limit` };
+    if (Buffer.byteLength(rawText, "utf8") > maxBytes) {
+      return { ok: false, status: 413, error: limitLabel };
+    }
   }
 
   let parsed: unknown;
@@ -121,8 +148,12 @@ export function extractServerApiSecretKey(
   if (headerKey) {
     return headerKey.trim();
   }
-  if (allowLegacyApiKeyParam) {
-    return (new URL(request.url).searchParams.get("api_key") ?? "").trim();
+  if (allowLegacyApiKeyParam && request.url.includes("?")) {
+    try {
+      return (new URL(request.url).searchParams.get("api_key") ?? "").trim();
+    } catch {
+      return "";
+    }
   }
   return "";
 }
