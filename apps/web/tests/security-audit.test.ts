@@ -967,6 +967,50 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
       headers: new Headers({ "X-Admin-Master-Key": getConfiguredMasterKey() }),
     } as unknown as Request);
     expect(malformedSettingsRes.status).toBe(400);
+
+    const { safeParseRequestUrl } = await import("../src/lib/security");
+    expect(safeParseRequestUrl("not-a-valid-url")).toBeNull();
+    expect(safeParseRequestUrl("http://localhost:3000/api/health")?.pathname).toBe("/api/health");
+
+    const { GET: adminSitesGET } = await import("../src/app/api/admin/sites/route");
+    const badSitesUrlRes = await adminSitesGET({
+      url: "/relative/sites",
+      headers: new Headers({ "X-Admin-Master-Key": getConfiguredMasterKey() }),
+    } as unknown as Request);
+    expect(badSitesUrlRes.status).toBe(400);
+
+    const { POST: rulesPOST } = await import("../src/app/api/admin/rules/route");
+    const blankRuleRes = await rulesPOST(
+      new Request("http://localhost:3000/api/admin/rules", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Master-Key": getConfiguredMasterKey(),
+        },
+        body: JSON.stringify({
+          name: "   ",
+          action: "block",
+          conditions: [{ field: "isTor", operator: "eq", value: true }],
+        }),
+      })
+    );
+    expect(blankRuleRes.status).toBe(400);
+
+    const { PATCH: visitorsPATCH } = await import("../src/app/api/admin/visitors/route");
+    const blankTagRes = await visitorsPATCH(
+      new Request("http://localhost:3000/api/admin/visitors", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Master-Key": getConfiguredMasterKey(),
+        },
+        body: JSON.stringify({
+          publicId: "vis_123456789",
+          tags: ["   "],
+        }),
+      })
+    );
+    expect(blankTagRes.status).toBe(400);
   });
 });
 

@@ -144,6 +144,8 @@ export default function SecurityRulesPage() {
   };
 
   const handleToggle = async (publicId: string, isEnabled: boolean) => {
+    if (savingRule) return;
+    setSavingRule(true);
     try {
       const res = await fetch("/api/admin/rules", {
         method: "PATCH",
@@ -155,10 +157,14 @@ export default function SecurityRulesPage() {
       }
     } catch {
       // Ignore transient network errors on rule toggle
+    } finally {
+      setSavingRule(false);
     }
   };
 
   const handleDelete = async (publicId: string) => {
+    if (savingRule) return;
+    setSavingRule(true);
     try {
       const res = await fetch(`/api/admin/rules?publicId=${encodeURIComponent(publicId)}`, {
         method: "DELETE",
@@ -168,6 +174,8 @@ export default function SecurityRulesPage() {
       }
     } catch {
       // Ignore transient network errors on rule deletion
+    } finally {
+      setSavingRule(false);
     }
   };
 
@@ -225,6 +233,7 @@ export default function SecurityRulesPage() {
             type="button"
             variant="outline"
             size="sm"
+            disabled={savingRule}
             onClick={() =>
               applyTemplate({
                 name: dict.rules.tplTorBlock,
@@ -244,6 +253,7 @@ export default function SecurityRulesPage() {
             type="button"
             variant="outline"
             size="sm"
+            disabled={savingRule}
             onClick={() =>
               applyTemplate({
                 name: dict.rules.tplBotChallenge,
@@ -263,6 +273,7 @@ export default function SecurityRulesPage() {
             type="button"
             variant="outline"
             size="sm"
+            disabled={savingRule}
             onClick={() =>
               applyTemplate({
                 name: dict.rules.tplSpoofBlock,
@@ -282,6 +293,7 @@ export default function SecurityRulesPage() {
             type="button"
             variant="outline"
             size="sm"
+            disabled={savingRule}
             onClick={() =>
               applyTemplate({
                 name: dict.rules.tplDatacenterFlag,
@@ -391,7 +403,7 @@ export default function SecurityRulesPage() {
                 <option value="allow">{dict.rules.actionAllow}</option>
               </select>
             </div>
-            <Button type="submit" data-testid="create-rule-btn">
+            <Button type="submit" data-testid="create-rule-btn" disabled={savingRule}>
               <Plus className="h-4 w-4" />
               <span>{dict.common.create}</span>
             </Button>
@@ -401,7 +413,7 @@ export default function SecurityRulesPage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Interactive Live Rule Simulator Sandbox */}
-        <Card className="border-border bg-card lg:col-span-5">
+        <Card className="min-w-0 border-border bg-card lg:col-span-5">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <Play className="h-4 w-4 text-emerald-500" />
@@ -548,6 +560,7 @@ export default function SecurityRulesPage() {
 
                 <Switch
                   checked={rule.isEnabled}
+                  disabled={savingRule}
                   ariaLabel={rule.name}
                   onCheckedChange={(checked) => handleToggle(rule.publicId, checked)}
                 />
@@ -556,6 +569,9 @@ export default function SecurityRulesPage() {
                   type="button"
                   variant="ghost"
                   size="sm"
+                  disabled={savingRule}
+                  aria-label={dict.common.delete}
+                  title={dict.common.delete}
                   onClick={() => handleDelete(rule.publicId)}
                 >
                   <Trash2 className="h-4 w-4 text-destructive" />

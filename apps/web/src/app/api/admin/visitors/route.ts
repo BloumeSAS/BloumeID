@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticatedFromRequest } from "@/lib/auth";
 import { parsePaginationParams } from "@/lib/pagination";
-import { NO_STORE_HEADERS, parseSafeJsonBody } from "@/lib/security";
+import { NO_STORE_HEADERS, parseSafeJsonBody, safeParseRequestUrl } from "@/lib/security";
 import {
   getVisitorByPublicId,
   listVisitorsPaginated,
@@ -16,7 +16,7 @@ const TrustStatusFilterSchema = z.enum(["all", "neutral", "trusted", "blocked"])
 
 const UpdateVisitorSchema = z.object({
   publicId: VisitorIdSchema,
-  tags: z.array(z.string().min(1).max(40)).max(32).optional(),
+  tags: z.array(z.string().trim().min(1).max(40)).max(32).optional(),
   notes: z.string().max(4000).nullable().optional(),
   trustStatus: z.enum(["neutral", "trusted", "blocked"]).optional(),
   mergeSourceVisitorId: VisitorIdSchema.optional(),
@@ -27,7 +27,10 @@ export async function GET(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
 
-  const url = new URL(request.url);
+  const url = safeParseRequestUrl(request.url);
+  if (!url) {
+    return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
+  }
   const visitorId = url.searchParams.get("visitorId");
   if (visitorId) {
     const parsedVisitorId = VisitorIdSchema.safeParse(visitorId);

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticatedFromRequest } from "@/lib/auth";
 import { paginateArray, parsePaginationParams } from "@/lib/pagination";
-import { NO_STORE_HEADERS, parseSafeJsonBody } from "@/lib/security";
+import { NO_STORE_HEADERS, parseSafeJsonBody, safeParseRequestUrl } from "@/lib/security";
 import {
   createSiteRecord,
   deleteSiteRecord,
@@ -53,7 +53,10 @@ export async function GET(request: Request): Promise<NextResponse> {
   if (!isAdminAuthenticatedFromRequest(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
-  const url = new URL(request.url);
+  const url = safeParseRequestUrl(request.url);
+  if (!url) {
+    return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
+  }
   const fetchAll = url.searchParams.get("all") === "true";
   const [allSites, allDeliveries] = await Promise.all([
     listSites(),
@@ -223,7 +226,10 @@ export async function DELETE(request: Request): Promise<NextResponse> {
   if (!isAdminAuthenticatedFromRequest(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
-  const url = new URL(request.url);
+  const url = safeParseRequestUrl(request.url);
+  if (!url) {
+    return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
+  }
   const parsed = DeleteSiteSchema.safeParse({
     publicId: url.searchParams.get("publicId") ?? "",
   });

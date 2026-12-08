@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { APP_VERSION } from "@/lib/version";
-import { NO_STORE_HEADERS, extractServerApiSecretKey } from "@/lib/security";
+import { NO_STORE_HEADERS, extractServerApiSecretKey, safeParseRequestUrl } from "@/lib/security";
 import { paginateArray, parsePaginationParams } from "@/lib/pagination";
 import { z } from "zod";
 import { getVisitorByPublicId, verifySiteSecretKey } from "@/lib/engine/repository";
@@ -54,7 +54,10 @@ export async function GET(
     );
   }
 
-  const url = new URL(request.url);
+  const url = safeParseRequestUrl(request.url);
+  if (!url) {
+    return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
+  }
   const parsedQuery = VisitsQuerySchema.safeParse({
     request_id: url.searchParams.get("request_id") ?? undefined,
     linked_id: url.searchParams.get("linked_id") ?? undefined,

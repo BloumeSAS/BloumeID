@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticatedFromRequest } from "@/lib/auth";
-import { NO_STORE_HEADERS, parseSafeJsonBody, sanitizeCsvCell } from "@/lib/security";
+import { NO_STORE_HEADERS, parseSafeJsonBody, safeParseRequestUrl, sanitizeCsvCell } from "@/lib/security";
 import { globalThreatTrie } from "@/lib/engine/cidr-trie";
 import {
   ensureDefaultTrieSeeded,
@@ -38,11 +38,11 @@ export async function GET(request: Request): Promise<NextResponse> {
   ensureDefaultTrieSeeded();
   let exportFormat: string | null = null;
   if (request.url.includes("?")) {
-    try {
-      exportFormat = new URL(request.url).searchParams.get("export");
-    } catch {
+    const parsedUrl = safeParseRequestUrl(request.url);
+    if (!parsedUrl) {
       return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
     }
+    exportFormat = parsedUrl.searchParams.get("export");
   }
 
   if (exportFormat === "json") {

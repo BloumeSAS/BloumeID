@@ -16,7 +16,7 @@ import { useI18n } from "@/i18n/provider";
 import { APP_VERSION_TAG } from "@/lib/version";
 import { Badge } from "@/components/ui/badge";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type PreviewTab = "overview" | "events" | "visitors" | "rules";
@@ -91,11 +91,12 @@ export function LandingPanelPreview() {
                 </button>
               ))}
             </div>
-            <Link href="/dashboard">
-              <Button size="sm" variant="outline" className="h-7 gap-1 text-xs">
-                <span>{dict.landing.adminConsole}</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Button>
+            <Link
+              href="/dashboard"
+              className={buttonVariants({ size: "sm", variant: "outline", className: "h-7 gap-1 text-xs" })}
+            >
+              <span>{dict.landing.adminConsole}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
@@ -115,8 +116,8 @@ export function LandingPanelPreview() {
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTab(item.id)}
-                    className={cn(
-                      "flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium transition-all",
+                      className={cn(
+                        "flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium transition-all",
                       isActive
                         ? "bg-primary/15 text-foreground ring-1 ring-primary/30"
                         : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
