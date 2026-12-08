@@ -140,7 +140,7 @@ export function extractRealClientIp(
   return "127.0.0.1";
 }
 
-function normalizeDomainPattern(rawPattern: string): string {
+export function normalizeDomainPattern(rawPattern: string): string {
   const stripped = rawPattern.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0] ?? "";
   if (!stripped) return "";
   if (stripped.startsWith("[")) {
@@ -151,7 +151,7 @@ function normalizeDomainPattern(rawPattern: string): string {
   if (hostPart === "*") return "*";
   if (hostPart.startsWith("*.")) {
     const wildcardSuffix = hostPart.slice(2).replace(/\.+$/, "");
-    return wildcardSuffix ? `*.${wildcardSuffix}` : "";
+    return wildcardSuffix && !wildcardSuffix.startsWith(".") ? `*.${wildcardSuffix}` : "";
   }
   return hostPart.replace(/\.+$/, "");
 }

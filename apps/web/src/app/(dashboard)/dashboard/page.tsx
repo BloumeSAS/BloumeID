@@ -230,7 +230,11 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex max-w-full flex-wrap rounded-xl border border-border bg-card p-1 shadow-2xs">
+          <div
+            role="group"
+            aria-label={dict.common.viewConfig}
+            className="inline-flex max-w-full flex-wrap rounded-xl border border-border bg-card p-1 shadow-2xs"
+          >
             {(
               [
                 ["all", dict.common.presetAll],
@@ -242,9 +246,10 @@ export default function DashboardPage() {
               <button
                 key={key}
                 type="button"
+                aria-pressed={viewPreset === key}
                 onClick={() => applyViewPreset(key)}
                 className={cn(
-                  "rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+                  "cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   viewPreset === key
                     ? "bg-primary text-primary-foreground shadow-2xs"
                     : "text-muted-foreground hover:text-foreground"
@@ -257,15 +262,16 @@ export default function DashboardPage() {
 
           <button
             type="button"
+            aria-expanded={showWidgetConfig}
             onClick={() => setShowWidgetConfig((v) => !v)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors",
+              "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               showWidgetConfig
                 ? "border-primary bg-primary/10 text-primary"
                 : "border-border bg-card text-muted-foreground hover:text-foreground"
             )}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{dict.common.toggleWidgets}</span>
           </button>
         </div>
@@ -276,7 +282,7 @@ export default function DashboardPage() {
         <Card className="border-primary/35 bg-primary/5">
           <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-primary">
-              <LayoutGrid className="h-4 w-4" />
+              <LayoutGrid className="h-4 w-4" aria-hidden="true" />
               <span>{dict.common.viewConfig}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -292,11 +298,12 @@ export default function DashboardPage() {
                 <button
                   key={wKey}
                   type="button"
+                  aria-pressed={visibleWidgets[wKey]}
                   onClick={() =>
                     setVisibleWidgets((prev) => ({ ...prev, [wKey]: !prev[wKey] }))
                   }
                   className={cn(
-                    "rounded-lg border px-2.5 py-1 text-xs font-medium transition-all",
+                    "cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     visibleWidgets[wKey]
                       ? "border-primary/40 bg-primary/15 text-foreground"
                       : "border-border bg-background/50 text-muted-foreground opacity-60"
@@ -319,16 +326,18 @@ export default function DashboardPage() {
             <CardTitle className="text-xs font-medium text-muted-foreground sm:text-sm">
               {dict.dashboard.totalEvents}
             </CardTitle>
-            <Activity className="h-4 w-4 text-primary" />
+            <Activity className="h-4 w-4 text-primary" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="flex items-baseline justify-between">
-              <span className="font-mono text-2xl font-bold">{metrics?.totalEvents ?? 0}</span>
-              <span className="font-mono text-xs text-muted-foreground">
-                {metrics?.throughputPerMin ?? 0} {dict.dashboard.throughputUnit}
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-mono text-2xl font-bold tabular-nums">
+                {(metrics?.totalEvents ?? 0).toLocaleString()}
+              </span>
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                {(metrics?.throughputPerMin ?? 0).toLocaleString()} {dict.dashboard.throughputUnit}
               </span>
             </div>
-            <p className="mt-1 text-xs text-emerald-500">
+            <p className="mt-1 text-xs tabular-nums text-emerald-500">
               +{metrics?.totalEventsDelta ?? 0}% {dict.dashboard.vsPreviousPeriod}
             </p>
           </CardContent>
@@ -339,16 +348,18 @@ export default function DashboardPage() {
             <CardTitle className="text-xs font-medium text-muted-foreground sm:text-sm">
               {dict.dashboard.uniqueVisitors}
             </CardTitle>
-            <Users className="h-4 w-4 text-sky-500" />
+            <Users className="h-4 w-4 text-sky-500" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="flex items-baseline justify-between">
-              <span className="font-mono text-2xl font-bold">{metrics?.uniqueVisitors ?? 0}</span>
-              <span className="font-mono text-xs text-muted-foreground">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-mono text-2xl font-bold tabular-nums">
+                {(metrics?.uniqueVisitors ?? 0).toLocaleString()}
+              </span>
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">
                 {metrics?.returnRatePercent ?? 0}% {dict.dashboard.returnRateUnit}
               </span>
             </div>
-            <p className="mt-1 text-xs text-emerald-500">
+            <p className="mt-1 text-xs tabular-nums text-emerald-500">
               +{metrics?.uniqueVisitorsDelta ?? 0}% {dict.dashboard.vsPreviousPeriod}
             </p>
           </CardContent>
@@ -359,11 +370,13 @@ export default function DashboardPage() {
             <CardTitle className="text-xs font-medium text-muted-foreground sm:text-sm">
               {dict.dashboard.highRiskDetections}
             </CardTitle>
-            <AlertTriangle className="h-4 w-4 text-amber-500" />
+            <AlertTriangle className="h-4 w-4 text-amber-500" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="font-mono text-2xl font-bold">{metrics?.highRiskDetections ?? 0}</div>
-            <p className="mt-1 text-xs text-amber-500">
+            <div className="font-mono text-2xl font-bold tabular-nums">
+              {(metrics?.highRiskDetections ?? 0).toLocaleString()}
+            </div>
+            <p className="mt-1 text-xs tabular-nums text-amber-500">
               {metrics?.highRiskDelta ?? 0}% {dict.dashboard.vsPreviousPeriod}
             </p>
           </CardContent>
@@ -374,11 +387,13 @@ export default function DashboardPage() {
             <CardTitle className="text-xs font-medium text-muted-foreground sm:text-sm">
               {dict.dashboard.botBlockedRate}
             </CardTitle>
-            <Bot className="h-4 w-4 text-rose-500" />
+            <Bot className="h-4 w-4 text-rose-500" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="font-mono text-2xl font-bold">{metrics?.botSpoofRate ?? 0}%</div>
-            <p className="mt-1 text-xs text-rose-500">
+            <div className="font-mono text-2xl font-bold tabular-nums">
+              {metrics?.botSpoofRate ?? 0}%
+            </div>
+            <p className="mt-1 text-xs tabular-nums text-rose-500">
               +{metrics?.botSpoofDelta ?? 0}% {dict.dashboard.vsPreviousPeriod}
             </p>
           </CardContent>
@@ -394,10 +409,12 @@ export default function DashboardPage() {
             <CardTitle className="text-xs font-medium text-muted-foreground">
               {dict.dashboard.crossBrowserMatches}
             </CardTitle>
-            <GitBranch className="h-4 w-4 text-emerald-500" />
+            <GitBranch className="h-4 w-4 text-emerald-500" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="font-mono text-xl font-bold">{metrics?.crossBrowserMatches ?? 0}</div>
+            <div className="font-mono text-xl font-bold tabular-nums">
+              {(metrics?.crossBrowserMatches ?? 0).toLocaleString()}
+            </div>
           </CardContent>
         </Card>
 
@@ -406,12 +423,14 @@ export default function DashboardPage() {
             <CardTitle className="text-xs font-medium text-muted-foreground">
               {dict.dashboard.vpnTorTraffic}
             </CardTitle>
-            <ShieldAlert className="h-4 w-4 text-indigo-400" />
+            <ShieldAlert className="h-4 w-4 text-indigo-400" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="flex items-baseline justify-between">
-              <span className="font-mono text-xl font-bold">{metrics?.vpnTorCount ?? 0}</span>
-              <span className="font-mono text-xs text-muted-foreground">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-mono text-xl font-bold tabular-nums">
+                {(metrics?.vpnTorCount ?? 0).toLocaleString()}
+              </span>
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">
                 {metrics?.vpnSharePercent ?? 0}%
               </span>
             </div>
@@ -423,10 +442,12 @@ export default function DashboardPage() {
             <CardTitle className="text-xs font-medium text-muted-foreground">
               {dict.dashboard.avgCollectionTime}
             </CardTitle>
-            <Cpu className="h-4 w-4 text-sky-500" />
+            <Cpu className="h-4 w-4 text-sky-500" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="font-mono text-xl font-bold">{metrics?.avgCollectionMs ?? 0} ms</div>
+            <div className="font-mono text-xl font-bold tabular-nums">
+              {(metrics?.avgCollectionMs ?? 0).toLocaleString()} ms
+            </div>
           </CardContent>
         </Card>
 
@@ -435,10 +456,10 @@ export default function DashboardPage() {
             <CardTitle className="text-xs font-medium text-muted-foreground">
               {dict.dashboard.activeTrieCidrs}
             </CardTitle>
-            <Database className="h-4 w-4 text-primary" />
+            <Database className="h-4 w-4 text-primary" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <div className="font-mono text-xl font-bold">
+            <div className="font-mono text-xl font-bold tabular-nums">
               {(metrics?.activeTrieCidrs ?? 54133).toLocaleString()}
             </div>
           </CardContent>
@@ -522,32 +543,38 @@ export default function DashboardPage() {
         <Card className="flex min-w-0 flex-col justify-between border-border/90 bg-card/95">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <CardTitle className="text-base font-semibold">{dict.dashboard.cardLocation}</CardTitle>
-            <div className="inline-flex rounded-lg border border-border bg-secondary/40 p-0.5">
+            <div
+              role="group"
+              aria-label={dict.dashboard.cardLocation}
+              className="inline-flex rounded-lg border border-border bg-secondary/40 p-0.5"
+            >
               <button
                 type="button"
+                aria-pressed={locationView === "list"}
                 onClick={() => setLocationView("list")}
                 aria-label={dict.dashboard.viewList}
                 className={cn(
-                  "rounded-md p-1.5 transition-colors",
+                  "cursor-pointer rounded-md p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   locationView === "list"
                     ? "bg-card text-foreground shadow-xs ring-1 ring-border"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <List className="h-3.5 w-3.5" />
+                <List className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               <button
                 type="button"
+                aria-pressed={locationView === "map"}
                 onClick={() => setLocationView("map")}
                 aria-label={dict.dashboard.viewMap}
                 className={cn(
-                  "rounded-md p-1.5 transition-colors",
+                  "cursor-pointer rounded-md p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   locationView === "map"
                     ? "bg-card text-foreground shadow-xs ring-1 ring-border"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <Globe className="h-3.5 w-3.5" />
+                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           </CardHeader>
@@ -606,19 +633,21 @@ export default function DashboardPage() {
               </CardTitle>
               <button
                 type="button"
+                aria-expanded={showNetworkSearch}
                 onClick={() => setShowNetworkSearch((s) => !s)}
                 aria-label={dict.dashboard.searchNetworks}
-                className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                className="cursor-pointer rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Search className="h-4 w-4" />
+                <Search className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
             {showNetworkSearch ? (
               <Input
+                aria-label={dict.dashboard.searchNetworks}
                 value={networkSearch}
                 onChange={(e) => setNetworkSearch(e.target.value)}
                 placeholder={dict.dashboard.searchNetworks}
-                className="h-8 text-xs"
+                className="h-8 text-base sm:text-xs"
               />
             ) : null}
           </CardHeader>
@@ -759,12 +788,18 @@ export default function DashboardPage() {
             <CardTitle className="text-base font-semibold">
               {osTab === "os" ? dict.dashboard.cardOs : dict.dashboard.cardBrowsers}
             </CardTitle>
-            <div className="inline-flex rounded-lg border border-border bg-secondary/40 p-0.5 text-xs">
+            <div
+              role="tablist"
+              aria-label={`${dict.dashboard.cardOs} / ${dict.dashboard.cardBrowsers}`}
+              className="inline-flex rounded-lg border border-border bg-secondary/40 p-0.5 text-xs"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={osTab === "os"}
                 onClick={() => setOsTab("os")}
                 className={cn(
-                  "rounded-md px-2.5 py-1 font-medium transition-colors",
+                  "cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   osTab === "os"
                     ? "bg-card text-foreground shadow-xs ring-1 ring-border"
                     : "text-muted-foreground hover:text-foreground"
@@ -774,9 +809,11 @@ export default function DashboardPage() {
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={osTab === "browsers"}
                 onClick={() => setOsTab("browsers")}
                 className={cn(
-                  "rounded-md px-2.5 py-1 font-medium transition-colors",
+                  "cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   osTab === "browsers"
                     ? "bg-card text-foreground shadow-xs ring-1 ring-border"
                     : "text-muted-foreground hover:text-foreground"
@@ -867,7 +904,7 @@ export default function DashboardPage() {
           <CardDescription>{dict.dashboard.liveRiskFeedSubtitle}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <Table>
               <TableHeader>
                 <TableRow>

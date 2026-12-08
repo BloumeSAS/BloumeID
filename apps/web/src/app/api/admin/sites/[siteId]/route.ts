@@ -3,10 +3,12 @@ import { z } from "zod";
 import { isAdminAuthenticatedFromRequest } from "@/lib/auth";
 import { NO_STORE_HEADERS, parseSafeJsonBody } from "@/lib/security";
 import {
+  DatabaseUnavailableError,
   deleteSiteRecord,
   listSites,
   updateSiteRecord,
 } from "@/lib/engine/repository";
+import { normalizeDomainPattern } from "@/lib/engine/network";
 import { validateWebhookUrl } from "@/lib/engine/webhooks";
 
 const SiteIdParamSchema = z.string().regex(/^site_[0-9a-zA-Z_]+$/);
@@ -44,12 +46,19 @@ export async function GET(
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
-  const sites = await listSites();
-  const site = sites.find((s) => s.publicId === parsedId.data);
-  if (!site) {
-    return NextResponse.json({ error: "Site not found" }, { status: 404, headers: NO_STORE_HEADERS });
+  try {
+    const sites = await listSites();
+    const site = sites.find((s) => s.publicId === parsedId.data);
+    if (!site) {
+      return NextResponse.json({ error: "Site not found" }, { status: 404, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({ site }, { status: 200, headers: NO_STORE_HEADERS });
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({ error: "Unable to load site" }, { status: 500, headers: NO_STORE_HEADERS });
   }
-  return NextResponse.json({ site }, { status: 200, headers: NO_STORE_HEADERS });
 }
 
 export async function PATCH(
@@ -98,7 +107,13 @@ export async function PATCH(
   }
   const normalizedDomains =
     parsed.data.domains !== undefined
-      ? Array.from(new Set(parsed.data.domains.map((d) => d.trim().toLowerCase()).filter(Boolean)))
+      ? Array.from(
+          new Set(
+            parsed.data.domains
+              .map((d) => normalizeDomainPattern(d))
+              .filter((d): d is string => Boolean(d) && d.length <= 253)
+          )
+        )
       : undefined;
   if (normalizedDomains && normalizedDomains.length === 0) {
     return NextResponse.json(
@@ -106,15 +121,22 @@ export async function PATCH(
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
-  const updated = await updateSiteRecord(parsedId.data, {
-    ...parsed.data,
-    domains: normalizedDomains,
-    webhookUrl: normalizedWebhook,
-  });
-  if (!updated) {
-    return NextResponse.json({ error: "Site not found" }, { status: 404, headers: NO_STORE_HEADERS });
+  try {
+    const updated = await updateSiteRecord(parsedId.data, {
+      ...parsed.data,
+      domains: normalizedDomains,
+      webhookUrl: normalizedWebhook,
+    });
+    if (!updated) {
+      return NextResponse.json({ error: "Site not found" }, { status: 404, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({ site: updated }, { status: 200, headers: NO_STORE_HEADERS });
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({ error: "Unable to update site" }, { status: 500, headers: NO_STORE_HEADERS });
   }
-  return NextResponse.json({ site: updated }, { status: 200, headers: NO_STORE_HEADERS });
 }
 
 export async function DELETE(
@@ -132,6 +154,13 @@ export async function DELETE(
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
-  const deleted = await deleteSiteRecord(parsedId.data);
-  return NextResponse.json({ deleted }, { status: deleted ? 200 : 404, headers: NO_STORE_HEADERS });
+  try {
+    const deleted = await deleteSiteRecord(parsedId.data);
+    return NextResponse.json({ deleted }, { status: deleted ? 200 : 404, headers: NO_STORE_HEADERS });
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({ error: "Unable to delete site" }, { status: 500, headers: NO_STORE_HEADERS });
+  }
 }

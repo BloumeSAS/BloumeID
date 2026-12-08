@@ -204,7 +204,7 @@ export default function EventsAuditPage() {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <PanelRight className="h-3.5 w-3.5" />
+              <PanelRight className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{dict.common.splitView}</span>
             </button>
             <button
@@ -219,7 +219,7 @@ export default function EventsAuditPage() {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <PanelRightClose className="h-3.5 w-3.5" />
+              <PanelRightClose className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{dict.common.drawerView}</span>
             </button>
           </div>
@@ -228,9 +228,10 @@ export default function EventsAuditPage() {
             type="button"
             variant="outline"
             size="sm"
+            aria-expanded={showColumnMenu}
             onClick={() => setShowColumnMenu((s) => !s)}
           >
-            <Columns3 className="h-3.5 w-3.5" />
+            <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{dict.common.columnsConfig}</span>
           </Button>
 
@@ -250,7 +251,7 @@ export default function EventsAuditPage() {
             disabled={isLoading}
             onClick={() => void loadEvents()}
           >
-            <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} />
+            <RefreshCw className={cn("h-3.5 w-3.5", isLoading && "animate-spin")} aria-hidden="true" />
             <span>{dict.common.refresh}</span>
           </Button>
 
@@ -259,7 +260,7 @@ export default function EventsAuditPage() {
             download
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{dict.events.exportCsv}</span>
           </a>
         </div>
@@ -308,7 +309,7 @@ export default function EventsAuditPage() {
       ) : null}
 
       {/* Quick SOC Filter Presets Bar */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div role="group" aria-label={dict.events.quickPresets} className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold text-muted-foreground">
           {dict.events.quickPresets}:
         </span>
@@ -348,8 +349,12 @@ export default function EventsAuditPage() {
         <Card className={cn("min-w-0", inspectorMode === "split" ? "lg:col-span-7 xl:col-span-8" : "")}>
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Search
+                className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+                aria-hidden="true"
+              />
               <Input
+                aria-label={dict.events.searchPlaceholder}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={dict.events.searchPlaceholder}
@@ -393,7 +398,7 @@ export default function EventsAuditPage() {
           </CardHeader>
 
           <CardContent>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto overscroll-x-contain">
               <Table>
                 <TableHeader>
                   <TableRow>

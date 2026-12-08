@@ -4,6 +4,7 @@ import { isAdminAuthenticatedFromRequest } from "@/lib/auth";
 import { parsePaginationParams } from "@/lib/pagination";
 import { NO_STORE_HEADERS, parseSafeJsonBody, safeParseRequestUrl } from "@/lib/security";
 import {
+  DatabaseUnavailableError,
   getVisitorByPublicId,
   listVisitorsPaginated,
   resolvePeriodRange,
@@ -31,7 +32,7 @@ export async function GET(request: Request): Promise<NextResponse> {
   if (!url) {
     return NextResponse.json({ error: "Invalid request URL" }, { status: 400, headers: NO_STORE_HEADERS });
   }
-  const visitorId = url.searchParams.get("visitorId");
+  const visitorId = url.searchParams.get("visitorId")?.trim() ?? null;
   if (visitorId) {
     const parsedVisitorId = VisitorIdSchema.safeParse(visitorId);
     if (!parsedVisitorId.success) {
@@ -40,16 +41,23 @@ export async function GET(request: Request): Promise<NextResponse> {
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
-    const profile = await getVisitorByPublicId(parsedVisitorId.data);
-    if (!profile) {
-      return NextResponse.json({ error: "Visitor not found" }, { status: 404, headers: NO_STORE_HEADERS });
+    try {
+      const profile = await getVisitorByPublicId(parsedVisitorId.data);
+      if (!profile) {
+        return NextResponse.json({ error: "Visitor not found" }, { status: 404, headers: NO_STORE_HEADERS });
+      }
+      return NextResponse.json(profile, { status: 200, headers: NO_STORE_HEADERS });
+    } catch (err) {
+      if (err instanceof DatabaseUnavailableError) {
+        return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+      }
+      return NextResponse.json({ error: "Unable to load visitor" }, { status: 500, headers: NO_STORE_HEADERS });
     }
-    return NextResponse.json(profile, { status: 200, headers: NO_STORE_HEADERS });
   }
 
   const query = (url.searchParams.get("q") ?? "").slice(0, 256);
   const onlyHighRisk = url.searchParams.get("highRisk") === "true";
-  const parsedSite = SiteIdFilterSchema.safeParse(url.searchParams.get("siteId") ?? "all");
+  const parsedSite = SiteIdFilterSchema.safeParse((url.searchParams.get("siteId") ?? "all").trim());
   if (!parsedSite.success) {
     return NextResponse.json(
       { error: "Invalid siteId parameter" },
@@ -64,19 +72,26 @@ export async function GET(request: Request): Promise<NextResponse> {
   const periodParam = url.searchParams.get("period");
   const since = periodParam ? resolvePeriodRange(periodParam).since : undefined;
   const { page, pageSize } = parsePaginationParams(url.searchParams, 25);
-  const result = await listVisitorsPaginated({
-    sitePublicId,
-    query,
-    onlyHighRisk,
-    trustStatus,
-    since,
-    page,
-    pageSize,
-  });
-  return NextResponse.json(
-    { items: result.items, visitors: result.items, pagination: result.pagination },
-    { status: 200, headers: NO_STORE_HEADERS }
-  );
+  try {
+    const result = await listVisitorsPaginated({
+      sitePublicId,
+      query,
+      onlyHighRisk,
+      trustStatus,
+      since,
+      page,
+      pageSize,
+    });
+    return NextResponse.json(
+      { items: result.items, visitors: result.items, pagination: result.pagination },
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({ error: "Unable to load visitors" }, { status: 500, headers: NO_STORE_HEADERS });
+  }
 }
 
 export async function PATCH(request: Request): Promise<NextResponse> {
@@ -109,19 +124,26 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     );
   }
 
-  const updated = await updateVisitorAnnotations(parsed.data.publicId, {
-    tags: parsed.data.tags,
-    notes: parsed.data.notes,
-    trustStatus: parsed.data.trustStatus,
-    mergeSourceVisitorId: parsed.data.mergeSourceVisitorId,
-  });
+  try {
+    const updated = await updateVisitorAnnotations(parsed.data.publicId, {
+      tags: parsed.data.tags,
+      notes: parsed.data.notes,
+      trustStatus: parsed.data.trustStatus,
+      mergeSourceVisitorId: parsed.data.mergeSourceVisitorId,
+    });
 
-  if (!updated) {
-    return NextResponse.json(
-      { error: "Visitor not found" },
-      { status: 404, headers: NO_STORE_HEADERS }
-    );
+    if (!updated) {
+      return NextResponse.json(
+        { error: "Visitor not found" },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    return NextResponse.json({ visitor: updated }, { status: 200, headers: NO_STORE_HEADERS });
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({ error: "Unable to update visitor" }, { status: 500, headers: NO_STORE_HEADERS });
   }
-
-  return NextResponse.json({ visitor: updated }, { status: 200, headers: NO_STORE_HEADERS });
 }

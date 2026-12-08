@@ -1470,5 +1470,50 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     );
     expect(proxyRes.status).toBe(401);
   });
+
+  it("Cycle 108: normalizes admin site domains via normalizeDomainPattern and trims admin query filters", async () => {
+    const { POST: adminSitesPOST } = await import("../src/app/api/admin/sites/route");
+    const masterKey = (process.env.ADMIN_MASTER_KEY ?? "bloumeid_dev_master_key_2026").trim();
+
+    const invalidWildcardRes = await adminSitesPOST(
+      new Request("http://localhost:3000/api/admin/sites", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-master-key": masterKey,
+        },
+        body: JSON.stringify({
+          name: "Bad Wildcard Site",
+          domains: ["*."],
+        }),
+      })
+    );
+    expect(invalidWildcardRes.status).toBe(400);
+    expect(invalidWildcardRes.headers.get("Cache-Control")).toBe("no-store");
+
+    const { PATCH: patchSiteById } = await import("../src/app/api/admin/sites/[siteId]/route");
+    const badPatchRes = await patchSiteById(
+      new Request("http://localhost:3000/api/admin/sites/site_123", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-master-key": masterKey,
+        },
+        body: JSON.stringify({ domains: ["*.."] }),
+      }),
+      { params: Promise.resolve({ siteId: "site_123" }) }
+    );
+    expect(badPatchRes.status).toBe(400);
+    expect(badPatchRes.headers.get("Cache-Control")).toBe("no-store");
+
+    const { GET: adminEventsGET } = await import("../src/app/api/admin/events/route");
+    const eventsRes = await adminEventsGET(
+      new Request("http://localhost:3000/api/admin/events?siteId=%20all%20&linkedId=%20user_1%20", {
+        headers: { "x-admin-master-key": masterKey },
+      })
+    );
+    expect(eventsRes.status).toBe(200);
+    expect(eventsRes.headers.get("Cache-Control")).toBe("no-store");
+  });
 });
 
