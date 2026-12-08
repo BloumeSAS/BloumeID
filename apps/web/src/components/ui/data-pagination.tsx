@@ -67,7 +67,7 @@ export function DataPagination({
   return (
     <div className="flex min-w-0 flex-col gap-3 border-t border-border/60 pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <span className="font-mono">{summaryText}</span>
+        <span className="font-mono tabular-nums">{summaryText}</span>
         {onPageSizeChange ? (
           <label className="inline-flex items-center gap-1.5">
             <select
@@ -75,7 +75,7 @@ export function DataPagination({
               disabled={isLoading}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
               aria-label={dict.pagination.perPage}
-              className="h-7 rounded-md border border-input bg-background px-2 font-mono text-xs text-foreground"
+              className="h-8 cursor-pointer rounded-md border border-input bg-background px-2 font-mono text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 sm:h-7 sm:text-xs"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -129,7 +129,7 @@ export function DataPagination({
                 type="button"
                 variant={item === safePage ? "default" : "outline"}
                 size="sm"
-                className="h-7 min-w-7 px-2 font-mono text-xs"
+                className="h-7 min-w-7 px-2 font-mono text-xs tabular-nums"
                 disabled={isLoading}
                 aria-current={item === safePage ? "page" : undefined}
                 onClick={() => onPageChange(item)}
@@ -139,7 +139,7 @@ export function DataPagination({
             )
           )
         ) : (
-          <span className="px-2 font-mono text-[11px]">
+          <span className="px-2 font-mono text-[11px] tabular-nums">
             {dict.pagination.pageOf
               .replace("{page}", String(safePage))
               .replace("{totalPages}", String(safeTotalPages))}

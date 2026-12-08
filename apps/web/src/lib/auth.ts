@@ -23,7 +23,7 @@ export function createSignedAdminSessionToken(nowMs = Date.now()): string {
 }
 
 export function verifySignedAdminSessionToken(token: string | undefined | null, nowMs = Date.now()): boolean {
-  if (!token) return false;
+  if (!token || token.length > 512) return false;
   const parts = token.split(".");
   if (parts.length !== 3) return false;
 
@@ -31,7 +31,11 @@ export function verifySignedAdminSessionToken(token: string | undefined | null, 
   if (role !== "admin" || !expiresStr || !signature) return false;
 
   const expiresAt = Number(expiresStr);
-  if (!Number.isFinite(expiresAt) || expiresAt < nowMs) {
+  if (
+    !Number.isSafeInteger(expiresAt) ||
+    expiresAt < nowMs ||
+    expiresAt > nowMs + SESSION_TTL_MS + 60_000
+  ) {
     return false;
   }
 

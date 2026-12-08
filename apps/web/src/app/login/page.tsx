@@ -70,12 +70,16 @@ export default function LoginPage() {
             <div className="space-y-2">
               <Label htmlFor="master-key-input">{dict.auth.masterKeyLabel}</Label>
               <div className="relative">
-                <KeyRound className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                <KeyRound
+                  className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <Input
                   id="master-key-input"
                   data-testid="master-key-input"
                   type="password"
                   autoComplete="current-password"
+                  aria-invalid={Boolean(errorKey)}
                   value={masterKey}
                   onChange={(e) => setMasterKey(e.target.value)}
                   placeholder={dict.auth.masterKeyPlaceholder}
@@ -87,8 +91,9 @@ export default function LoginPage() {
 
             {errorKey ? (
               <p
+                role="alert"
                 data-testid="login-error"
-                className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                className="break-words rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
               >
                 {dict.auth[errorKey]}
               </p>

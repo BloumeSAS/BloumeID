@@ -310,10 +310,14 @@ export default function VisitorDetailPage() {
               </Button>
             </form>
             {mergeStatus ? (
-              <p className="text-xs text-emerald-500">{mergeStatus}</p>
+              <p role="status" aria-live="polite" className="break-words text-xs text-emerald-500">
+                {mergeStatus}
+              </p>
             ) : null}
             {mergeError ? (
-              <p className="text-xs text-destructive">{mergeError}</p>
+              <p role="alert" className="break-words text-xs text-destructive">
+                {mergeError}
+              </p>
             ) : null}
           </CardContent>
         </Card>
@@ -371,7 +375,7 @@ export default function VisitorDetailPage() {
                     copiedLabel={dict.common.copied}
                   />
                 </div>
-                <span className="font-mono text-xs text-muted-foreground">
+                <span className="font-mono text-xs tabular-nums text-muted-foreground">
                   {new Date(evt.createdAt).toLocaleString()}
                 </span>
               </div>

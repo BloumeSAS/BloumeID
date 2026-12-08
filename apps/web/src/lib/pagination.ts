@@ -7,9 +7,16 @@ export function parsePaginationParams(
   defaultPageSize = 25,
   maxPageSize = 100
 ): { page: number; pageSize: number; skip: number; take: number; hasExplicitPage: boolean } {
+  const safeMaxPageSize =
+    Number.isFinite(maxPageSize) && maxPageSize >= 1 ? Math.floor(maxPageSize) : 100;
+  const safeDefaultPageSize =
+    Number.isFinite(defaultPageSize) && defaultPageSize >= 1
+      ? Math.min(safeMaxPageSize, Math.floor(defaultPageSize))
+      : Math.min(safeMaxPageSize, 25);
+
   const hasExplicitPage = searchParams.has("page") || searchParams.has("pageSize");
   const rawPage = Number(searchParams.get("page") ?? "1");
-  const rawPageSize = Number(searchParams.get("pageSize") ?? String(defaultPageSize));
+  const rawPageSize = Number(searchParams.get("pageSize") ?? String(safeDefaultPageSize));
 
   const page =
     Number.isFinite(rawPage) && rawPage >= 1
@@ -17,8 +24,8 @@ export function parsePaginationParams(
       : 1;
   const pageSize =
     Number.isFinite(rawPageSize) && rawPageSize >= 1
-      ? Math.min(maxPageSize, Math.floor(rawPageSize))
-      : defaultPageSize;
+      ? Math.min(safeMaxPageSize, Math.floor(rawPageSize))
+      : safeDefaultPageSize;
 
   return {
     page,
