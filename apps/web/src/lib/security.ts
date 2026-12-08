@@ -152,7 +152,7 @@ export async function parseSafeJsonBody(
  */
 export function sanitizeCsvCell(value: unknown): string {
   const raw = value === null || value === undefined ? "" : String(value);
-  const formulaSafe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const formulaSafe = /^(?:[=+\-@\t\r]|\s+[=+\-@])/.test(raw) ? `'${raw}` : raw;
   if (/[",\n\r]/.test(formulaSafe)) {
     return `"${formulaSafe.replaceAll('"', '""')}"`;
   }

@@ -255,13 +255,17 @@ export default function SitesPage() {
           data-testid="open-create-site-modal"
           onClick={() => setCreateOpen(true)}
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4" aria-hidden="true" />
           <span>{dict.sites.createSite}</span>
         </Button>
       </div>
 
       {toast ? (
-        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-500">
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-500"
+        >
           {toast}
         </div>
       ) : null}
@@ -273,18 +277,20 @@ export default function SitesPage() {
             <CardTitle className="text-xs font-medium text-muted-foreground">
               {dict.common.active}
             </CardTitle>
-            <Globe className="h-4 w-4 text-primary" />
+            <Globe className="h-4 w-4 text-primary" aria-hidden="true" />
           </CardHeader>
-          <CardContent className="font-mono text-2xl font-bold">{activeCount}</CardContent>
+          <CardContent className="font-mono text-2xl font-bold tabular-nums">
+            {activeCount.toLocaleString()}
+          </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               {dict.sites.requests24h}
             </CardTitle>
-            <Activity className="h-4 w-4 text-sky-500" />
+            <Activity className="h-4 w-4 text-sky-500" aria-hidden="true" />
           </CardHeader>
-          <CardContent className="font-mono text-2xl font-bold">
+          <CardContent className="font-mono text-2xl font-bold tabular-nums">
             {total24h.toLocaleString()}
           </CardContent>
         </Card>
@@ -293,9 +299,9 @@ export default function SitesPage() {
             <CardTitle className="text-xs font-medium text-muted-foreground">
               {dict.sites.requests30d}
             </CardTitle>
-            <Activity className="h-4 w-4 text-emerald-500" />
+            <Activity className="h-4 w-4 text-emerald-500" aria-hidden="true" />
           </CardHeader>
-          <CardContent className="font-mono text-2xl font-bold">
+          <CardContent className="font-mono text-2xl font-bold tabular-nums">
             {total30d.toLocaleString()}
           </CardContent>
         </Card>
@@ -312,8 +318,9 @@ export default function SitesPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
                       <span
+                        aria-hidden="true"
                         className={cn(
-                          "h-2.5 w-2.5 rounded-full",
+                          "h-2.5 w-2.5 shrink-0 rounded-full",
                           site.isActive ? "bg-emerald-500" : "bg-muted-foreground",
                         )}
                       />
@@ -342,11 +349,11 @@ export default function SitesPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2 pt-2">
                     <Button size="sm" variant="outline" onClick={() => openConfigModal(site)}>
-                      <Settings2 className="h-3.5 w-3.5" />
+                      <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{dict.common.actions}</span>
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => setSdkModalSite(site)}>
-                      <Code2 className="h-3.5 w-3.5" />
+                      <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>SDK</span>
                     </Button>
                     <Button
@@ -355,7 +362,7 @@ export default function SitesPage() {
                       className="text-destructive"
                       onClick={() => setDeleteModalSite(site)}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{dict.common.delete}</span>
                     </Button>
                   </div>
@@ -389,7 +396,7 @@ export default function SitesPage() {
                       setKeysModalSite(site);
                     }}
                   >
-                    <KeyRound className="h-3.5 w-3.5" />
+                    <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{dict.sites.rotateKeys}</span>
                   </Button>
                 </CardContent>
@@ -402,8 +409,12 @@ export default function SitesPage() {
           {/* Search & Status Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search
+            className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
+            aria-label={dict.common.search}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={dict.common.search}
@@ -411,7 +422,11 @@ export default function SitesPage() {
           />
         </div>
 
-        <div className="inline-flex max-w-full flex-wrap rounded-xl border border-border bg-card p-1 text-xs">
+        <div
+          role="group"
+          aria-label={dict.sites.statusLabel}
+          className="inline-flex max-w-full flex-wrap rounded-xl border border-border bg-card p-1 text-xs"
+        >
           {(
             [
               ["all", dict.common.allSites],
@@ -422,9 +437,10 @@ export default function SitesPage() {
             <button
               key={st}
               type="button"
+              aria-pressed={statusFilter === st}
               onClick={() => setStatusFilter(st)}
               className={cn(
-                "rounded-lg px-3 py-1 font-medium transition-colors",
+                "cursor-pointer rounded-lg px-3 py-1 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 statusFilter === st
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
@@ -439,13 +455,17 @@ export default function SitesPage() {
       {/* Clean Sites Grid (Max 3 cards per row, 100% Modal actions) */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {paginateArray(filteredSites, page, pageSize).items.map((site) => (
-          <Card key={site.publicId} className="flex flex-col transition-colors hover:border-primary/35">
+          <Card
+            key={site.publicId}
+            className="flex min-w-0 flex-col overflow-hidden transition-colors hover:border-primary/35"
+          >
             <CardContent className="flex flex-1 flex-col justify-between gap-4 pt-5">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span
+                    aria-hidden="true"
                     className={cn(
-                      "h-2.5 w-2.5 rounded-full",
+                      "h-2.5 w-2.5 shrink-0 rounded-full",
                       site.isActive ? "bg-emerald-500" : "bg-muted-foreground"
                     )}
                   />
@@ -471,8 +491,9 @@ export default function SitesPage() {
                       {d}
                     </Badge>
                   ))}
-                  <Badge variant="outline" className="font-mono text-[11px] text-primary">
-                    24h: {site.requests24h ?? 0} • 30d: {site.requests30d ?? 0}
+                  <Badge variant="outline" className="font-mono text-[11px] tabular-nums text-primary">
+                    24h: {(site.requests24h ?? 0).toLocaleString()} • 30d:{" "}
+                    {(site.requests30d ?? 0).toLocaleString()}
                   </Badge>
                 </div>
               </div>
@@ -658,9 +679,13 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
                   <button
                     type="button"
                     onClick={() => setRevealSecret((v) => !v)}
-                    className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs text-primary hover:underline"
                   >
-                    {revealSecret ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    {revealSecret ? (
+                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
                     <span>
                       {revealSecret ? dict.migratePage.hideSecret : dict.migratePage.revealSecret}
                     </span>
@@ -674,7 +699,10 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
                   copiedLabel={dict.common.copied}
                 />
               ) : (
-                <span className="inline-flex max-w-full items-center truncate rounded-md border border-border/70 bg-secondary/40 px-2.5 py-1 font-mono text-xs text-muted-foreground">
+                <span
+                  title={keysModalSite.secretKeyHint}
+                  className="inline-flex max-w-full items-center break-all rounded-md border border-border/70 bg-secondary/40 px-2.5 py-1 font-mono text-xs text-muted-foreground"
+                >
                   {keysModalSite.secretKeyHint}
                 </span>
               )}
@@ -688,7 +716,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
                 disabled={savingSite}
                 onClick={() => handlePatchSite(keysModalSite.publicId, { rotateKeys: true })}
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{dict.sites.rotateKeys}</span>
               </Button>
             </div>
@@ -717,13 +745,20 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <Label>{dict.sites.siteName}</Label>
-                <Input value={editName} onChange={(e) => setEditName(e.target.value)} required />
+                <Label htmlFor="config-site-name">{dict.sites.siteName}</Label>
+                <Input
+                  id="config-site-name"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  required
+                />
               </div>
               <div className="space-y-1">
-                <Label>{dict.sites.riskThreshold}</Label>
+                <Label htmlFor="config-risk-threshold">{dict.sites.riskThreshold}</Label>
                 <Input
+                  id="config-risk-threshold"
                   type="number"
+                  inputMode="numeric"
                   min={0}
                   max={5}
                   value={editThreshold}
@@ -736,8 +771,9 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
             </div>
 
             <div className="space-y-1">
-              <Label>{dict.sites.allowedDomains}</Label>
+              <Label htmlFor="config-allowed-domains">{dict.sites.allowedDomains}</Label>
               <Input
+                id="config-allowed-domains"
                 autoComplete="off"
                 spellCheck={false}
                 value={editDomains}
@@ -747,11 +783,12 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
             </div>
 
             <div className="space-y-1">
-              <Label>
+              <Label htmlFor="config-webhook-url">
                 {dict.sites.webhookUrl}
               </Label>
               <div className="flex flex-wrap gap-2">
                 <Input
+                  id="config-webhook-url"
                   type="url"
                   autoComplete="off"
                   spellCheck={false}
@@ -770,7 +807,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
                     title={dict.webhooksPage.triggerTest}
                     onClick={() => handlePatchSite(configModalSite.publicId, { testWebhook: true })}
                   >
-                    <Send className="h-3.5 w-3.5" />
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
                 ) : null}
               </div>
@@ -828,7 +865,7 @@ if (verified.dangerLevel >= ${sdkModalSite.riskThreshold} || verified.flags.isBo
             {dict.common.cancel}
           </Button>
           <Button type="button" variant="destructive" disabled={deletingSite} onClick={handleConfirmDelete}>
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
             <span>{dict.common.delete}</span>
           </Button>
         </div>

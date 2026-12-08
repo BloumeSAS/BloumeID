@@ -50,7 +50,7 @@ export function LandingPanelPreview() {
     <section id="panel-preview" className="scroll-mt-20 space-y-6">
       <div className="text-center">
         <Badge variant="outline" className="mb-2 font-mono text-[11px]">
-          <LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-primary" />
+          <LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-primary" aria-hidden="true" />
           <span>{dict.landing.previewSectionBadge}</span>
         </Badge>
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -65,9 +65,9 @@ export function LandingPanelPreview() {
         {/* Top Window Chrome */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-secondary/40 px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500/80" />
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500/80" />
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500/80" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500/80" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500/80" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500/80" aria-hidden="true" />
             <span className="ml-2 truncate font-mono text-[11px] text-muted-foreground">
               id.bloume.fr/{activeTab === "overview" ? "dashboard" : activeTab} · {APP_VERSION_TAG}
             </span>
@@ -102,7 +102,7 @@ export function LandingPanelPreview() {
               className={buttonVariants({ size: "sm", variant: "outline", className: "h-7 gap-1 text-xs" })}
             >
               <span>{dict.landing.adminConsole}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -116,7 +116,7 @@ export function LandingPanelPreview() {
             <nav
               role="tablist"
               aria-label={dict.landing.previewSectionTitle}
-              className="flex flex-row gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0"
+              className="flex flex-row gap-1 overflow-x-auto overscroll-x-contain pb-1 md:flex-col md:overflow-visible md:pb-0"
             >
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -149,17 +149,19 @@ export function LandingPanelPreview() {
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div className="rounded-xl border border-border bg-secondary/20 p-3.5">
                     <p className="text-xs text-muted-foreground">{dict.landing.kpiIdentifications}</p>
-                    <p className="mt-1 font-mono text-2xl font-bold">{totalEvents}</p>
+                    <p className="mt-1 font-mono text-2xl font-bold tabular-nums">{totalEvents}</p>
                   </div>
                   <div className="rounded-xl border border-border bg-secondary/20 p-3.5">
                     <p className="text-xs text-muted-foreground">{dict.dashboard.uniqueVisitors}</p>
-                    <p className="mt-1 font-mono text-2xl font-bold text-emerald-500">
+                    <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-emerald-500">
                       {uniqueVisitors}
                     </p>
                   </div>
                   <div className="rounded-xl border border-border bg-secondary/20 p-3.5">
                     <p className="text-xs text-muted-foreground">{dict.landing.kpiThreatsBlocked}</p>
-                    <p className="mt-1 font-mono text-2xl font-bold text-rose-500">{highRisk}</p>
+                    <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-rose-500">
+                      {highRisk}
+                    </p>
                   </div>
                 </div>
 
@@ -167,7 +169,7 @@ export function LandingPanelPreview() {
                   <div className="space-y-2.5 rounded-xl border border-border bg-secondary/15 p-4">
                     <div className="flex items-center justify-between gap-2 text-xs font-semibold">
                       <span className="flex min-w-0 items-center gap-1.5">
-                        <Globe className="h-3.5 w-3.5 shrink-0 text-primary" />
+                        <Globe className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                         <span className="truncate">{dict.landing.topNetworksTitle}</span>
                       </span>
                       <span className="shrink-0 font-mono text-muted-foreground">{period}</span>
@@ -180,7 +182,9 @@ export function LandingPanelPreview() {
                       <div key={row.label} className="space-y-1">
                         <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
                           <span className="min-w-0 truncate">{row.label}</span>
-                          <span className="shrink-0 text-muted-foreground">{row.pct}%</span>
+                          <span className="shrink-0 tabular-nums text-muted-foreground">
+                            {row.pct}%
+                          </span>
                         </div>
                         <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
                           <div className="h-full bg-primary" style={{ width: `${row.pct}%` }} />
@@ -201,10 +205,10 @@ export function LandingPanelPreview() {
                     ].map((p) => (
                       <div key={p.name} className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-background/40 px-3 py-1.5 text-xs">
                         <span className="flex min-w-0 items-center gap-2">
-                          <span className={cn("h-2 w-2 shrink-0 rounded-full", p.color)} />
+                          <span className={cn("h-2 w-2 shrink-0 rounded-full", p.color)} aria-hidden="true" />
                           <span className="truncate">{p.name}</span>
                         </span>
-                        <span className="shrink-0 font-mono text-muted-foreground">{p.pct}%</span>
+                        <span className="shrink-0 font-mono tabular-nums text-muted-foreground">{p.pct}%</span>
                       </div>
                     ))}
                   </div>
@@ -220,7 +224,7 @@ export function LandingPanelPreview() {
                     {period}
                   </Badge>
                 </div>
-                <div className="overflow-x-auto rounded-xl border border-border">
+                <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-border">
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-border bg-secondary/30 text-muted-foreground">
                       <tr>
@@ -261,7 +265,7 @@ export function LandingPanelPreview() {
                     {period}
                   </Badge>
                 </div>
-                <div className="overflow-x-auto rounded-xl border border-border">
+                <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-border">
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-border bg-secondary/30 text-muted-foreground">
                       <tr>
@@ -298,7 +302,7 @@ export function LandingPanelPreview() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-semibold">{dict.rules.title}</h3>
-                  <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                  <ShieldCheck className="h-4 w-4 text-emerald-500" aria-hidden="true" />
                 </div>
                 <div className="space-y-2.5">
                   {[
@@ -311,7 +315,7 @@ export function LandingPanelPreview() {
                         <p className="break-all font-mono text-[11px] text-muted-foreground">{r.cond}</p>
                       </div>
                       <Badge variant={r.action === "block" ? "destructive" : "warning"} className="shrink-0">
-                        <ShieldAlert className="mr-1 h-3 w-3" />
+                        <ShieldAlert className="mr-1 h-3 w-3" aria-hidden="true" />
                         {r.action}
                       </Badge>
                     </div>
