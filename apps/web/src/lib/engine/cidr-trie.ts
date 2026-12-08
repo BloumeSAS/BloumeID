@@ -293,13 +293,14 @@ export function replaceBadAsns(entries: Map<number, string>): void {
 }
 
 export function registerBadAsn(asnNumber: number, entityName: string): boolean {
-  if (!Number.isInteger(asnNumber) || asnNumber <= 0) return false;
-  badAsnRegistry.set(asnNumber, entityName.trim() || `AS${asnNumber}`);
+  if (!Number.isInteger(asnNumber) || asnNumber <= 0 || asnNumber > 4294967295) return false;
+  const cleanEntity = entityName.trim().slice(0, 128);
+  badAsnRegistry.set(asnNumber, cleanEntity || `AS${asnNumber}`);
   return true;
 }
 
 export function lookupBadAsn(asnNumber: number | null | undefined): string | null {
-  if (asnNumber === null || asnNumber === undefined) return null;
+  if (typeof asnNumber !== "number" || !Number.isInteger(asnNumber) || asnNumber <= 0) return null;
   return badAsnRegistry.get(asnNumber) ?? null;
 }
 

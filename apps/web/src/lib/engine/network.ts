@@ -14,6 +14,7 @@ export interface DetailedParsedUserAgent extends ParsedUserAgent {
 }
 
 export function ipv6ToBigInt(ip: string): bigint | null {
+  if (ip.length > 128) return null;
   let clean = ip.trim();
   if (clean.startsWith("[") && clean.endsWith("]")) {
     clean = clean.slice(1, -1);
@@ -63,6 +64,7 @@ export function ipv6ToBigInt(ip: string): bigint | null {
 }
 
 export function ipToUint32(ip: string): number | null {
+  if (ip.length > 64) return null;
   const trimmed = ip.trim();
   const ipv4Match = trimmed.toLowerCase().startsWith("::ffff:") ? trimmed.slice(7) : trimmed;
   const parts = ipv4Match.split(".");

@@ -16,7 +16,7 @@ const SiteIdParamSchema = z.string().regex(/^site_[0-9a-zA-Z_]+$/);
 const PatchSiteByIdSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
   domains: z.array(z.string().trim().min(1).max(253)).min(1).max(100).optional(),
-  webhookUrl: z.string().nullable().optional(),
+  webhookUrl: z.string().max(2048).nullable().optional(),
   riskThreshold: z.number().int().min(0).max(5).optional(),
   config: z
     .object({

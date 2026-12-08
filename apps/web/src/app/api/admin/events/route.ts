@@ -38,14 +38,14 @@ export async function GET(request: Request): Promise<NextResponse> {
   const minDanger = Number.isFinite(rawMinDanger)
     ? Math.max(0, Math.min(5, Math.trunc(rawMinDanger)))
     : 0;
-  const parsedVector = VectorSchema.safeParse(url.searchParams.get("vector") ?? "all");
+  const parsedVector = VectorSchema.safeParse((url.searchParams.get("vector") ?? "all").trim());
   const vector = parsedVector.success ? parsedVector.data : "all";
   const rawLinkedId = url.searchParams.get("linkedId");
   const trimmedLinkedId = rawLinkedId?.trim().slice(0, 256);
   const linkedId = trimmedLinkedId ? trimmedLinkedId : undefined;
-  const parsedAction = ActionFilterSchema.safeParse(url.searchParams.get("action") ?? "all");
+  const parsedAction = ActionFilterSchema.safeParse((url.searchParams.get("action") ?? "all").trim());
   const action = parsedAction.success ? parsedAction.data : "all";
-  const periodParam = url.searchParams.get("period");
+  const periodParam = url.searchParams.get("period")?.trim();
   const since = periodParam ? resolvePeriodRange(periodParam).since : undefined;
   const { page, pageSize } = parsePaginationParams(url.searchParams, 25);
 

@@ -1674,5 +1674,64 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     expect(badAsnFeed?.recordCount).toBe(1);
     expect(lookupBadAsn(24940)).toBe("Hetzner Online GmbH");
   });
+
+  it("Cycle 113: rejects non-numeric Content-Length, oversized Origin headers, oversized webhookUrl, and over-range IPs/ASNs", async () => {
+    const { parseSafeJsonBody } = await import("../src/lib/security");
+    const badLenRes = await parseSafeJsonBody(
+      new Request("http://localhost:3000/api/v1/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Content-Length": "abc" },
+        body: "{}",
+      })
+    );
+    expect(badLenRes.ok).toBe(false);
+    if (!badLenRes.ok) {
+      expect(badLenRes.status).toBe(400);
+    }
+
+    const { POST: fingerprintPOST } = await import("../src/app/api/v1/fingerprint/route");
+    const hugeOriginRes = await fingerprintPOST(
+      new Request("http://localhost:3000/api/v1/fingerprint", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: `https://${"a".repeat(520)}.example.com`,
+          "x-bloumeid-key": "bid_pub_test123",
+        },
+        body: "{}",
+      })
+    );
+    expect(hugeOriginRes.status).toBe(403);
+    expect(hugeOriginRes.headers.get("Vary")).toBe("Origin");
+
+    const { ipToUint32, ipv6ToBigInt } = await import("../src/lib/engine/network");
+    expect(ipToUint32("1.".repeat(40))).toBeNull();
+    expect(ipv6ToBigInt(`2001:${"a:".repeat(70)}1`)).toBeNull();
+
+    const { registerBadAsn, lookupBadAsn } = await import("../src/lib/engine/cidr-trie");
+    expect(registerBadAsn(5_000_000_000, "Overflow")).toBe(false);
+    expect(lookupBadAsn(Number.NaN)).toBeNull();
+
+    const { unwrapSiteSecretKey } = await import("../src/lib/engine/snowflake");
+    expect(unwrapSiteSecretKey(`enc.${"a".repeat(2100)}.b.c`)).toBeNull();
+
+    const { ADMIN_SESSION_COOKIE, createSignedAdminSessionToken } = await import("../src/lib/auth");
+    const { POST: sitesPOST } = await import("../src/app/api/admin/sites/route");
+    const longWebhookRes = await sitesPOST(
+      new Request("http://localhost:3000/api/admin/sites", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: `${ADMIN_SESSION_COOKIE}=${encodeURIComponent(createSignedAdminSessionToken())}`,
+        },
+        body: JSON.stringify({
+          name: "Cycle 113 Test",
+          domains: ["example.com"],
+          webhookUrl: `https://example.com/${"x".repeat(2060)}`,
+        }),
+      })
+    );
+    expect(longWebhookRes.status).toBe(400);
+  });
 });
 

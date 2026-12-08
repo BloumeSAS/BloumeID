@@ -233,11 +233,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 title={collapsed && !isMobile ? item.label : undefined}
               >
                 {active ? (
-                  <span className="absolute inset-y-1.5 left-0 w-[3.5px] rounded-r-full bg-gradient-to-b from-fuchsia-400 via-fuchsia-500 to-primary shadow-[0_0_12px_rgba(217,70,239,0.85)]" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-1.5 left-0 w-[3.5px] rounded-r-full bg-gradient-to-b from-fuchsia-400 via-fuchsia-500 to-primary shadow-[0_0_12px_rgba(217,70,239,0.85)]"
+                  />
                 ) : null}
 
                 <span className="flex min-w-0 items-center gap-3">
                   <Icon
+                    aria-hidden="true"
                     className={cn(
                       "h-4 w-4 shrink-0 transition-colors",
                       active
@@ -285,9 +289,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           className="absolute -right-3 top-6 z-40 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:border-primary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {collapsed ? (
-            <ChevronRight className="h-3.5 w-3.5" />
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           ) : (
-            <ChevronLeft className="h-3.5 w-3.5" />
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           )}
         </button>
 
@@ -299,7 +303,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           )}
         >
           <div className="flex items-center justify-between gap-2">
-            <Link href="/dashboard" className="flex items-center overflow-hidden">
+            <Link
+              href="/dashboard"
+              aria-label={collapsed ? dict.nav.dashboard : undefined}
+              className="flex items-center overflow-hidden rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <BrandLogo variant={collapsed ? "icon" : "full"} size="md" showVersion={!collapsed} />
             </Link>
           </div>
@@ -307,9 +315,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           {!collapsed ? (
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary"
+              className="inline-flex items-center gap-1.5 rounded text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <ArrowLeft className="h-3 w-3" />
+              <ArrowLeft className="h-3 w-3" aria-hidden="true" />
               <span>{dict.nav.backHome}</span>
             </Link>
           ) : null}
@@ -347,7 +355,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               className="h-7 w-full justify-center gap-1.5 text-[11px]"
               onClick={() => setCreateSiteOpen(true)}
             >
-              <Plus className="h-3 w-3 text-primary" />
+              <Plus className="h-3 w-3 text-primary" aria-hidden="true" />
               <span>{dict.nav.createSite}</span>
             </Button>
           </div>
@@ -450,7 +458,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
             {/* Admin Username Pill */}
             <div className="flex items-center gap-2 rounded-full border border-border bg-secondary/40 py-1 pl-1.5 pr-3 text-xs font-semibold text-foreground">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground"
+              >
                 {adminUsername.slice(0, 2).toUpperCase()}
               </span>
               <span className="hidden max-w-[120px] truncate sm:inline">{adminUsername}</span>
@@ -524,14 +535,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             {filteredCommands.map((cmd) => {
               const Icon = cmd.icon;
               return (
-                <button
-                  key={cmd.id}
-                  type="button"
-                  onClick={cmd.run}
-                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-secondary"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <Icon className="h-4 w-4 shrink-0 text-primary" />
+                  <button
+                    key={cmd.id}
+                    type="button"
+                    onClick={cmd.run}
+                    className="flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <span className="truncate font-medium text-foreground">{cmd.title}</span>
                   </div>
                   <span className="shrink-0 truncate font-mono text-[11px] text-muted-foreground max-w-[120px]">
@@ -587,7 +598,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   setCreateSiteOpen(true);
                 }}
               >
-                <Plus className="h-3.5 w-3.5 text-primary" />
+                <Plus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>{dict.nav.createSite}</span>
               </Button>
             </div>
@@ -599,7 +610,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileMenuOpen(false)}
               className="flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground hover:text-foreground"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{dict.nav.backHome}</span>
             </Link>
             <Button
@@ -612,7 +623,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 void handleLogout();
               }}
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4" aria-hidden="true" />
               <span>{dict.common.logout}</span>
             </Button>
           </div>

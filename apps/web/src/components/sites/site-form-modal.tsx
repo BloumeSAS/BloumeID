@@ -117,9 +117,13 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
     >
       {createdSite ? (
         <div className="space-y-4">
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-500">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span className="font-semibold">{createdSite.name}</span>
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-500"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 truncate font-semibold">{createdSite.name}</span>
           </div>
 
           <div className="min-w-0 space-y-1">
@@ -147,7 +151,7 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} aria-busy={submitting} className="space-y-4">
           <Tabs defaultValue="identity">
             <TabsList className="h-auto w-full flex-wrap">
               <TabsTrigger value="identity">{dict.sites.siteName}</TabsTrigger>
@@ -161,6 +165,7 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
                 <Input
                   id="shared-site-name"
                   data-testid="new-site-name"
+                  maxLength={120}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={dict.sites.siteNamePlaceholder}
@@ -172,6 +177,7 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
                 <Input
                   id="shared-site-domains"
                   data-testid="new-site-domains"
+                  maxLength={2048}
                   autoComplete="off"
                   spellCheck={false}
                   value={domainsInput}
@@ -203,6 +209,7 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
                 <Input
                   id="shared-site-webhook"
                   type="url"
+                  maxLength={2048}
                   autoComplete="off"
                   spellCheck={false}
                   value={webhookUrl}
@@ -240,7 +247,11 @@ export function SiteFormModal({ open, onOpenChange, onCreated }: SiteFormModalPr
           </Tabs>
 
           {errorMsg ? (
-            <p className="break-words rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">
+            <p
+              role="alert"
+              aria-live="polite"
+              className="break-words rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive"
+            >
               {errorMsg}
             </p>
           ) : null}
