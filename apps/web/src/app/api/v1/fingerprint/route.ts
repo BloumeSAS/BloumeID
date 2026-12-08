@@ -30,6 +30,7 @@ import { computeDangerScore } from "@/lib/engine/scoring";
 import { reconcileVisitorIdentity } from "@/lib/engine/reconcile";
 import { evaluateSecurityRules } from "@/lib/engine/rules";
 import {
+  DatabaseUnavailableError,
   findSiteByPublicKey,
   getReconciliationStore,
   getVisitorTrustStatus,
@@ -75,7 +76,8 @@ const REJECTED_CORS_HEADERS: Record<string, string> = {
 };
 
 function buildCorsHeaders(origin: string | null): Record<string, string> {
-  const allowedOrigin = origin && origin !== "null" ? origin : "*";
+  const cleanOrigin = origin?.trim();
+  const allowedOrigin = cleanOrigin && cleanOrigin !== "null" ? cleanOrigin : "*";
   return {
     ...NO_STORE_HEADERS,
     "Access-Control-Allow-Origin": allowedOrigin,
@@ -107,16 +109,27 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (request.url.includes("?")) {
     queryApiKey = safeParseRequestUrl(request.url)?.searchParams.get("apiKey") ?? null;
   }
-  const apiKey = request.headers.get("x-bloumeid-key") ?? queryApiKey ?? "";
+  const apiKey = (request.headers.get("x-bloumeid-key") ?? queryApiKey ?? "").trim();
 
-  if (!apiKey || !apiKey.startsWith("bid_pub_")) {
+  if (!apiKey || apiKey.length > 256 || !apiKey.startsWith("bid_pub_")) {
     return NextResponse.json(
       { error: "Missing or invalid public key (must start with bid_pub_)" },
       { status: 401, headers: REJECTED_CORS_HEADERS }
     );
   }
 
-  const site = await findSiteByPublicKey(apiKey);
+  let site: Awaited<ReturnType<typeof findSiteByPublicKey>>;
+  try {
+    site = await findSiteByPublicKey(apiKey);
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: REJECTED_CORS_HEADERS });
+    }
+    return NextResponse.json(
+      { error: "Unable to resolve public site key" },
+      { status: 500, headers: REJECTED_CORS_HEADERS }
+    );
+  }
   if (!site || !site.isActive) {
     return NextResponse.json(
       { error: "Unknown or inactive site public key" },
@@ -294,124 +307,145 @@ export async function POST(request: Request): Promise<NextResponse> {
         : undefined;
   const chEval = evaluateClientHintsConsistency(request.headers, reportedPlatform);
 
-  const [netIntel, siteRules] = await Promise.all([
-    evaluateIpThreatIntel(ipAddress),
-    listSecurityRules(site.publicId),
-  ]);
-
-  const isBotClient = rawAntiSpoof?.isBot === true;
-  const isTorDetected = netIntel.isTor || torBrowserSignal.isTor;
-  const isSpoofedClient =
-    rawAntiSpoof?.isSpoofed === true ||
-    ja4Eval.inconsistent ||
-    chEval.inconsistent ||
-    torBrowserSignal.isSpoofedFallback;
-  const isIncognitoClient = rawAntiSpoof?.isIncognito === true;
-
-  const store = getReconciliationStore();
-  const initialDangerScore = computeDangerScore({
-    isBot: isBotClient,
-    isSpoofed: isSpoofedClient,
-    isTor: isTorDetected,
-    isVpn: netIntel.isVpn,
-    isDatacenter: netIntel.isDatacenter,
-    isProxy: netIntel.isProxy,
-    isIncognito: isIncognitoClient,
-    ja4Inconsistent: ja4Eval.inconsistent || chEval.inconsistent,
-    ipVelocityAnomaly: false,
-    geoVelocityAnomaly: false,
-  });
-
-  const reconciled = await reconcileVisitorIdentity(store, {
-    siteInternalId: site.id,
-    fullHash: payload.fullHash,
-    hardwareHash: payload.hardwareHash,
-    ipSubnet,
-    dangerLevel: initialDangerScore.dangerLevel,
-    isSpoofed: isSpoofedClient,
-  });
-
-  const [velocity, visitorTrustStatus] = await Promise.all([
-    recordAndCheckVelocity({
-      ipAddress,
-      visitorPublicId: reconciled.visitorPublicId,
-      country: netIntel.country,
-    }),
-    getVisitorTrustStatus(reconciled.visitorPublicId),
-  ]);
-
-  const finalScoring = computeDangerScore({
-    isBot: isBotClient,
-    isSpoofed: isSpoofedClient,
-    isTor: isTorDetected,
-    isVpn: netIntel.isVpn,
-    isDatacenter: netIntel.isDatacenter,
-    isProxy: netIntel.isProxy,
-    isIncognito: isIncognitoClient,
-    ja4Inconsistent: ja4Eval.inconsistent || chEval.inconsistent,
-    ipVelocityAnomaly: velocity.ipVelocityAnomaly,
-    geoVelocityAnomaly: velocity.geoVelocityAnomaly,
-  });
-
-  // Evaluate Custom Security Rules Engine
-  const ruleVerdict = evaluateSecurityRules(siteRules, {
-    sitePublicId: site.publicId,
-    visitorPublicId: reconciled.visitorPublicId,
-    visitorTrustStatus,
-    isTor: isTorDetected,
-    isVpn: netIntel.isVpn,
-    isDatacenter: netIntel.isDatacenter,
-    isBot: isBotClient,
-    isSpoofed: isSpoofedClient,
-    dangerLevel: finalScoring.dangerLevel,
-    country: netIntel.country,
-    asnNumber: netIntel.asnNumber,
-    ipSubnet,
-  });
-
-  if (ruleVerdict.matchedRuleId && ruleVerdict.matchedRuleId.startsWith("rule_")) {
-    await updateSecurityRule(ruleVerdict.matchedRuleId, { incrementHit: true });
-  }
-
+  let netIntel: Awaited<ReturnType<typeof evaluateIpThreatIntel>>;
+  let siteRules: Awaited<ReturnType<typeof listSecurityRules>>;
+  let reconciled: Awaited<ReturnType<typeof reconcileVisitorIdentity>>;
+  let velocity: Awaited<ReturnType<typeof recordAndCheckVelocity>>;
+  let visitorTrustStatus: Awaited<ReturnType<typeof getVisitorTrustStatus>>;
+  let finalScoring: ReturnType<typeof computeDangerScore>;
+  let ruleVerdict: ReturnType<typeof evaluateSecurityRules>;
+  let isBotClient = false;
+  let isTorDetected = false;
+  let isSpoofedClient = false;
+  let isIncognitoClient = false;
   const requestId = generateSnowflakeId("req");
 
-  await recordFingerprintEvent({
-    publicId: requestId,
-    siteId: site.id,
-    visitorId: reconciled.visitorInternalId,
-    fullHash: payload.fullHash,
-    hardwareHash: payload.hardwareHash,
-    ipAddress,
-    ipSubnet,
-    ja4Hash,
-    asnNumber: netIntel.asnNumber,
-    asnOrg: netIntel.asnOrg,
-    country: netIntel.country,
-    city: netIntel.city,
-    latitude: netIntel.latitude,
-    longitude: netIntel.longitude,
-    isVpn: netIntel.isVpn,
-    isProxy: netIntel.isProxy,
-    isTor: isTorDetected,
-    isDatacenter: netIntel.isDatacenter,
-    isBot: isBotClient,
-    isSpoofed: isSpoofedClient,
-    isIncognito: isIncognitoClient,
-    crossBrowserMatched: reconciled.crossBrowserMatched,
-    dangerLevel: finalScoring.dangerLevel,
-    confidence: reconciled.confidence,
-    durationMs: payload.durationMs,
-    ruleAction: ruleVerdict.action,
-    matchedRuleId: ruleVerdict.matchedRuleId,
-    linkedId: payload.linkedId?.trim() || null,
-    tag: payload.tag ?? null,
-    browser: uaSummary.browser,
-    os: uaSummary.os,
-    device: uaSummary.device,
-    userAgent,
-    origin,
-    components: comp,
-  });
+  try {
+    [netIntel, siteRules] = await Promise.all([
+      evaluateIpThreatIntel(ipAddress),
+      listSecurityRules(site.publicId),
+    ]);
+
+    isBotClient = rawAntiSpoof?.isBot === true;
+    isTorDetected = netIntel.isTor || torBrowserSignal.isTor;
+    isSpoofedClient =
+      rawAntiSpoof?.isSpoofed === true ||
+      ja4Eval.inconsistent ||
+      chEval.inconsistent ||
+      torBrowserSignal.isSpoofedFallback;
+    isIncognitoClient = rawAntiSpoof?.isIncognito === true;
+
+    const store = getReconciliationStore();
+    const initialDangerScore = computeDangerScore({
+      isBot: isBotClient,
+      isSpoofed: isSpoofedClient,
+      isTor: isTorDetected,
+      isVpn: netIntel.isVpn,
+      isDatacenter: netIntel.isDatacenter,
+      isProxy: netIntel.isProxy,
+      isIncognito: isIncognitoClient,
+      ja4Inconsistent: ja4Eval.inconsistent || chEval.inconsistent,
+      ipVelocityAnomaly: false,
+      geoVelocityAnomaly: false,
+    });
+
+    reconciled = await reconcileVisitorIdentity(store, {
+      siteInternalId: site.id,
+      fullHash: payload.fullHash,
+      hardwareHash: payload.hardwareHash,
+      ipSubnet,
+      dangerLevel: initialDangerScore.dangerLevel,
+      isSpoofed: isSpoofedClient,
+    });
+
+    [velocity, visitorTrustStatus] = await Promise.all([
+      recordAndCheckVelocity({
+        ipAddress,
+        visitorPublicId: reconciled.visitorPublicId,
+        country: netIntel.country,
+      }),
+      getVisitorTrustStatus(reconciled.visitorPublicId),
+    ]);
+
+    finalScoring = computeDangerScore({
+      isBot: isBotClient,
+      isSpoofed: isSpoofedClient,
+      isTor: isTorDetected,
+      isVpn: netIntel.isVpn,
+      isDatacenter: netIntel.isDatacenter,
+      isProxy: netIntel.isProxy,
+      isIncognito: isIncognitoClient,
+      ja4Inconsistent: ja4Eval.inconsistent || chEval.inconsistent,
+      ipVelocityAnomaly: velocity.ipVelocityAnomaly,
+      geoVelocityAnomaly: velocity.geoVelocityAnomaly,
+    });
+
+    // Evaluate Custom Security Rules Engine
+    ruleVerdict = evaluateSecurityRules(siteRules, {
+      sitePublicId: site.publicId,
+      visitorPublicId: reconciled.visitorPublicId,
+      visitorTrustStatus,
+      isTor: isTorDetected,
+      isVpn: netIntel.isVpn,
+      isDatacenter: netIntel.isDatacenter,
+      isBot: isBotClient,
+      isSpoofed: isSpoofedClient,
+      dangerLevel: finalScoring.dangerLevel,
+      country: netIntel.country,
+      asnNumber: netIntel.asnNumber,
+      ipSubnet,
+    });
+
+    if (ruleVerdict.matchedRuleId && ruleVerdict.matchedRuleId.startsWith("rule_")) {
+      await updateSecurityRule(ruleVerdict.matchedRuleId, { incrementHit: true });
+    }
+
+    await recordFingerprintEvent({
+      publicId: requestId,
+      siteId: site.id,
+      visitorId: reconciled.visitorInternalId,
+      fullHash: payload.fullHash,
+      hardwareHash: payload.hardwareHash,
+      ipAddress,
+      ipSubnet,
+      ja4Hash,
+      asnNumber: netIntel.asnNumber,
+      asnOrg: netIntel.asnOrg,
+      country: netIntel.country,
+      city: netIntel.city,
+      latitude: netIntel.latitude,
+      longitude: netIntel.longitude,
+      isVpn: netIntel.isVpn,
+      isProxy: netIntel.isProxy,
+      isTor: isTorDetected,
+      isDatacenter: netIntel.isDatacenter,
+      isBot: isBotClient,
+      isSpoofed: isSpoofedClient,
+      isIncognito: isIncognitoClient,
+      crossBrowserMatched: reconciled.crossBrowserMatched,
+      dangerLevel: finalScoring.dangerLevel,
+      confidence: reconciled.confidence,
+      durationMs: payload.durationMs,
+      ruleAction: ruleVerdict.action,
+      matchedRuleId: ruleVerdict.matchedRuleId,
+      linkedId: payload.linkedId?.trim() || null,
+      tag: payload.tag ?? null,
+      browser: uaSummary.browser,
+      os: uaSummary.os,
+      device: uaSummary.device,
+      userAgent,
+      origin,
+      components: comp,
+    });
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: corsHeaders });
+    }
+    return NextResponse.json(
+      { error: "Unable to process fingerprint event" },
+      { status: 500, headers: corsHeaders }
+    );
+  }
 
   if (
     site.webhookUrl &&

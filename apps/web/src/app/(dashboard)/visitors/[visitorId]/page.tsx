@@ -155,7 +155,10 @@ export default function VisitorDetailPage() {
 
   if (loadFailed) {
     return (
-      <div className="space-y-2 rounded-xl border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive">
+      <div
+        role="alert"
+        className="space-y-2 rounded-xl border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive"
+      >
         <p className="font-medium">{dict.common.none}</p>
         <p className="font-mono text-xs">{visitorId}</p>
       </div>
@@ -163,7 +166,11 @@ export default function VisitorDetailPage() {
   }
 
   if (!visitor) {
-    return <p className="text-sm text-muted-foreground">{dict.common.loading}</p>;
+    return (
+      <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
+        {dict.common.loading}
+      </p>
+    );
   }
 
   return (
@@ -187,6 +194,7 @@ export default function VisitorDetailPage() {
                     ? "warning"
                     : "success"
               }
+              className="tabular-nums"
             >
               {visitor.maxDangerLevel} / 5
             </Badge>
@@ -209,42 +217,49 @@ export default function VisitorDetailPage() {
         </div>
 
         {/* One-Click Block / Whitelist / Reset Controls */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div role="group" aria-label={dict.visitors.trustStatus} className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             size="sm"
             variant="outline"
+            aria-pressed={visitor.trustStatus === "trusted"}
             disabled={savingAction}
             onClick={() => handleTrustChange("trusted")}
           >
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
             <span>{dict.visitors.trustVisitor}</span>
           </Button>
           <Button
             type="button"
             size="sm"
             variant="destructive"
+            aria-pressed={visitor.trustStatus === "blocked"}
             disabled={savingAction}
             onClick={() => handleTrustChange("blocked")}
           >
-            <Ban className="h-3.5 w-3.5" />
+            <Ban className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{dict.visitors.blockVisitor}</span>
           </Button>
           <Button
             type="button"
             size="sm"
             variant="ghost"
+            aria-pressed={visitor.trustStatus === "neutral"}
             disabled={savingAction}
             onClick={() => handleTrustChange("neutral")}
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{dict.visitors.resetStatus}</span>
           </Button>
         </div>
       </div>
 
       {mergeStatus ? (
-        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-500">
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-500"
+        >
           {mergeStatus}
         </div>
       ) : null}
@@ -252,7 +267,7 @@ export default function VisitorDetailPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="min-w-0">
           <CardHeader className="flex flex-row items-center gap-2">
-            <GitBranch className="h-4 w-4 text-primary" />
+            <GitBranch className="h-4 w-4 text-primary" aria-hidden="true" />
             <CardTitle className="text-base">{dict.visitors.identityGraphTitle}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -301,11 +316,11 @@ export default function VisitorDetailPage() {
                   value={mergeSourceId}
                   onChange={(e) => setMergeSourceId(e.target.value)}
                   placeholder={dict.visitors.mergePlaceholder}
-                  className="font-mono text-xs"
+                  className="font-mono text-base sm:text-xs"
                 />
               </div>
               <Button type="submit" size="sm" variant="secondary" disabled={savingAction}>
-                <GitMerge className="h-4 w-4" />
+                <GitMerge className="h-4 w-4" aria-hidden="true" />
                 <span>{dict.visitors.mergeButton}</span>
               </Button>
             </form>
@@ -347,7 +362,7 @@ export default function VisitorDetailPage() {
                 />
               </div>
               <Button type="submit" size="sm" disabled={savingAction}>
-                <Save className="h-4 w-4" />
+                <Save className="h-4 w-4" aria-hidden="true" />
                 <span>{dict.visitors.saveAnnotation}</span>
               </Button>
             </form>

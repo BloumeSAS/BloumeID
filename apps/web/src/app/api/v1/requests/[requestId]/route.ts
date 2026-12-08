@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { NO_STORE_HEADERS, extractServerApiSecretKey } from "@/lib/security";
 import { checkSlidingWindowRateLimit } from "@/lib/engine/redis";
-import { getEventByPublicId, verifySiteSecretKey } from "@/lib/engine/repository";
+import {
+  DatabaseUnavailableError,
+  getEventByPublicId,
+  verifySiteSecretKey,
+} from "@/lib/engine/repository";
 
 const RequestIdParamSchema = z.string().regex(/^req_[0-9a-zA-Z_]+$/);
 
@@ -18,36 +22,48 @@ export async function GET(
     );
   }
 
-  const site = await verifySiteSecretKey(secretKey);
-  if (!site) {
+  let site: Awaited<ReturnType<typeof verifySiteSecretKey>>;
+  let event: Awaited<ReturnType<typeof getEventByPublicId>>;
+  try {
+    site = await verifySiteSecretKey(secretKey);
+    if (!site) {
+      return NextResponse.json(
+        { error: "Unauthorized secret key" },
+        { status: 401, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const rl = await checkSlidingWindowRateLimit({
+      key: `server_api:request:${site.publicId}`,
+      windowSeconds: 60,
+      maxRequests: 240,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Rate limit exceeded" },
+        { status: 429, headers: { ...NO_STORE_HEADERS, "Retry-After": "60" } }
+      );
+    }
+
+    const { requestId } = await context.params;
+    const parsedId = RequestIdParamSchema.safeParse(requestId.trim());
+    if (!parsedId.success) {
+      return NextResponse.json(
+        { error: "Invalid requestId format" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    event = await getEventByPublicId(parsedId.data);
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
     return NextResponse.json(
-      { error: "Unauthorized secret key" },
-      { status: 401, headers: NO_STORE_HEADERS }
+      { error: "Unable to load request" },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
-
-  const rl = await checkSlidingWindowRateLimit({
-    key: `server_api:request:${site.publicId}`,
-    windowSeconds: 60,
-    maxRequests: 240,
-  });
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Rate limit exceeded" },
-      { status: 429, headers: NO_STORE_HEADERS }
-    );
-  }
-
-  const { requestId } = await context.params;
-  const parsedId = RequestIdParamSchema.safeParse(requestId.trim());
-  if (!parsedId.success) {
-    return NextResponse.json(
-      { error: "Invalid requestId format" },
-      { status: 400, headers: NO_STORE_HEADERS }
-    );
-  }
-
-  const event = await getEventByPublicId(parsedId.data);
   if (!event || event.sitePublicId !== site.publicId) {
     return NextResponse.json(
       { error: "Fingerprint request not found" },

@@ -3,7 +3,11 @@ import { APP_VERSION } from "@/lib/version";
 import { NO_STORE_HEADERS, extractServerApiSecretKey, safeParseRequestUrl } from "@/lib/security";
 import { paginateArray, parsePaginationParams } from "@/lib/pagination";
 import { z } from "zod";
-import { getVisitorByPublicId, verifySiteSecretKey } from "@/lib/engine/repository";
+import {
+  DatabaseUnavailableError,
+  getVisitorByPublicId,
+  verifySiteSecretKey,
+} from "@/lib/engine/repository";
 import { extractRealClientIp } from "@/lib/engine/network";
 import { checkSlidingWindowRateLimit } from "@/lib/engine/redis";
 
@@ -44,24 +48,36 @@ export async function GET(
     );
   }
 
-  const site = await verifySiteSecretKey(secretKey);
-  if (!site) {
+  let site: Awaited<ReturnType<typeof verifySiteSecretKey>>;
+  let data: Awaited<ReturnType<typeof getVisitorByPublicId>>;
+  try {
+    site = await verifySiteSecretKey(secretKey);
+    if (!site) {
+      return NextResponse.json(
+        { error: "Unauthorized secret key" },
+        { status: 401, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const { visitorId } = await context.params;
+    const parsedId = VisitorIdParamSchema.safeParse(visitorId.trim());
+    if (!parsedId.success) {
+      return NextResponse.json(
+        { error: "Invalid visitorId format" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    data = await getVisitorByPublicId(parsedId.data, { includeEventComponents: false });
+  } catch (err) {
+    if (err instanceof DatabaseUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: NO_STORE_HEADERS });
+    }
     return NextResponse.json(
-      { error: "Unauthorized secret key" },
-      { status: 401, headers: NO_STORE_HEADERS }
+      { error: "Unable to load visitor visits" },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
-
-  const { visitorId } = await context.params;
-  const parsedId = VisitorIdParamSchema.safeParse(visitorId.trim());
-  if (!parsedId.success) {
-    return NextResponse.json(
-      { error: "Invalid visitorId format" },
-      { status: 400, headers: NO_STORE_HEADERS }
-    );
-  }
-
-  const data = await getVisitorByPublicId(parsedId.data, { includeEventComponents: false });
   if (!data || data.visitor.sitePublicId !== site.publicId) {
     return NextResponse.json(
       { error: "Visitor not found" },
