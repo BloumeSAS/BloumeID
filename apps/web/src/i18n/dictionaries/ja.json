@@ -1,4 +1,11 @@
 {
+  "legal": {
+    "privacy": "プライバシーポリシー",
+    "terms": "利用規約",
+    "notice": "法的表記",
+    "navLabel": "法的情報",
+    "updated": "最終更新日:"
+  },
   "common": {
     "brandName": "BloumeID",
     "companyName": "Bloume SAS",
