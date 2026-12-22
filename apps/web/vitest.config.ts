@@ -11,5 +11,8 @@ export default defineConfig({
     environment: "node",
     globals: true,
     include: ["tests/**/*.test.ts"],
+    // Les fichiers partagent la base, Redis et WORKER_ID : en parallèle, les identifiants
+    // Snowflake entrent en collision et les compteurs attendus sont faussés.
+    fileParallelism: false,
   },
 });
