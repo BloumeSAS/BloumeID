@@ -1,4 +1,11 @@
 {
+  "legal": {
+    "privacy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen",
+    "notice": "Impressum",
+    "navLabel": "Rechtliche Informationen",
+    "updated": "Zuletzt aktualisiert:"
+  },
   "common": {
     "brandName": "BloumeID",
     "companyName": "Bloume SAS",

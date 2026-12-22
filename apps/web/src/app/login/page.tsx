@@ -4,6 +4,7 @@ import * as React from "react";
 import { KeyRound } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { sanitizeInternalRedirect } from "@/lib/security";
+import { LegalLinks } from "@/components/legal/legal-links";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { Button } from "@/components/ui/button";
@@ -110,6 +111,8 @@ export default function LoginPage() {
           </form>
         </CardContent>
       </Card>
+
+      <LegalLinks className="mt-6 text-xs text-muted-foreground" />
     </div>
   );
 }
