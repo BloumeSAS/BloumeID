@@ -1,6 +1,6 @@
 {
   "name": "bloumeid-monorepo",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "private": true,
   "packageManager": "pnpm@10.33.2",
   "engines": {
@@ -25,7 +25,11 @@
   "pnpm": {
     "overrides": {
       "cross-spawn": ">=7.1.0",
-      "effect": "^3.22.1"
+      "effect": "^3.22.1",
+      "deepmerge-ts@<8.0.0": "^8.0.0",
+      "esbuild@>=0.27.3 <0.28.1": "^0.28.1",
+      "minimatch@>=11.0.6 <11.0.10": "^11.0.10",
+      "parse5@>=7.0.0 <8.1.1": "^8.1.1"
     },
     "onlyBuiltDependencies": [
       "@prisma/client",
