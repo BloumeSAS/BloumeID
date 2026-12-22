@@ -30,6 +30,7 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyableMono } from "@/components/ui/copyable-mono";
+import { LegalLinks } from "@/components/legal/legal-links";
 import { LandingPanelPreview } from "@/components/landing-panel-preview";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -1122,6 +1123,7 @@ const res = await client.get({ tag: "checkout" });`;
             </a>
           </div>
         </div>
+        <LegalLinks className="border-t border-border/60 px-4 py-4 text-xs text-muted-foreground" />
       </footer>
     </div>
   );
