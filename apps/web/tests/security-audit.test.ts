@@ -1347,7 +1347,8 @@ describe("Phase 8 — Final Security Audit, Zero-'any' Check & UMD Bundle Execut
     expect(hRes.headers.get("Cache-Control")).toBe("no-store");
 
     const { POST: previewPOST } = await import("../src/app/api/v1/preview/route");
-    const uniqueIp = `198.51.100.${Math.floor(Math.random() * 200) + 10}`;
+    // Plage réservée à ce test : il sature le compteur de débit de son adresse.
+    const uniqueIp = `192.0.2.${Math.floor(Math.random() * 200) + 10}`;
     let lastStatus = 200;
     let retryAfter: string | null = null;
     for (let i = 0; i < 65; i += 1) {

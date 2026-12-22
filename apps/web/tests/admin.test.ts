@@ -12,6 +12,7 @@ import { POST as loginPOST } from "../src/app/api/admin/auth/login/route";
 import { POST as logoutPOST } from "../src/app/api/admin/auth/logout/route";
 import { GET as dashboardGET } from "../src/app/api/admin/dashboard/route";
 import { GET as eventsGET } from "../src/app/api/admin/events/route";
+import { createSiteRecord } from "../src/lib/engine/repository";
 import {
   GET as rulesGET,
   POST as rulesPOST,
@@ -78,9 +79,14 @@ describe("Admin Auth, Control Plane APIs (Dashboard, Events, Rules, Sites, Visit
     const unauth = await dashboardGET(new Request("http://localhost:3000/api/admin/dashboard"));
     expect(unauth.status).toBe(401);
 
+    // Les compteurs à zéro portent sur un site neuf : la base contient les données des autres fichiers.
+    const emptySite = await createSiteRecord({ name: "Empty Site", domains: ["empty.example.com"] });
+
     // Dashboard metrics (Cap-style leaderboards + stacked timeline)
     const dashRes = await dashboardGET(
-      new Request("http://localhost:3000/api/admin/dashboard?period=7d", { headers: authHeaders })
+      new Request(`http://localhost:3000/api/admin/dashboard?period=7d&siteId=${emptySite.publicId}`, {
+        headers: authHeaders,
+      })
     );
     expect(dashRes.status).toBe(200);
     const dashData = (await dashRes.json()) as {
@@ -112,7 +118,9 @@ describe("Admin Auth, Control Plane APIs (Dashboard, Events, Rules, Sites, Visit
 
     // Events Audit Log API
     const eventsRes = await eventsGET(
-      new Request("http://localhost:3000/api/admin/events?minDanger=0", { headers: authHeaders })
+      new Request(`http://localhost:3000/api/admin/events?minDanger=0&siteId=${emptySite.publicId}`, {
+        headers: authHeaders,
+      })
     );
     expect(eventsRes.status).toBe(200);
     const eventsBody = (await eventsRes.json()) as { events: Array<{ requestId: string }> };
